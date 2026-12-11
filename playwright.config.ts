@@ -9,7 +9,7 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
-  snapshotPathTemplate: "{testDir}/screenshots/{arg}{ext}",
+  snapshotPathTemplate: "{testDir}/screenshots/{arg}-{platform}{ext}",
   expect: {
     toHaveScreenshot: { animations: "disabled", maxDiffPixelRatio: 0.025 },
   },
