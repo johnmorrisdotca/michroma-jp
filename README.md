@@ -57,16 +57,18 @@ Kana advance is **2048 units**, one em, close to Michroma's `H` (2184) and `O`
 scale their centerlines to **72%** around grid point **(12, 18)** before
 expansion, so their weight stays constant and their feet stay near the
 baseline. Precomposed voiced and semi-voiced kana reuse a mark at the same
-upper-right position, raised one stroke width from the grid. Combining marks
-have zero advance and use the same shapes on the preceding kana cell.
+upper-right position, raised one stroke width from the grid. Voiced kana keep
+at least **64 units** clear between the mark and base. Combining marks have
+zero advance and use the same shapes on the preceding kana cell.
 
 かなの送り幅は **2048 ユニット**（1 em）で、Michroma の `H`（2184）と
 `O`（2145）に近づけています。かなはベースラインからおおむね大文字の
 高さ（**1536**）までを使います。小文字のエックスハイトは **1152** です。
 小書きかなはグリッド座標 **(12, 18)** を基準に中心線を **72%** に縮小してから
 幅を持たせるため、線幅とベースライン付近の位置を保ちます。濁点と半濁点を含む
-合成済み文字では、共通の記号を右上の同じ位置に配置します。結合文字の送り幅は
-ゼロで、直前のかなのマスに同じ記号を配置します。
+合成済み文字では、共通の記号を右上の同じ位置に配置し、字形との間を
+**64 ユニット**以上空けます。結合文字の送り幅はゼロで、直前のかなのマスに
+同じ記号を配置します。
 
 The character set covers U+3041–U+3096, U+3099–U+309F, U+30A1–U+30FF, the
 ideographic space, Japanese punctuation and fullwidth ASCII U+FF01–U+FF5E.

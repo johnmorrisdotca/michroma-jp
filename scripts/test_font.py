@@ -13,6 +13,8 @@ from build_font import (
 )
 from kana import HIRAGANA, KATAKANA, SMALL
 
+MARK_CLEARANCE = 64
+
 
 def as_path(glyph_set, name):
     path = pathops.Path()
@@ -198,6 +200,9 @@ class FontTests(unittest.TestCase):
                 for component in components:
                     self.assertEqual(component.getComponentInfo()[1], (1, 0, 0, 1, 0, 0))
                 first, second = (as_path(glyph_set, name) for name in names)
+                self.assertEqual(pathops.op(first, second, pathops.PathOp.INTERSECTION).area, 0)
+                first.stroke(2 * MARK_CLEARANCE, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4)
+                first.convertConicsToQuads(0.25)
                 self.assertEqual(pathops.op(first, second, pathops.PathOp.INTERSECTION).area, 0)
         for mark, name in MARK_NAMES.items():
             self.assertEqual(

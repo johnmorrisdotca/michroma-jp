@@ -7,7 +7,7 @@ import json
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
-from build_font import ADVANCE, FAMILY, FONT_BUILD_OPTIONS, ROOT, STEM, STROKE
+from build_font import FAMILY, FONT_BUILD_OPTIONS, ROOT, STEM, STROKE
 
 PAPER = "#f8f7f2"
 CARD = "#fffefa"
@@ -66,7 +66,7 @@ def draw_card(draw, char, x, y, metrics):
     for offset in (0, metrics["xHeight"], metrics["capHeight"]):
         gy = baseline - offset * BODY_SIZE / metrics["upm"]
         draw.line((center - 52, gy, center + 52, gy), fill=GUIDE)
-    stroke_pixels = BODY_SIZE * STROKE / ADVANCE
+    stroke_pixels = BODY_SIZE * STROKE / metrics["upm"]
     draw.rectangle((x + 21, baseline - stroke_pixels, x + 61, baseline), fill=BLUE)
     draw.text((x + 21, baseline + 6), f"{STROKE} u", font=face(NOTO, 12), fill=MUTED)
     draw.text((center, baseline), display(char), anchor="ms", font=face(OWN, BODY_SIZE), fill=INK)
