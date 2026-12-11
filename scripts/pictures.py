@@ -7,7 +7,7 @@ import json
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
-from build_font import ADVANCE, FAMILY, ROOT, STEM, STROKE
+from build_font import ADVANCE, FAMILY, FONT_BUILD_OPTIONS, ROOT, STEM, STROKE
 
 PAPER = "#f8f7f2"
 CARD = "#fffefa"
@@ -45,7 +45,7 @@ def face(path, size):
 def japanese_review_font():
     # Basic FreeType layout does not apply language-specific substitutions.
     # All cells on the picture sheet show the Japanese form of the ellipsis.
-    with TTFont(OWN, recalcTimestamp=False) as font:
+    with TTFont(OWN, recalcTimestamp=False, cfg=FONT_BUILD_OPTIONS) as font:
         for cmap in font["cmap"].tables:
             if cmap.isUnicode():
                 cmap.cmap[0x2026] = "ellipsis.japanese"

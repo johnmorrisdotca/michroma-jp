@@ -8,7 +8,7 @@ import pathops
 
 from build_font import (
     ADVANCE, ALL_CODES, COPYRIGHT, FAMILY, HIRAGANA_CODES, KATAKANA_CODES,
-    LICENSE, LICENSE_URL, MARK_NAMES, MARK_RISE, MARKS, PUNCTUATION, ROOT,
+    LICENSE, LICENSE_URL, MARK_NAMES, MARK_RISE, MARKS, PACKAGE, PUNCTUATION, ROOT,
     STEM, STROKE, STYLE, UPSTREAM, VERSION, centerlines, glyph_name,
 )
 from kana import HIRAGANA, KATAKANA, SMALL
@@ -105,7 +105,8 @@ class FontTests(unittest.TestCase):
 
     def test_metrics_and_embedded_license(self):
         names = {0: COPYRIGHT, 1: FAMILY, 2: STYLE, 4: f"{FAMILY} {STYLE}",
-                 5: f"Version {VERSION}", 6: STEM, 13: LICENSE, 14: LICENSE_URL}
+                 5: f"Version {VERSION}", 6: STEM, 8: PACKAGE["author"],
+                 9: f"Vernon Adams, {PACKAGE['author']}", 13: LICENSE, 14: LICENSE_URL}
         for font in (self.ttf, self.web):
             with self.subTest(flavor=font.flavor):
                 for name_id, expected in names.items():

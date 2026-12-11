@@ -24,7 +24,9 @@ IDENTITY = json.loads((ROOT / "font.json").read_text(encoding="utf-8"))
 FAMILY = IDENTITY["family"]
 STYLE = IDENTITY["style"]
 STEM = f"{FAMILY.replace(' ', '')}-{STYLE}"
-VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+PACKAGE = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+VERSION = PACKAGE["version"]
+FONT_BUILD_OPTIONS = {"fontTools.ttLib.tables.otBase:USE_HARFBUZZ_REPACKER": False}
 
 UPSTREAM = ROOT / "upstream" / "Michroma-Regular.ttf"
 COPYRIGHT = (ROOT / "OFL.txt").read_text(encoding="utf-8").split("\n\n", 1)[0]
@@ -204,7 +206,7 @@ def add_japanese_ellipsis(font):
 
 
 def build():
-    font = TTFont(UPSTREAM, recalcTimestamp=False)
+    font = TTFont(UPSTREAM, recalcTimestamp=False, cfg=FONT_BUILD_OPTIONS)
     order = list(font.getGlyphOrder())
     original_cmap = dict(font.getBestCmap())
     glyphs = font["glyf"]
@@ -283,6 +285,8 @@ def build():
         4: f"{FAMILY} {STYLE}",
         5: f"Version {VERSION}",
         6: STEM,
+        8: PACKAGE["author"],
+        9: f"{names.getDebugName(9)}, {PACKAGE['author']}",
         13: LICENSE,
         14: LICENSE_URL,
     }

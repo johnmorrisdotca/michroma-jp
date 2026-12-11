@@ -8,7 +8,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-from build_font import ALL_CODES, ROOT
+from build_font import ALL_CODES, FONT_BUILD_OPTIONS, ROOT
 
 REVISION = "cca9a331ea4ebfc107c7dca8039eb713992a5dcd"
 SOURCES = {
@@ -46,7 +46,7 @@ def prepare():
     destination.mkdir(parents=True, exist_ok=True)
     for name, (path, checksum) in SOURCES.items():
         cache = ROOT / ".cache" / "comparison" / f"{name}.ttf"
-        font = TTFont(fetch(path, checksum, cache), recalcTimestamp=False)
+        font = TTFont(fetch(path, checksum, cache), recalcTimestamp=False, cfg=FONT_BUILD_OPTIONS)
         if "fvar" in font:
             font = instantiateVariableFont(font, {"wght": 400}, inplace=True, updateFontNames=True)
         options = subset.Options()
