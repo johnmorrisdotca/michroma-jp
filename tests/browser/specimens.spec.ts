@@ -27,6 +27,7 @@ test("loads the packaged webfont and renders the samples and full kana grids", a
   await expect(page.locator("#samples")).toHaveScreenshot("samples.png");
   await expect(page.locator("#hiragana .grid")).toHaveScreenshot("hiragana-grid.png");
   await expect(page.locator("#katakana .grid")).toHaveScreenshot("katakana-grid.png");
+  await expect(page.locator("#punctuation .grid")).toHaveScreenshot("punctuation-grid.png");
 });
 
 test("updates the tester and passes axe on a narrow screen", async ({ page }) => {
