@@ -1,0 +1,259 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #1b2431;
+  background: #f8f7f2;
+  --line: #bac0c7;
+  --blue: #133b69;
+  --muted: #485465;
+  --paper: #fffefa;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+a {
+  color: var(--blue);
+  text-underline-offset: 0.22em;
+}
+.skip {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  transform: translateY(-160%);
+  background: var(--paper);
+  padding: 10px;
+  z-index: 1;
+}
+.skip:focus {
+  transform: none;
+}
+.shell {
+  width: min(100% - 40px, 1140px);
+  margin-inline: auto;
+}
+.masthead {
+  border-bottom: 1px solid var(--line);
+}
+.masthead-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 16px;
+}
+.wordmark {
+  font:
+    400 15px var(--specimen-family),
+    sans-serif;
+  text-decoration: none;
+}
+nav {
+  display: flex;
+  gap: 16px 22px;
+  flex-wrap: wrap;
+}
+nav a {
+  font-size: 0.875rem;
+}
+nav span {
+  margin-inline-start: 0.25em;
+}
+.hero {
+  padding-block: clamp(40px, 8vw, 102px) 36px;
+}
+.hero h1 {
+  color: var(--blue);
+  font:
+    400 clamp(26px, 6.7vw, 82px) / 1.15 var(--specimen-family),
+    sans-serif;
+  margin: 0;
+}
+.hero p {
+  color: var(--muted);
+  line-height: 1.65;
+  margin-block: 16px 0;
+}
+.section {
+  margin-block: 50px;
+}
+.section-head {
+  display: flex;
+  gap: 14px 24px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.4;
+  font-size: 1.125rem;
+}
+h2 span,
+h3 span,
+label span {
+  margin-inline-start: 0.35em;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 400;
+}
+h3 {
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+.tester {
+  padding: clamp(16px, 4vw, 28px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+}
+.size-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+.size-control span {
+  margin: 0 4px 0 0;
+}
+.size-control input {
+  width: min(30vw, 124px);
+  accent-color: var(--blue);
+}
+.size-control output {
+  min-width: 5ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+}
+textarea {
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  width: 100%;
+  padding: 10px 12px;
+  resize: vertical;
+  border: 1px solid #788494;
+  border-radius: 2px;
+  background: var(--paper);
+}
+.tester-preview {
+  min-height: 3.15rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  margin: 12px 0 2px;
+}
+.specimen {
+  font-family:
+    var(--specimen-family), "M PLUS 1p", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif;
+  font-weight: 400;
+}
+.samples,
+.grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.samples {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.samples li {
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  min-height: 70px;
+  padding: 15px;
+  line-height: 1.45;
+  font-size: clamp(13px, 2vw, 24px);
+  overflow-wrap: anywhere;
+}
+.group {
+  margin-block: 22px 32px;
+  scroll-margin-top: 16px;
+}
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(71px, 1fr));
+}
+.grid li {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  background: var(--paper);
+  min-height: 79px;
+  padding: 5px 3px 8px;
+}
+.glyph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  font-size: 34px;
+  line-height: 1.45;
+  min-height: 48px;
+}
+code {
+  font-size: 0.69rem;
+  color: var(--muted);
+}
+.footer {
+  border-top: 1px solid var(--line);
+  padding-block: 20px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.footer span {
+  display: inline-block;
+  margin-inline-start: 0.4em;
+}
+
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.hero p span {
+  display: block;
+}
+
+.samples li:last-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 560px) {
+  .shell {
+    width: calc(100% - 28px);
+  }
+  .masthead-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .samples {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .samples li {
+    min-height: 50px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  }
+}
+
+.grid code {
+  font-family: var(--specimen-family), monospace;
+}

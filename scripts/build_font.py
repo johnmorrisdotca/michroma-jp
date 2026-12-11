@@ -8,6 +8,7 @@ import unicodedata
 
 from fontTools.misc.roundTools import otRound
 from fontTools.otlLib.builder import buildLookup, buildSingleSubstSubtable
+from fontTools.pens.basePen import BasePen
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.svgLib.path import parse_path
@@ -38,6 +39,8 @@ GRID_TOP = 1520
 SMALL_SCALE = 0.72
 SMALL_CENTER = (12, 18)
 CURVE_ERROR = 1.0
+CURVE_SHOULDER = 1.0
+MARK_RISE = STROKE
 
 HIRAGANA_CODES = (*range(0x3041, 0x3097), *range(0x3099, 0x30A0))
 KATAKANA_CODES = tuple(range(0x30A1, 0x3100))
@@ -94,21 +97,53 @@ def glyph_name(char):
     return f"uni{ord(char):04X}"
 
 
-def centerlines(drawing, small=False):
+class CenterlinePen(BasePen):
+    """Keep curve handle tension common while allowing local proportions."""
+
+    def __init__(self, path):
+        super().__init__()
+        self.path = path
+
+    def _moveTo(self, point):
+        self.path.moveTo(*point)
+
+    def _lineTo(self, point):
+        self.path.lineTo(*point)
+
+    def _curveToOne(self, first, second, end):
+        start = self._getCurrentPoint()
+        a = self._handle(start, first)
+        b = self._handle(end, second)
+        self.path.cubicTo(*a, *b, *end)
+
+    def _qCurveToOne(self, control, end):
+        start = self._getCurrentPoint()
+        center = tuple((a + b) / 2 for a, b in zip(start, end))
+        self.path.quadTo(*self._handle(center, control), *end)
+
+    def _closePath(self):
+        self.path.close()
+
+    @staticmethod
+    def _handle(anchor, control):
+        return tuple(a + (c - a) * CURVE_SHOULDER for a, c in zip(anchor, control))
+
+
+def centerlines(drawing, small=False, rise=0):
     strokes = pathops.Path()
-    parse_path(drawing, strokes.getPen())
+    parse_path(drawing, CenterlinePen(strokes))
     scale = SMALL_SCALE if small else 1
     center_x, center_y = SMALL_CENTER
     return strokes.transform(
         scaleX=GRID * scale,
         scaleY=-GRID * scale,
         translateX=GRID_LEFT + GRID * center_x * (1 - scale),
-        translateY=GRID_TOP - GRID * center_y * (1 - scale),
+        translateY=GRID_TOP - GRID * center_y * (1 - scale) + rise,
     )
 
 
-def outline(drawing, small=False):
-    strokes = centerlines(drawing, small)
+def outline(drawing, small=False, rise=0):
+    strokes = centerlines(drawing, small, rise)
     strokes.stroke(STROKE, pathops.LineCap.BUTT_CAP, pathops.LineJoin.ROUND_JOIN, 4)
     strokes.convertConicsToQuads(CURVE_ERROR / 2)
     strokes.simplify(clockwise=True)
@@ -198,7 +233,7 @@ def build():
 
     for mark, drawing in MARKS.items():
         name = MARK_NAMES[mark]
-        insert(name, outline(drawing), 0)
+        insert(name, outline(drawing, rise=MARK_RISE), 0)
         map_char(mark, component(glyphs, (name, 1, -ADVANCE)), 0)
         map_char(chr(ord(mark) + 2), component(glyphs, (name, 1, -720)))
     for code in (*HIRAGANA_CODES, *KATAKANA_CODES):
@@ -233,6 +268,7 @@ def build():
             cmap.cmap.update(additions)
     font.setGlyphOrder(order)
     add_japanese_ellipsis(font)
+    font["head"].fontRevision = float(".".join(VERSION.split(".")[:2]))
     font["OS/2"].recalcUnicodeRanges(font)
     font["OS/2"].recalcCodePageRanges(font)
     font["OS/2"].updateFirstAndLastCharIndex(font)
@@ -267,6 +303,21 @@ def build():
         f'  src: url("./fonts/{STEM}.woff2") format("woff2");\n}}\n',
         encoding="utf-8",
     )
+    (ROOT / "font-data.json").write_text(json.dumps({
+        "hiragana": "".join(map(chr, HIRAGANA_CODES)),
+        "katakana": "".join(map(chr, KATAKANA_CODES)),
+        "punctuation": "".join(dict.fromkeys(
+            "　" + "".join(c for c in PUNCTUATION if ord(c) not in KATAKANA_CODES)
+            + "".join(map(chr, FULLWIDTH_CODES)),
+        )),
+        "metrics": {
+            "advance": ADVANCE,
+            "capHeight": font["OS/2"].sCapHeight,
+            "stroke": STROKE,
+            "upm": font["head"].unitsPerEm,
+            "xHeight": font["OS/2"].sxHeight,
+        },
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

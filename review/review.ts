@@ -1,0 +1,81 @@
+import "../index.css";
+import "../demo/style.css";
+import "./review.css";
+import { codepoint, displayGlyph, groups } from "../demo/specimens";
+import identity from "../font.json";
+import data from "../font-data.json";
+import license from "../OFL.txt?url";
+import mplusLicense from "./fonts/MPLUS1p-OFL.txt?url";
+import notoLicense from "./fonts/NotoSansJP-OFL.txt?url";
+import pictures from "./pictures.json";
+
+const { advance, capHeight, stroke, upm, xHeight } = data.metrics;
+document.title = `Review sheet · ${identity.family}`;
+const root = document.documentElement;
+root.style.setProperty("--specimen-family", JSON.stringify(identity.family));
+root.style.setProperty("--kana-advance", `${advance / upm}em`);
+root.style.setProperty("--cap-guide", `${capHeight / upm}em`);
+root.style.setProperty("--x-guide", `${xHeight / upm}em`);
+root.style.setProperty("--stroke-width", `${stroke / upm}em`);
+for (const caption of document.querySelectorAll("[data-family]")) {
+  caption.textContent = identity.family;
+}
+for (const [id, href] of Object.entries({
+  "font-license": license,
+  "mplus-license": mplusLicense,
+  "noto-license": notoLicense,
+})) {
+  const link = document.querySelector<HTMLAnchorElement>(`#${id}`);
+  if (link) {
+    link.href = href;
+  }
+}
+
+const container = document.querySelector("#review-groups");
+const template = document.querySelector<HTMLTemplateElement>("#review-card");
+if (container && template) {
+  for (const group of groups) {
+    const section = document.createElement("section");
+    section.className = "review-group";
+    section.id = group.id;
+    const title = document.createElement("h2");
+    const ja = document.createElement("span");
+    ja.lang = "ja";
+    ja.textContent = group.ja;
+    title.append(group.en, " ", ja);
+
+    const downloads = document.createElement("ul");
+    downloads.className = "downloads";
+    pictures[group.id].forEach((name, index) => {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = `./sheets/${name}`;
+      link.textContent = `Sheet ${index + 1} / 見本 ${index + 1} (PNG)`;
+      item.append(link);
+      downloads.append(item);
+    });
+
+    const grid = document.createElement("ul");
+    grid.className = "review-grid";
+    for (const char of data[group.id]) {
+      const card = document.importNode(template.content, true);
+      const glyph = displayGlyph(char);
+      for (const sample of card.querySelectorAll(".review-glyph")) {
+        sample.textContent = glyph;
+      }
+      const code = card.querySelector(".review-code");
+      const mixed = card.querySelector(".mixed");
+      const label = card.querySelector(".stroke-label");
+      const caption = card.querySelector("[data-family]");
+      if (code && mixed && label && caption) {
+        code.textContent = codepoint(char);
+        mixed.textContent = `Aa ${glyph} Xx`;
+        label.textContent = `${stroke} units / ${stroke} ユニット`;
+        caption.textContent = identity.family;
+      }
+      grid.append(card);
+    }
+    section.append(title, downloads, grid);
+    container.append(section);
+  }
+}

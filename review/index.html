@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Compare Michroma JP kana at the same size and alongside its Latin letters.">
+    <title>Review sheet</title>
+    <script type="module" src="./review.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content <span lang="ja">本文へ</span></a>
+    <header class="masthead">
+      <div class="shell masthead-inner">
+        <a class="wordmark" data-family href="../">Type tester</a>
+        <nav aria-label="Main navigation / メインナビゲーション">
+          <a href="../">Type tester <span lang="ja">試し書き</span></a>
+          <a href="../#characters">Characters <span lang="ja">文字一覧</span></a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell" id="main">
+      <header class="hero review-hero">
+        <h1>Review sheet <span lang="ja">校正用見本</span></h1>
+        <p>Compare each kana at the same size. The guides mark Michroma’s baseline, x-height and cap height.
+          <span lang="ja">同じサイズでかなを比較できます。ガイドは欧文のベースライン、エックスハイト、キャップハイトを示します。</span>
+        </p>
+        <nav class="jump" aria-label="Character groups / 文字の種類">
+          <a href="#hiragana">Hiragana <span lang="ja">ひらがな</span></a>
+          <a href="#katakana">Katakana <span lang="ja">カタカナ</span></a>
+          <a href="#punctuation">Punctuation <span lang="ja">約物</span></a>
+        </nav>
+      </header>
+      <div id="review-groups"></div>
+    </main>
+    <footer class="shell footer">
+      <nav aria-label="Font licences / フォントのライセンス">
+        <a id="font-license" href="../OFL.txt"><span data-family>Michroma</span> OFL <span lang="ja">ライセンス</span></a>
+        <a id="mplus-license" href="./fonts/MPLUS1p-OFL.txt">M PLUS 1p OFL <span lang="ja">ライセンス</span></a>
+        <a id="noto-license" href="./fonts/NotoSansJP-OFL.txt">Noto Sans JP OFL <span lang="ja">ライセンス</span></a>
+      </nav>
+    </footer>
+    <template id="review-card">
+      <li class="review-card">
+        <code class="review-code"></code>
+        <div class="review-large" lang="ja">
+          <span class="specimen review-glyph"></span><span class="guide" aria-hidden="true"></span>
+        </div>
+        <div class="stroke-key"><span aria-hidden="true"></span><span class="stroke-label"></span></div>
+        <div class="compare">
+          <figure class="own">
+            <div class="specimen review-glyph" lang="ja"></div>
+            <figcaption data-family></figcaption>
+          </figure>
+          <figure class="mplus">
+            <div class="review-glyph" lang="ja"></div>
+            <figcaption>M PLUS 1p Bold</figcaption>
+          </figure>
+          <figure class="noto">
+            <div class="review-glyph" lang="ja"></div>
+            <figcaption>Noto Sans JP</figcaption>
+          </figure>
+        </div>
+        <p class="specimen mixed" lang="ja"></p>
+      </li>
+    </template>
+  </body>
+</html>
