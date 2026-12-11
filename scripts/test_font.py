@@ -232,6 +232,14 @@ class FontTests(unittest.TestCase):
             if script.ScriptTag != "kana":
                 self.assertNotIn(("ellipsis", "ellipsis.japanese"), substitutions(default))
 
+    def test_japanese_brackets_retain_solid_and_hollow_forms(self):
+        glyph_set = self.ttf.getGlyphSet()
+        for character in "【】":
+            self.assertEqual(len(list(as_path(glyph_set, glyph_name(character)).contours)), 1)
+        for character in "『』":
+            contours = list(as_path(glyph_set, glyph_name(character)).contours)
+            self.assertEqual([contour.clockwise for contour in contours], [True, False])
+
 
 if __name__ == "__main__":
     unittest.main()
