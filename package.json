@@ -1,0 +1,44 @@
+{
+  "name": "@johnmorrisdotca/michroma-jp",
+  "version": "0.1.0",
+  "description": "Michroma with original hiragana, katakana and Japanese punctuation",
+  "type": "module",
+  "license": "OFL-1.1",
+  "author": "John Morris",
+  "repository": "github:johnmorrisdotca/michroma-jp",
+  "packageManager": "pnpm@10.34.10",
+  "style": "./index.css",
+  "exports": {
+    ".": "./index.css",
+    "./index.css": "./index.css",
+    "./fonts/*": "./fonts/*"
+  },
+  "files": [
+    "index.css",
+    "fonts",
+    "OFL.txt",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "fonts": ".venv/bin/python scripts/build_font.py",
+    "build": "pnpm fonts && vite build",
+    "dev": "vite --host 127.0.0.1 --strictPort --port 9030",
+    "lint": "biome check",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "test:font": ".venv/bin/python -m unittest discover -s scripts",
+    "test:browser": "playwright test",
+    "pictures": "pnpm fonts && .venv/bin/python scripts/pictures.py && vite build",
+    "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test:font && pnpm test && pnpm pack --dry-run"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "1.58.2",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^4.1.12",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  }
+}

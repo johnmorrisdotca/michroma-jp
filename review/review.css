@@ -1,0 +1,146 @@
+@font-face {
+  font-family: "M PLUS Review";
+  src: url("./fonts/MPLUS1p-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Review";
+  src: url("./fonts/NotoSansJP-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.review-hero h1 {
+  font:
+    500 clamp(26px, 5.5vw, 65px) / 1.15 system-ui,
+    sans-serif;
+}
+.review-hero h1 span {
+  display: inline-block;
+  font-size: 0.68em;
+  margin-inline-start: 0.15em;
+}
+.review-hero .jump {
+  margin-top: 18px;
+}
+.review-group {
+  margin-bottom: 44px;
+}
+.downloads {
+  display: flex;
+  padding: 0;
+  list-style: none;
+  gap: 7px 18px;
+  flex-wrap: wrap;
+  margin-block: 9px 14px;
+  font-size: 0.875rem;
+}
+.review-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 236px), 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.review-card {
+  background: var(--paper);
+  display: grid;
+  text-align: center;
+  min-width: 0;
+  padding: 10px 8px;
+}
+.review-code {
+  justify-self: start;
+}
+.review-large {
+  font-size: 68px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.review-large .review-glyph {
+  display: inline-block;
+  width: var(--kana-advance);
+}
+.guide {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+.guide::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: var(--kana-advance);
+  right: 0;
+  bottom: 0;
+  height: var(--cap-guide);
+  border-block: 1px solid #8dacc6;
+  pointer-events: none;
+}
+.guide::before {
+  content: "";
+  position: absolute;
+  width: var(--kana-advance);
+  right: 0;
+  bottom: var(--x-guide);
+  border-top: 1px dashed #8dacc6;
+  pointer-events: none;
+}
+.stroke-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.stroke-key span:first-child {
+  width: 27px;
+  height: var(--stroke-width);
+  background: var(--blue);
+  font-size: 68px;
+}
+.stroke-label {
+  font-size: 0.68rem;
+}
+.compare {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: 8px;
+}
+.compare figure {
+  margin: 0;
+}
+.compare .review-glyph {
+  font-size: 31px;
+  line-height: 1.4;
+  min-height: 44px;
+}
+.compare figcaption {
+  font:
+    400 0.7rem system-ui,
+    sans-serif;
+  color: var(--muted);
+}
+.compare .mplus {
+  font-family: "M PLUS Review", sans-serif;
+  font-weight: 700;
+}
+.compare .noto {
+  font-family: "Noto Review", sans-serif;
+}
+.mixed {
+  margin: 0;
+  min-height: 2em;
+  line-height: 1.5;
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+  font-size: 17px;
+}

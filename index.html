@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Try Michroma with original Japanese kana and punctuation.">
+    <title>Japanese kana type tester</title>
+    <script type="module" src="/demo/demo.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content <span lang="ja">本文へ</span></a>
+    <header class="masthead">
+      <div class="shell masthead-inner">
+        <a class="wordmark" data-family href="./">Type tester</a>
+        <nav aria-label="Main navigation / メインナビゲーション">
+          <a href="#characters">Characters <span lang="ja">文字一覧</span></a>
+          <a href="./review/">Review sheet <span lang="ja">校正用見本</span></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="shell">
+      <section class="hero" aria-labelledby="title">
+        <h1 id="title" data-family>Japanese kana</h1>
+        <p>Wide, geometric lettering in Latin and Japanese kana.
+          <span lang="ja">欧文とかなを、横長で幾何学的な字形に。</span>
+        </p>
+      </section>
+
+      <section class="tester" aria-labelledby="tester-title">
+        <div class="section-head">
+          <h2 id="tester-title">Type tester <span lang="ja">試し書き</span></h2>
+          <div class="size-control">
+            <label for="type-size">Size <span lang="ja">サイズ</span></label>
+            <input type="range" id="type-size" min="18" max="120" value="42">
+            <output id="size-value" for="type-size">42 px</output>
+          </div>
+        </div>
+        <label class="field-label" for="type-text">Your text <span lang="ja">入力テキスト</span></label>
+        <textarea id="type-text" rows="2" spellcheck="false"></textarea>
+        <p class="tester-preview specimen" id="type-preview" lang="ja"></p>
+      </section>
+
+      <section class="section" aria-labelledby="samples-title">
+        <div class="section-head"><h2 id="samples-title">Samples <span lang="ja">組見本</span></h2></div>
+        <ul id="samples" class="samples specimen"></ul>
+      </section>
+
+      <section class="section" id="characters" aria-labelledby="characters-title">
+        <div class="section-head">
+          <h2 id="characters-title">Character grid <span lang="ja">文字一覧</span></h2>
+          <nav class="jump" aria-label="Character groups / 文字の種類">
+            <a href="#hiragana">Hiragana <span lang="ja">ひらがな</span></a>
+            <a href="#katakana">Katakana <span lang="ja">カタカナ</span></a>
+            <a href="#punctuation">Punctuation <span lang="ja">約物</span></a>
+          </nav>
+        </div>
+        <div id="character-groups"></div>
+      </section>
+    </main>
+    <footer class="shell footer"><a id="font-license" href="./OFL.txt">SIL Open Font License 1.1 <span lang="ja">SIL オープンフォントライセンス 1.1</span></a></footer>
+  </body>
+</html>

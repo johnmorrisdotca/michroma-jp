@@ -1,0 +1,7 @@
+@font-face {
+  font-family: "Michroma JP";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/MichromaJP-Regular.woff2") format("woff2");
+}
