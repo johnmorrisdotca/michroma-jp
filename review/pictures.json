@@ -14,5 +14,9 @@
     "punctuation-2.png",
     "punctuation-3.png",
     "punctuation-4.png"
-  ]
+  ],
+  "mixed": {
+    "light": "mixed-light.png",
+    "dark": "mixed-dark.png"
+  }
 }

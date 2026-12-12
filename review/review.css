@@ -103,8 +103,9 @@
 }
 .stroke-key span:first-child {
   width: 27px;
-  height: var(--stroke-width);
-  background: var(--blue);
+  height: 15px;
+  border-left: var(--stroke-width) solid var(--blue);
+  border-bottom: var(--crossbar-width) solid var(--blue);
   font-size: 68px;
 }
 .stroke-label {

@@ -33,16 +33,25 @@ COPYRIGHT = (ROOT / "OFL.txt").read_text(encoding="utf-8").split("\n\n", 1)[0]
 LICENSE = "This Font Software is licensed under the SIL Open Font License, Version 1.1."
 LICENSE_URL = "https://openfontlicense.org/open-font-license-official-text/"
 
-ADVANCE = 2048
-STROKE = 176
-GRID = 80
-GRID_LEFT = 64
+EM = 2048
+ADVANCE = 2207  # Median advance of H, O, M, N and D.
+CAP_HEIGHT = 1536
+X_HEIGHT = 1152
+VERTICAL_STROKE = 192
+HORIZONTAL_STROKE = 160
+MARK_VERTICAL = 144
+MARK_HORIZONTAL = 120
+PERIOD_SIZE = 192
+DOT_ADVANCE = EM // 2
+DASH_WIDTH = otRound(ADVANCE * 832 / 1088)
+GRID_X = 86
+GRID_Y = 80
 GRID_TOP = 1520
-SMALL_SCALE = 0.72
-SMALL_CENTER = (12, 18)
+KANA_CENTER = ADVANCE / 2 - 32
+SMALL_WIDTH = 0.76
 CURVE_ERROR = 1.0
 CURVE_SHOULDER = 1.0
-MARK_RISE = STROKE
+ITERATION_MARKS = "ゝヽ"
 
 HIRAGANA_CODES = (*range(0x3041, 0x3097), *range(0x3099, 0x30A0))
 KATAKANA_CODES = tuple(range(0x30A1, 0x3100))
@@ -50,18 +59,18 @@ FULLWIDTH_CODES = tuple(range(0xFF01, 0xFF5F))
 DAKUTEN = "\u3099"
 HANDAKUTEN = "\u309a"
 MARKS = {
-    DAKUTEN: "M18.6 0.7L19.9 2.9 M22 0.5L23.3 2.7",
-    HANDAKUTEN: "M20.9 0.55Q22.55 0.55 22.55 2.2Q22.55 3.85 20.9 3.85"
-               "Q19.25 3.85 19.25 2.2Q19.25 0.55 20.9 0.55Z",
+    DAKUTEN: "M19.55 0.3L20.65 2.8 M22.3 0.3L23.4 2.8",
+    HANDAKUTEN: "M21 0.66H21.9Q22.9 0.66 22.9 1.75V2.2"
+               "Q22.9 3.3 21.9 3.3H21Q20 3.3 20 2.2V1.75Q20 0.66 21 0.66Z",
 }
 MARK_NAMES = {DAKUTEN: "dakuten.kana", HANDAKUTEN: "handakuten.kana"}
 
 PUNCTUATION = {
-    "、": "M3.4 15.2Q5.6 16.1 7.2 18.1",
-    "。": "M5.4 12.9Q7.7 12.9 7.7 15.3Q7.7 17.7 5.4 17.7"
-         "Q3.1 17.7 3.1 15.3Q3.1 12.9 5.4 12.9Z",
-    "「": "M20.5 0.6H12.4V10.5",
-    "」": "M3.5 18.4H11.6V8.5",
+    "、": "M2.2 14.5C3.9 15.4 5.5 16.7 6.5 17.9",
+    "。": "M4.7 13.3H5.7Q7.8 13.3 7.8 15.3V16Q7.8 18 5.7 18H4.7"
+         "Q2.6 18 2.6 16V15.3Q2.6 13.3 4.7 13.3Z",
+    "「": "M21.5 0.8H12.6V10.8",
+    "」": "M2.5 18H11.4V8",
     "『": "M21.3 0.6H11.5V11.5H15.2V4.2H21.3Z",
     "』": "M2.7 18.4H12.5V7.5H8.8V14.8H2.7Z",
     "（": "M16.5 0.6Q12.4 3.2 12.4 9.5Q12.4 15.8 16.5 18.4",
@@ -84,8 +93,6 @@ PUNCTUATION = {
     "；": "M10.9 6.1H13.1 M12.8 12.2Q12.8 15.1 10.5 17",
     "…": "M4.9 9.5H7.1 M10.9 9.5H13.1 M16.9 9.5H19.1",
     "‥": "M7.9 9.5H10.1 M13.9 9.5H16.1",
-    "・": "M10.9 9.5H13.1",
-    "ー": "M2 8.8H22",
     "｟": "M18.8 0.6Q14.7 3.2 14.7 9.5Q14.7 15.8 18.8 18.4"
           "M14.3 0.6Q10.2 3.2 10.2 9.5Q10.2 15.8 14.3 18.4",
     "｠": "M5.2 0.6Q9.3 3.2 9.3 9.5Q9.3 15.8 5.2 18.4"
@@ -133,26 +140,61 @@ class CenterlinePen(BasePen):
         return tuple(a + (c - a) * CURVE_SHOULDER for a, c in zip(anchor, control))
 
 
-def centerlines(drawing, small=False, rise=0):
+def centerlines(drawing, center=KANA_CENTER):
     strokes = pathops.Path()
     parse_path(drawing, CenterlinePen(strokes))
-    scale = SMALL_SCALE if small else 1
-    center_x, center_y = SMALL_CENTER
     return strokes.transform(
-        scaleX=GRID * scale,
-        scaleY=-GRID * scale,
-        translateX=GRID_LEFT + GRID * center_x * (1 - scale),
-        translateY=GRID_TOP - GRID * center_y * (1 - scale) + rise,
+        scaleX=GRID_X,
+        scaleY=-GRID_Y,
+        translateX=center - 12 * GRID_X,
+        translateY=GRID_TOP,
     )
 
 
-def outline(drawing, small=False, rise=0):
-    strokes = centerlines(drawing, small, rise)
-    strokes.stroke(STROKE, pathops.LineCap.BUTT_CAP, pathops.LineJoin.ROUND_JOIN, 4)
-    strokes.convertConicsToQuads(CURVE_ERROR / 2)
+def expand(strokes, vertical=VERTICAL_STROKE, horizontal=HORIZONTAL_STROKE):
+    # Stretch the pen across the stems and keep the original centerline.
+    ink = strokes.transform(scaleY=vertical / horizontal)
+    ink.stroke(vertical, pathops.LineCap.BUTT_CAP, pathops.LineJoin.ROUND_JOIN, 4)
+    ink = ink.transform(scaleY=horizontal / vertical)
+    ink.convertConicsToQuads(CURVE_ERROR / 2)
+    return ink
+
+
+def fit_kana(drawing, height):
+    strokes = centerlines(drawing)
+    if height == X_HEIGHT:
+        strokes = strokes.transform(
+            scaleX=SMALL_WIDTH,
+            translateX=ADVANCE / 2 * (1 - SMALL_WIDTH),
+        )
+    _, bottom, _, top = strokes.bounds
+    _, ink_bottom, _, ink_top = expand(strokes).bounds
+    # Fit before stroking so both sizes keep the same pen. The difference in
+    # bounds allows for the stroke caps and shoulders at each extreme.
+    span = top - bottom
+    allowance = (ink_top - ink_bottom) - span
+    strokes = strokes.transform(scaleY=(height - allowance) / span)
+    ink = expand(strokes)
+    baseline_shift = -ink.bounds[1]
+    return strokes.transform(translateY=baseline_shift), ink.transform(translateY=baseline_shift)
+
+
+def outline(strokes):
     strokes.simplify(clockwise=True)
     pen = TTGlyphPen()
     strokes.draw(Cu2QuPen(pen, CURVE_ERROR))
+    return pen.glyph()
+
+
+def centered_bar(width, height, advance):
+    left = otRound((advance - width) / 2)
+    bottom = (CAP_HEIGHT - height) // 2
+    pen = TTGlyphPen()
+    pen.moveTo((left, bottom))
+    pen.lineTo((left, bottom + height))
+    pen.lineTo((left + width, bottom + height))
+    pen.lineTo((left + width, bottom))
+    pen.closePath()
     return pen.glyph()
 
 
@@ -231,15 +273,16 @@ def build():
 
     kana = HIRAGANA | KATAKANA
     for char, drawing in kana.items():
-        map_char(char, outline(drawing))
+        ink = expand(centerlines(drawing)) if char in ITERATION_MARKS else fit_kana(drawing, CAP_HEIGHT)[1]
+        map_char(char, outline(ink))
     for char, base in SMALL.items():
-        map_char(char, outline(kana[base], small=True))
+        map_char(char, outline(fit_kana(kana[base], X_HEIGHT)[1]))
 
     for mark, drawing in MARKS.items():
         name = MARK_NAMES[mark]
-        insert(name, outline(drawing, rise=MARK_RISE), 0)
+        insert(name, outline(expand(centerlines(drawing), MARK_VERTICAL, MARK_HORIZONTAL)), 0)
         map_char(mark, component(glyphs, (name, 1, -ADVANCE)), 0)
-        map_char(chr(ord(mark) + 2), component(glyphs, (name, 1, -720)))
+        map_char(chr(ord(mark) + 2), component(glyphs, (name, 1, -800)))
     for code in (*HIRAGANA_CODES, *KATAKANA_CODES):
         pair = unicodedata.normalize("NFD", chr(code))
         if len(pair) == 2 and pair[1] in MARK_NAMES:
@@ -247,10 +290,14 @@ def build():
             map_char(chr(code), component(glyphs, (glyph_name(base), 1, 0), (MARK_NAMES[mark], 1, 0)))
 
     for char, drawing in PUNCTUATION.items():
+        advance = EM if ord(char) in FULLWIDTH_CODES else ADVANCE
+        glyph = outline(expand(centerlines(drawing, advance / 2)))
         if char == "…":
-            insert("ellipsis.japanese", outline(drawing))
+            insert("ellipsis.japanese", glyph)
         else:
-            map_char(char, outline(drawing))
+            map_char(char, glyph, advance)
+    map_char("・", centered_bar(PERIOD_SIZE, PERIOD_SIZE, DOT_ADVANCE), DOT_ADVANCE)
+    map_char("ー", centered_bar(DASH_WIDTH, HORIZONTAL_STROKE, ADVANCE))
     map_char("　", TTGlyphPen().glyph())
     for code in FULLWIDTH_CODES:
         if code in additions:
@@ -258,9 +305,9 @@ def build():
         base = original_cmap[code - 0xFEE0]
         glyph = glyphs[base]
         width = glyph.xMax - glyph.xMin
-        scale = min(1, (ADVANCE - 128) / width)
-        shift = otRound((ADVANCE - scale * (glyph.xMin + glyph.xMax)) / 2)
-        map_char(chr(code), component(glyphs, (base, scale, shift)))
+        scale = min(1, (EM - 128) / width)
+        shift = otRound((EM - scale * (glyph.xMin + glyph.xMax)) / 2)
+        map_char(chr(code), component(glyphs, (base, scale, shift)), EM)
 
     missing = set(ALL_CODES) - additions.keys() - original_cmap.keys()
     if missing:
@@ -319,7 +366,8 @@ def build():
         "metrics": {
             "advance": ADVANCE,
             "capHeight": font["OS/2"].sCapHeight,
-            "stroke": STROKE,
+            "stroke": VERTICAL_STROKE,
+            "crossbar": HORIZONTAL_STROKE,
             "upm": font["head"].unitsPerEm,
             "xHeight": font["OS/2"].sxHeight,
         },

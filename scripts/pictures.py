@@ -7,7 +7,7 @@ import json
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
-from build_font import FAMILY, FONT_BUILD_OPTIONS, ROOT, STEM, STROKE
+from build_font import FAMILY, FONT_BUILD_OPTIONS, ROOT, STEM
 
 PAPER = "#f8f7f2"
 CARD = "#fffefa"
@@ -22,6 +22,23 @@ MARGIN, TOP = 32, 154
 BODY_SIZE = 76
 COMPARE_SIZE = 37
 MIXED_SIZE = 22
+LINE_SIZE = 42
+LINE_STEP = 65
+MIXED_LINES = (
+    "HAYABUSA2 はやぶさ2",
+    "KAGUYA かぐや",
+    "AKATSUKI あかつき",
+    "KOUNOTORI こうのとり HTV-9",
+    "HTV-X1 エイチティーブイ・エックス",
+    "CREW DRAGON クルードラゴン",
+    "STARSHIP スターシップ",
+    "SOYUZ MS-27 ソユーズ",
+    "ORION オリオン",
+    "ARTEMIS アルテミス",
+    "SLIM スリム",
+    "Falcon 9 ファルコン9 Block 5",
+    "Voyager 1 ボイジャー1ごう",
+)
 
 OWN = ROOT / "fonts" / f"{STEM}.ttf"
 COMPARE = ROOT / "review" / "fonts"
@@ -66,9 +83,12 @@ def draw_card(draw, char, x, y, metrics):
     for offset in (0, metrics["xHeight"], metrics["capHeight"]):
         gy = baseline - offset * BODY_SIZE / metrics["upm"]
         draw.line((center - 52, gy, center + 52, gy), fill=GUIDE)
-    stroke_pixels = BODY_SIZE * STROKE / metrics["upm"]
-    draw.rectangle((x + 21, baseline - stroke_pixels, x + 61, baseline), fill=BLUE)
-    draw.text((x + 21, baseline + 6), f"{STROKE} u", font=face(NOTO, 12), fill=MUTED)
+    bar_pixels = BODY_SIZE * metrics["crossbar"] / metrics["upm"]
+    stem_pixels = BODY_SIZE * metrics["stroke"] / metrics["upm"]
+    draw.rectangle((x + 21, baseline - bar_pixels, x + 61, baseline), fill=BLUE)
+    draw.rectangle((x + 21, baseline - 17, x + 21 + stem_pixels, baseline), fill=BLUE)
+    draw.text((x + 21, baseline + 6), f"{metrics['crossbar']} / {metrics['stroke']} u",
+              font=face(NOTO, 12), fill=MUTED)
     draw.text((center, baseline), display(char), anchor="ms", font=face(OWN, BODY_SIZE), fill=INK)
 
     samples = (
@@ -84,6 +104,27 @@ def draw_card(draw, char, x, y, metrics):
     draw.line((x + 16, y + 180, x + CARD_W - 16, y + 180), fill=GUIDE)
     mixed = f"Aa {display(char)} Xx"
     draw.text((center, y + 209), mixed, anchor="ms", font=face(OWN, MIXED_SIZE), fill=INK)
+
+
+def mixed_pictures():
+    font = face(OWN, LINE_SIZE)
+    width = 2 * MARGIN + max(round(font.getlength(line)) for line in MIXED_LINES)
+    height = TOP + (len(MIXED_LINES) - 1) * LINE_STEP + MARGIN
+    filenames = {}
+    for theme, background, foreground, accent in (
+        ("light", PAPER, INK, BLUE),
+        ("dark", "#191e27", "#f8f7f2", "#b8cde4"),
+    ):
+        image = Image.new("RGB", (width, height), background)
+        draw = ImageDraw.Draw(image)
+        draw.text((MARGIN, 28), FAMILY, font=face(OWN, 31), fill=accent)
+        draw.text((MARGIN, 70), f"Mixed line / 混植 · {LINE_SIZE} px", font=face(NOTO, 19), fill=accent)
+        for index, line in enumerate(MIXED_LINES):
+            draw.text((MARGIN, TOP + index * LINE_STEP), line, anchor="ls", font=font, fill=foreground)
+        filename = f"mixed-{theme}.png"
+        image.save(DESTINATION / filename, optimize=True)
+        filenames[theme] = filename
+    return filenames
 
 
 def pictures():
@@ -117,6 +158,7 @@ def pictures():
             sheet_files[key].append(filename)
             image.save(DESTINATION / filename, optimize=True)
 
+    sheet_files["mixed"] = mixed_pictures()
     (ROOT / "review" / "pictures.json").write_text(
         json.dumps(sheet_files, indent=2) + "\n", encoding="utf-8",
     )

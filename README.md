@@ -34,41 +34,46 @@ there before building the release and confirm the npm package name with John.
 
 ## Drawing system / 作図方法
 
-[scripts/kana.py](scripts/kana.py) stores original centerlines as line, quadratic
-and cubic commands on a top-left grid. One grid step is **80 font units**.
-The grid starts at x = 64 and y = 1520 in TrueType coordinates. A shared shoulder
-factor of **1.0** preserves the drawn handle lengths and controls their tension
-across the set. The broad shoulders and flattened runs follow Michroma's
-rounded rectangular `O` and `o`. Flat terminals and rounded joins shape a
-constant **176-unit** stroke, halfway between the **160-unit** crossbar and
-**192-unit** stem of Michroma's `H`.
+[scripts/kana.py](scripts/kana.py) stores the original centerlines as line,
+quadratic and cubic commands on a top-left grid. The nominal steps are 86 font
+units across and 80 down. Flat terminals, broad shoulders and rounded corners
+follow Michroma's `O` and `D`. The drawing pen uses the **192-unit** vertical
+stem measured in `H` and `I` and the **160-unit** horizontal crossbar in `H`.
 
 [scripts/kana.py](scripts/kana.py) に、左上原点のグリッドを使った線分・二次曲線・
-三次曲線の中心線を記述しています。グリッドの刻み幅は **80 フォントユニット**で、
-TrueType 座標で x = 64、y = 1520 が原点です。ハンドル長の共通係数 **1.0** で
-曲線の張りを一括調整できます。Michroma の `O` と `o` に見られる角丸の形を
-参考に、線端は平らに、接合部は丸く仕上げます。線幅は Michroma の `H` の
-横線 **160** と縦線 **192** の中間で、**176 ユニット**です。
+三次曲線の中心線を記述しています。基本の刻み幅は横 86、縦 80 フォントユニットです。
+平らな線端と角丸の輪郭は Michroma の `O` と `D` に合わせています。
+縦線は `H` と `I` と同じ **192 ユニット**、横線は `H` と同じ **160 ユニット**です。
 
-Kana advance is **2048 units**, one em, close to Michroma's `H` (2184) and `O`
-(2145). The kana body extends from the Latin baseline to roughly the
-**1536-unit** cap height so uppercase and kana share a steady line. The
-**1152-unit** x-height gives lowercase a smaller visual rhythm. Small kana
-scale their centerlines to **72%** around grid point **(12, 18)** before
-expansion, so their weight stays constant and their feet stay near the
-baseline. Precomposed voiced and semi-voiced kana reuse a mark at the same
-upper-right position, raised one stroke width from the grid. Voiced kana keep
-at least **64 units** clear between the mark and base. Combining marks have
-zero advance and use the same shapes on the preceding kana cell.
+The kana advance is **2207 units**, the median of the five measured capitals.
+Measurements are in font units from the pinned Michroma TTF.
+かなの送り幅は、配布版 Michroma TTF で計測した下の 5 字の中央値、
+**2207 ユニット**です。
 
-かなの送り幅は **2048 ユニット**（1 em）で、Michroma の `H`（2184）と
-`O`（2145）に近づけています。かなはベースラインからおおむね大文字の
-高さ（**1536**）までを使います。小文字のエックスハイトは **1152** です。
-小書きかなはグリッド座標 **(12, 18)** を基準に中心線を **72%** に縮小してから
-幅を持たせるため、線幅とベースライン付近の位置を保ちます。濁点と半濁点を含む
-合成済み文字では、共通の記号を右上の同じ位置に配置し、字形との間を
-**64 ユニット**以上空けます。結合文字の送り幅はゼロで、直前のかなのマスに
-同じ記号を配置します。
+| Glyph / 字形 | Advance / 送り幅 | Ink width / 字面幅 | Left / 左余白 | Right / 右余白 |
+| ------------ | ---------------: | -----------------: | ------------: | -------------: |
+| H            |             2184 |               1792 |           196 |            196 |
+| O            |             2145 |               1889 |           128 |            128 |
+| M            |             2808 |               2416 |           196 |            196 |
+| N            |             2321 |               1937 |           192 |            192 |
+| D            |             2207 |               1883 |           196 |            128 |
+
+Full-size kana fit the baseline and the **1536-unit** cap height. Small kana
+sit on the same baseline at the **1152-unit** x-height. Their centerlines are
+narrowed to 76% and fitted before stroke expansion, preserving stroke weight.
+Dakuten and handakuten reuse shared outlines in the upper right, inside the cap
+box with at least **64 units** of clearance. Combining marks have zero advance.
+The long vowel mark uses Michroma's en dash proportions at the kana advance
+and retains its 160-unit weight. The middle dot uses the period's 192-unit
+square at half the cap height and a half-em advance.
+
+標準サイズのかなはベースラインから **1536 ユニット**のキャップハイトまでを使います。
+小書きかなは同じベースラインに置き、**1152 ユニット**のエックスハイトに合わせます。
+中心線の横幅を 76% に縮め、高さを調整した後に線幅を付けるため、線の太さは同じです。
+濁点と半濁点は共通の字形を右上に置き、キャップハイト内で本体との間に
+**64 ユニット**以上の間隔を設けます。結合文字の送り幅はゼロです。
+長音符は Michroma の en ダッシュをかなの送り幅に合わせた長さで、太さは 160 ユニットです。
+中点はピリオドと同じ 192 ユニットの正方形で、大文字の高さの中央に配置し、送り幅を半角にしています。
 
 The character set covers U+3041–U+3096, U+3099–U+309F, U+30A1–U+30FF, the
 ideographic space, Japanese punctuation and fullwidth ASCII U+FF01–U+FF5E.
@@ -106,6 +111,9 @@ pnpm install --frozen-lockfile
   comparison page. ポート 9030 で試し書きを起動します。比較は `/review/` で確認できます。
 - `pnpm pictures` regenerates the fonts, the [PNG sheets](public/review/sheets/)
   and the two static pages in `dist/`. フォント、PNG 見本、静的ページを再生成します。
+  The mixed-text sheet is available on [light](public/review/sheets/mixed-light.png)
+  and [dark](public/review/sheets/mixed-dark.png) backgrounds.
+  混植の見本は明るい背景と暗い背景で確認できます。
 - `pnpm check` runs Biome, strict TypeScript, the build, font geometry tests,
   Vitest with coverage floors, and the package dry run.
   Biome、TypeScript、ビルド、字形テスト、カバレッジ付き Vitest、パッケージ検査を実行します。

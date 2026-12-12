@@ -59,4 +59,11 @@ test("opens the review sheet with comparison cards and downloadable pictures", a
   const picture = await page.request.get(new URL(href ?? "", page.url()).href);
   expect(picture.ok()).toBe(true);
   expect(picture.headers()["content-type"]).toMatch(/^image\/png/);
+  for (const theme of ["light", "dark"]) {
+    const path = `./sheets/mixed-${theme}.png`;
+    await expect(page.locator(`#mixed a[href="${path}"]`)).toHaveCount(1);
+    const mixed = await page.request.get(new URL(path, page.url()).href);
+    expect(mixed.ok()).toBe(true);
+    expect(mixed.headers()["content-type"]).toMatch(/^image\/png/);
+  }
 });

@@ -9,7 +9,7 @@ import mplusLicense from "./fonts/MPLUS1p-OFL.txt?url";
 import notoLicense from "./fonts/NotoSansJP-OFL.txt?url";
 import pictures from "./pictures.json";
 
-const { advance, capHeight, stroke, upm, xHeight } = data.metrics;
+const { advance, capHeight, crossbar, stroke, upm, xHeight } = data.metrics;
 document.title = `Review sheet · ${identity.family}`;
 const root = document.documentElement;
 root.style.setProperty("--specimen-family", JSON.stringify(identity.family));
@@ -17,6 +17,7 @@ root.style.setProperty("--kana-advance", `${advance / upm}em`);
 root.style.setProperty("--cap-guide", `${capHeight / upm}em`);
 root.style.setProperty("--x-guide", `${xHeight / upm}em`);
 root.style.setProperty("--stroke-width", `${stroke / upm}em`);
+root.style.setProperty("--crossbar-width", `${crossbar / upm}em`);
 for (const caption of document.querySelectorAll("[data-family]")) {
   caption.textContent = identity.family;
 }
@@ -28,6 +29,21 @@ for (const [id, href] of Object.entries({
   const link = document.querySelector<HTMLAnchorElement>(`#${id}`);
   if (link) {
     link.href = href;
+  }
+}
+
+const mixedDownloads = document.querySelector("#mixed .downloads");
+if (mixedDownloads) {
+  for (const [theme, label] of [
+    ["light", "Light / 明るい背景"],
+    ["dark", "Dark / 暗い背景"],
+  ] as const) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = `./sheets/${pictures.mixed[theme]}`;
+    link.textContent = `${label} (PNG)`;
+    item.append(link);
+    mixedDownloads.append(item);
   }
 }
 
@@ -70,7 +86,7 @@ if (container && template) {
       if (code && mixed && label && caption) {
         code.textContent = codepoint(char);
         mixed.textContent = `Aa ${glyph} Xx`;
-        label.textContent = `${stroke} units / ${stroke} ユニット`;
+        label.textContent = `${crossbar} / ${stroke} units · ユニット`;
         caption.textContent = identity.family;
       }
       grid.append(card);
