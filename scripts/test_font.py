@@ -24,8 +24,8 @@ from pictures import GOJUON, KATAKANA_GOJUON, PAIR_ROWS
 MARK_CLEARANCE = 64
 OUTLINE_TOLERANCE = 3
 KANA_LETTERS = "".join(
-    char for code in (*HIRAGANA_CODES, *KATAKANA_CODES)
-    if unicodedata.category(char := chr(code)) == "Lo"
+    char for char in map(chr, HIRAGANA_CODES + KATAKANA_CODES)
+    if unicodedata.category(char) == "Lo"
 )
 
 # These crowns are assembled from unadorned vertical stems, like the top of
@@ -100,8 +100,8 @@ def flat_runs(path, guide, tolerance):
     runs = []
     for y, start, end in sorted(intervals):
         if runs and y == runs[-1][0] and start <= runs[-1][2]:
-            previous_y, previous_start, previous_end = runs[-1]
-            runs[-1] = previous_y, previous_start, max(previous_end, end)
+            _, previous_start, previous_end = runs[-1]
+            runs[-1] = y, previous_start, max(previous_end, end)
         else:
             runs.append((y, start, end))
     return [end - start for _, start, end in runs]
@@ -333,7 +333,8 @@ class FontTests(unittest.TestCase):
             self.assertEqual(glyph_set["space"].width, originals["space"].width)
 
     def test_width_groups_cover_all_latin_references_and_kana(self):
-        self.assertCountEqual("".join(CAPITAL_GROUPS), "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+        self.assertCountEqual("".join(group for group in CAPITAL_GROUPS if group != "IJ"),
+                              "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
         bases = [unicodedata.normalize("NFD", SMALL.get(char, char))[0] for char in KANA_LETTERS]
         self.assertCountEqual("".join(CAPITAL_GROUPS.values()), set(bases))
         widths = kana_widths(self.original)
@@ -341,6 +342,11 @@ class FontTests(unittest.TestCase):
         self.assertEqual(widths["し"], right - left)
         self.assertLess(widths["り"], widths["は"])
         self.assertEqual(widths["り"], widths["リ"])
+        original = self.original.getGlyphSet()
+        h_left, _, h_right, _ = as_path(original, "H").bounds
+        hh_gap = original["H"].width - h_right + h_left
+        for char in "いりリ":
+            self.assertAlmostEqual(widths[char] - 2 * VERTICAL_STROKE, hh_gap, delta=32)
         metadata = json.loads((ROOT / "font-data.json").read_text(encoding="utf-8"))
         self.assertEqual(metadata["kanaAdvances"], {
             char: self.ttf["hmtx"][glyph_name(char)][0] for char in KANA_LETTERS
@@ -734,6 +740,17 @@ class FontTests(unittest.TestCase):
                     left, _, right, _ = ink.bounds
                     self.assertGreaterEqual(max(flat_runs(ink, CAP_HEIGHT, 0)), 0.98 * (right - left))
                     self.assertEqual(sum(not contour.clockwise for contour in ink.contours), int(char == "る"))
+                    for side in (left, right):
+                        vertical = [
+                            abs(y1 - y2)
+                            for contour in ink.contours
+                            for verb, points in edges(contour)
+                            if verb == pathops.PathVerb.LINE
+                            for (x1, y1), (x2, y2) in (points,)
+                            if x1 == x2 and abs(x1 - side) <= OUTLINE_TOLERANCE
+                            and max(y1, y2) < CAP_HEIGHT / 2
+                        ]
+                        self.assertGreaterEqual(max(vertical, default=0), VERTICAL_STROKE)
 
     def test_flat_strokes_keep_their_gaps(self):
         glyph_set = self.ttf.getGlyphSet()

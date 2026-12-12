@@ -59,21 +59,23 @@ crossbar in `H`.
 **160 ユニット**です。
 
 Each full-size kana uses the mean ink width of a group of Michroma capitals
-and figures. The groups give kana ink widths from **1408 to 1886 units**.
-し takes the width of `L`, and the close stems of い, り and リ use the same
-width. Bowls such as あ, の, る and ろ use the rounded group measured from
+and figures. The groups give kana ink widths from **800 to 1886 units**.
+し takes the width of `L`. The close stems of い, り and リ use the mean of
+`I` and `J`, which leaves a 416-unit gap between the stems, close to `HH`.
+Bowls such as あ, の, る and ろ use the rounded group measured from
 `C D G O S`. The assignments are in [scripts/kana.py](scripts/kana.py).
 The pinned Michroma TTF puts 392, 324 and 256 units between the ink of `HH`,
-`HO` and `OO`. Side bearings of 162 units give kana advances of **1732 to
+`HO` and `OO`. Side bearings of 162 units give kana advances of **1124 to
 2210 units**, and the Latin word space is 582 units.
 
 標準サイズのかなは、Michroma の大文字・数字を字面幅で分けたグループの平均値に
-合わせています。各かなの字面幅は **1408～1886 ユニット**です。しと、縦線の間隔を
-詰めた「い・り・リ」には `L` と同じ幅を使います。あ・の・る・ろなどの椀形には、
+合わせています。各かなの字面幅は **800～1886 ユニット**です。しには `L` と同じ幅を
+使います。い・り・リには `I` と `J` の平均幅を使い、縦線の間隔を `HH` に近い
+416 ユニットにしています。あ・の・る・ろなどの椀形には、
 `C D G O S` のグループの幅を使います。[scripts/kana.py](scripts/kana.py) に各かなの
 割り当てを記載しています。配布版 Michroma TTF での `HH`、`HO`、`OO` の字面間隔は
 それぞれ 392、324、256 ユニットです。左右の余白を 162 ユニットずつ取り、送り幅を
-**1732～2210 ユニット**にしています。欧文のスペースは 582 ユニットです。
+**1124～2210 ユニット**にしています。欧文のスペースは 582 ユニットです。
 
 | Glyph / 字形 | Advance / 送り幅 | Ink width / 字面幅 | Left / 左余白 | Right / 右余白 |
 | ------------ | ---------------: | -----------------: | ------------: | -------------: |
