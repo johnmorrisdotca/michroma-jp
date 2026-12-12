@@ -11,9 +11,9 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 from build_font import (
     ADVANCE, ALL_CODES, CAP_HEIGHT, COPYRIGHT, EM, FAMILY, FULLWIDTH_CODES,
-    HIRAGANA_CODES, HORIZONTAL_STROKE, INK_WIDTH, ITERATION_MARKS, KATAKANA_CODES,
+    HIRAGANA_CODES, HORIZONTAL_STROKE, ITERATION_MARKS, KATAKANA_CODES,
     LICENSE, LICENSE_URL, MARK_NAMES, MARKS, PACKAGE, PUNCTUATION, ROOT, SIDE_BEARING,
-    SMALL_ADVANCE, STEM, STYLE, UPSTREAM, VERSION, VERTICAL_STROKE, X_HEIGHT,
+    SMALL_ADVANCE, SMALL_INK_WIDTH, STEM, STYLE, UPSTREAM, VERSION, VERTICAL_STROKE, X_HEIGHT,
     centerlines, expand, fit_kana, glyph_name,
 )
 from kana import HIRAGANA, KATAKANA, SMALL, VOICED_DRAWINGS, VOICED_HEIGHTS
@@ -130,7 +130,7 @@ def quarter_turns(path):
                         low = t
                     else:
                         high = t
-                yield abs(dx), abs(dy), progress[axis]
+                yield abs(dx), abs(dy), progress[axis], ix * oy - iy * ox < 0
                 break
 
 
@@ -275,9 +275,12 @@ class FontTests(unittest.TestCase):
         cmap = self.original.getBestCmap()
         reference = [
             turn for char in "ODRCGU069" for turn in quarter_turns(as_path(original, cmap[ord(char)]))
-            if turn[0] >= 630
         ]
-        widths, heights, depths = zip(*reference)
+        widths, heights = zip(*[(w, h) for w, h, _, outside in reference if outside and w >= 630])
+        depths = {
+            side: [depth for _, _, depth, outside in reference if outside == side]
+            for side in (False, True)
+        }
         for font in (self.ttf, self.web):
             outlines = font.getGlyphSet()
             for char, drawing in HIRAGANA.items():
@@ -289,15 +292,15 @@ class FontTests(unittest.TestCase):
                     turns = list(quarter_turns(path))
                     # The pen offset reduces the diagonal depth of compact
                     # counters and adds depth at their outside shoulders.
-                    for width, height, depth in turns:
-                        tolerance = 0.03 if min(width, height) >= 400 else 0.085
-                        self.assertGreaterEqual(depth, min(depths) - tolerance)
-                        self.assertLessEqual(depth, max(depths) + tolerance)
+                    for width, height, depth, outside in turns:
+                        tolerance = 0.03 if min(width, height) >= 400 else 0.075
+                        self.assertGreaterEqual(depth, min(depths[outside]) - tolerance)
+                        self.assertLessEqual(depth, max(depths[outside]) + tolerance)
                     if char in "あおこしそちつてとのもらりるろゐ":
                         self.assertTrue(any(
-                            min(widths) - 80 <= width <= max(widths) + 120
+                            outside and min(widths) - 80 <= width <= max(widths) + 120
                             and min(heights) - 85 <= height <= max(heights) + 40
-                            for width, height, _ in turns
+                            for width, height, _, outside in turns
                         ), "Missing a full-size Michroma shoulder")
 
     def test_katakana_turns_are_as_sharp_as_michroma_bar_letters(self):
@@ -323,6 +326,20 @@ class FontTests(unittest.TestCase):
                 with self.subTest(char=char, flavor=font.flavor):
                     self.assertEqual(curves(outlines, body), [])
 
+    def test_ko_and_yo_have_continuous_right_corners(self):
+        outlines = self.ttf.getGlyphSet()
+        for char in "コゴヨョ":
+            with self.subTest(char=char):
+                name = glyph_name(char)
+                glyph = self.ttf["glyf"][name]
+                body = glyph.components[0].glyphName if glyph.isComposite() else name
+                path = as_path(outlines, body)
+                left, bottom, right, top = path.bounds
+                for x in (left + 2, (left + right) / 2, right - 2):
+                    self.assertTrue(path.contains((x, bottom + 2)))
+                    self.assertTrue(path.contains((x, top - 2)))
+                self.assertTrue(path.contains((right - 2, (bottom + top) / 2)))
+
     def test_open_stroke_sections_keep_michroma_contrast(self):
         original = self.original.getGlyphSet()
         h = as_path(original, "H")
@@ -341,7 +358,7 @@ class FontTests(unittest.TestCase):
             for char, drawing in drawings.items()
         ]
         specimens += [
-            (glyph_name(char), fit_kana(base, drawings[base], X_HEIGHT)[0])
+            (glyph_name(char), fit_kana(base, drawings[base], X_HEIGHT, width=SMALL_INK_WIDTH)[0])
             for char, base in SMALL.items()
         ]
         for char, drawing in MARKS.items():
@@ -360,7 +377,7 @@ class FontTests(unittest.TestCase):
                     voiced_bodies[name] = base, VOICED_HEIGHTS.get(char, CAP_HEIGHT)
         for name, (base, height) in voiced_bodies.items():
             drawing = VOICED_DRAWINGS.get(base, drawings[base])
-            specimens.append((name, fit_kana(base, drawing, height, width=INK_WIDTH)[0]))
+            specimens.append((name, fit_kana(base, drawing, height)[0]))
         specimens += [
             (glyph_name(char), centerlines(PUNCTUATION[char]))
             for char in "、。「」"

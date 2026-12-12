@@ -24,8 +24,8 @@ SOURCES = {
 LABELS = (
     "Hiragana / ひらがな  Katakana / カタカナ  Punctuation / 約物と全角文字  "
     "Comparison / 比較  Mixed line / 混植  Stroke guide / 線幅ガイド  文字校正見本"
-    "字面の枠 大文字の字面幅の中央値・キャップハイト 大文字と数字 似た字形"
 )
+BOX_LABELS = "字面の枠 大文字の字面幅の中央値・キャップハイト 大文字と数字 似た字形"
 
 
 def fetch(file: str, checksum: str, cache: Path):
@@ -53,7 +53,8 @@ def prepare():
         options = subset.Options()
         options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]
         subsetter = subset.Subsetter(options=options)
-        subsetter.populate(unicodes=[*range(32, 127), *ALL_CODES, *map(ord, LABELS)])
+        labels = LABELS + BOX_LABELS if name == "NotoSansJP-Regular" else LABELS
+        subsetter.populate(unicodes=[*range(32, 127), *ALL_CODES, *map(ord, labels)])
         subsetter.subset(font)
         font.save(destination / f"{name}.ttf")
 

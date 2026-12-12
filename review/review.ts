@@ -49,8 +49,8 @@ if (mixedDownloads) {
 const mixedImage = document.querySelector<HTMLImageElement>("#mixed img");
 const mixedDark = document.querySelector<HTMLSourceElement>("#mixed source");
 if (mixedImage && mixedDark) {
-  mixedImage.src = `./sheets/${pictures.mixed.light}`;
   mixedDark.srcset = `./sheets/${pictures.mixed.dark}`;
+  mixedImage.src = `./sheets/${pictures.mixed.light}`;
 }
 
 const container = document.querySelector("#review-groups");

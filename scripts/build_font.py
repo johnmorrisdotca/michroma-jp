@@ -51,9 +51,9 @@ GRID_X = 86
 GRID_Y = 80
 GRID_TOP = 1520
 CURVE_ERROR = 1.0
-# Normalized cubic handles fitted to the horizontal and vertical tangents of
-# the outer upper-right shoulders of Michroma's O, D, R and S.
-CORNER_HANDLE = 0.84
+# The pen offset makes outside corners rounder than their centerlines.
+# This handle gives the ink the upper-right shoulder profile of O, D, R and S.
+CORNER_HANDLE = 0.86
 ITERATION_MARKS = "ゝヽ"
 
 HIRAGANA_CODES = (*range(0x3041, 0x3097), *range(0x3099, 0x30A0))
@@ -180,12 +180,18 @@ def expand(strokes, *, angular=False, axis_caps=False):
     vertical, horizontal = VERTICAL_STROKE, HORIZONTAL_STROKE
     scaled = strokes.transform(scaleY=vertical / horizontal)
     join = pathops.LineJoin.MITER_JOIN if angular else pathops.LineJoin.ROUND_JOIN
+    if not axis_caps:
+        scaled.stroke(vertical, pathops.LineCap.BUTT_CAP, join, 4)
+        ink = scaled.transform(scaleY=horizontal / vertical)
+        ink.convertConicsToQuads(CURVE_ERROR / 2)
+        return ink
+
     ink = pathops.Path()
     for contour in scaled.contours:
         segments = list(contour)
         contour.stroke(vertical, pathops.LineCap.BUTT_CAP, join, 2)
         contour.convertConicsToQuads(CURVE_ERROR / 2)
-        if axis_caps and segments[-1][0] != pathops.PathVerb.CLOSE:
+        if segments[-1][0] != pathops.PathVerb.CLOSE:
             start = segments[0][1][0]
             first = segments[1][1][0]
             last_segment = segments[-1][1]
@@ -198,11 +204,9 @@ def expand(strokes, *, angular=False, axis_caps=False):
     return ink
 
 
-def fit_kana(char, drawing, height, *, width=None):
+def fit_kana(char, drawing, height, *, width=INK_WIDTH):
     angular = char in KATAKANA
     strokes = centerlines(drawing, square_corners=not angular)
-    if width is None:
-        width = SMALL_INK_WIDTH if height == X_HEIGHT else INK_WIDTH
     # Fit the centerlines before applying the pen so both sizes keep the same
     # weight. Diagonal caps can change the required allowance as they turn.
     ink = expand(strokes, angular=angular, axis_caps=True)
@@ -323,10 +327,14 @@ def build():
 
     kana = HIRAGANA | KATAKANA
     for char, drawing in kana.items():
-        ink = expand(centerlines(drawing)) if char in ITERATION_MARKS else fit_kana(char, drawing, CAP_HEIGHT)[1]
+        if char in ITERATION_MARKS:
+            ink = expand(centerlines(drawing), angular=char in KATAKANA, axis_caps=True)
+        else:
+            _, ink = fit_kana(char, drawing, CAP_HEIGHT)
         map_char(char, outline(ink))
     for char, base in SMALL.items():
-        map_char(char, outline(fit_kana(base, kana[base], X_HEIGHT)[1]), SMALL_ADVANCE)
+        _, ink = fit_kana(base, kana[base], X_HEIGHT, width=SMALL_INK_WIDTH)
+        map_char(char, outline(ink), SMALL_ADVANCE)
 
     for mark, drawing in MARKS.items():
         name = MARK_NAMES[mark]
@@ -349,7 +357,7 @@ def build():
                 if key not in voiced_bodies:
                     drawing = VOICED_DRAWINGS.get(base, kana[base])
                     voiced_bodies[key] = f"{glyph_name(char)}.base"
-                    ink = fit_kana(base, drawing, height, width=INK_WIDTH)[1]
+                    _, ink = fit_kana(base, drawing, height)
                     insert(voiced_bodies[key], outline(ink))
                 body = voiced_bodies[key]
             map_char(char, component(glyphs, (body, 1, 0), (MARK_NAMES[mark], 1, 0)))
