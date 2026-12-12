@@ -19,10 +19,11 @@ from build_font import (
     STEM, STYLE, UPSTREAM, VERSION, VERTICAL_STROKE, X_HEIGHT,
     centerlines, expand, fit_kana, glyph_name, kana_widths,
 )
-from kana import CAPITAL_GROUPS, HIRAGANA, KANA_GROUPS, KATAKANA, SMALL, VOICED_DRAWINGS, VOICED_MARK_OFFSETS
+from kana import CAPITAL_GROUPS, HIRAGANA, KANA_GROUPS, KATAKANA, SMALL, VOICED_DRAWINGS, VOICED_MARK_OFFSETS, VOICED_WIDTHS
 from pictures import GOJUON, KATAKANA_GOJUON, PAIR_ROWS
 
 MARK_CLEARANCE = 64
+MARK_ROOM = 320  # The most a mark set beside its letter may add.
 KANA_LETTERS = "".join(
     char for char in map(chr, HIRAGANA_CODES + KATAKANA_CODES)
     if unicodedata.category(char) == "Lo"
@@ -168,6 +169,11 @@ class FontTests(unittest.TestCase):
                         if char in SMALL:
                             width = otRound(width * X_HEIGHT / CAP_HEIGHT)
                         advance = width + 2 * SIDE_BEARING
+                    beside = char != base and base in VOICED_WIDTHS
+                    if beside:
+                        self.assertGreaterEqual(metrics[cmap[code]][0], advance)
+                        self.assertLessEqual(metrics[cmap[code]][0], advance + MARK_ROOM)
+                        continue
                     self.assertEqual(metrics[cmap[code]][0], 0 if code in (0x3099, 0x309A) else advance)
                 self.assertEqual(metrics["ellipsis.japanese"][0], ADVANCE)
                 self.assertEqual(font["glyf"][cmap[0x3000]].numberOfContours, 0)
@@ -210,8 +216,14 @@ class FontTests(unittest.TestCase):
                     advance = glyph_set[name].width
                     self.assertAlmostEqual(baseline, 0, delta=1)
                     self.assertAlmostEqual(top - baseline, target_height, delta=target_height * 0.02)
-                    self.assertAlmostEqual(right - left, target_width, delta=target_width * (0.02 if small else 0.04))
-                    self.assertLessEqual(right - left, max_width)
+                    if char != base and base in VOICED_WIDTHS:
+                        self.assertGreaterEqual(right - left, target_width * 0.96)
+                        self.assertLessEqual(right - left, target_width + MARK_ROOM)
+                    else:
+                        self.assertAlmostEqual(
+                            right - left, target_width, delta=target_width * (0.02 if small else 0.04)
+                        )
+                        self.assertLessEqual(right - left, max_width)
                     self.assertLessEqual(min(left_bearings), left)
                     self.assertLessEqual(left, max(left_bearings))
                     self.assertLessEqual(min(right_bearings), advance - right)
@@ -268,7 +280,7 @@ class FontTests(unittest.TestCase):
                 self.assertLess(x_min, x_max)
                 if name not in {glyph_name("\u3099"), glyph_name("\u309a")}:
                     self.assertGreaterEqual(x_min, 0)
-                    self.assertLessEqual(x_max, ADVANCE)
+                    self.assertLessEqual(x_max, ADVANCE + MARK_ROOM)
                 contours = list(path.contours)
                 for index, contour in enumerate(contours):
                     self.assertGreater(contour.area, 0)

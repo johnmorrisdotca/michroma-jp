@@ -148,7 +148,7 @@ VOICED_DRAWINGS = {
 
 # These voiced bodies keep the left part of the box and leave the right
 # strip to the mark.
-VOICED_WIDTHS = {"フ": 0.62, "ワ": 0.62, "ヲ": 0.62, "ス": 0.64, "ソ": 0.62, "ツ": 0.62, "ハ": 0.72, "ヰ": 0.66, "ヱ": 0.66}
+VOICED_WIDTHS = {"フ": 0.8, "ワ": 0.8, "ヲ": 0.8, "ス": 0.8, "ソ": 0.78, "ツ": 0.78, "ハ": 0.72, "ヰ": 0.66, "ヱ": 0.66}
 # These sit lower and leave the mark the corner above them.
 VOICED_HEIGHTS = {"く": 0.72, "つ": 0.72}
 
