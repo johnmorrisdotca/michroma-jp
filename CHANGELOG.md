@@ -2,6 +2,8 @@
 
 ## Unreleased / 未リリース
 
+- Redrew every kana stroke by stroke from straight bars, clear corners and Michroma's shoulder, with diagonals at the full stem weight. Voiced kana leave the corner free for their marks.
+- すべてのかなを、まっすぐな線とはっきりした角、Michroma の曲線で一画ずつ描き直しました。斜めの線は縦線と同じ太さです。濁点・半濁点のつく字は、右上を空けています。
 - Aligned kana bowls and bars at the baseline and cap height, lengthened short strokes, and matched kana widths to Michroma's capital groups. Added 96 px alignment guides for all 46 modern kana in each script.
 - かなの椀形と直線をベースラインとキャップハイトにそろえ、短い線を伸ばして Michroma の大文字のグループに字面幅を合わせました。各46字のひらがな・カタカナを96ピクセルで確認できるガイドを追加しました。
 - Rebuilt hiragana from straight bars and Michroma shoulders. Squared the katakana リ and handakuten, and added a 96 px sheet of the 46 modern hiragana.

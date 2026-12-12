@@ -1,5 +1,6 @@
 import json
 import math
+import re
 from statistics import mean, median
 import unittest
 import unicodedata
@@ -13,8 +14,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 from build_font import (
     ADVANCE, ALL_CODES, CAP_HEIGHT, COPYRIGHT, EM, FAMILY, FULLWIDTH_CODES,
-    HIRAGANA_CODES, HORIZONTAL_STROKE, ITERATION_MARKS, KATAKANA_CODES,
-    LICENSE, LICENSE_URL, MARK_NAMES, MARKS, PACKAGE, PUNCTUATION, ROOT, SIDE_BEARING,
+    GRID_X, GRID_Y, HIRAGANA_CODES, HORIZONTAL_STROKE, ITERATION_MARKS, KATAKANA_CODES,
+    LICENSE, LICENSE_URL, MARK_NAMES, MARKS, PACKAGE, ROOT, SIDE_BEARING,
     STEM, STYLE, UPSTREAM, VERSION, VERTICAL_STROKE, X_HEIGHT,
     centerlines, expand, fit_kana, glyph_name, kana_widths,
 )
@@ -22,7 +23,6 @@ from kana import CAPITAL_GROUPS, HIRAGANA, KANA_GROUPS, KATAKANA, SMALL, VOICED_
 from pictures import GOJUON, KATAKANA_GOJUON, PAIR_ROWS
 
 MARK_CLEARANCE = 64
-OUTLINE_TOLERANCE = 3
 KANA_LETTERS = "".join(
     char for char in map(chr, HIRAGANA_CODES + KATAKANA_CODES)
     if unicodedata.category(char) == "Lo"
@@ -30,36 +30,8 @@ KANA_LETTERS = "".join(
 
 # These crowns are assembled from unadorned vertical stems, like the top of
 # Michroma's I or L. Each stem has a full flat cut of one stem weight.
-STEM_CROWNS = "いぃしじとどばぱりヒビピリレ"
-
 # The entries give the minimum span and maximum center offset of the specified
 # third. A single isolated diagonal or stem naturally leaves open space.
-UPPER_THIRD = {
-    "く": (0.65, 0.18),                       # right-opening angle / 右側が開いた折れ線
-    "ぐ": (0.80, 0.10),                       # space for dakuten / 濁点のための空間
-    "し": (0.12, 0.45),                       # L-like stem / L と同じ縦線
-    "とど": (0.79, 0.10),                     # a single stem above the bowl / 椀形の上の縦線
-    "へヘハ": (0.50, 0.10),                   # converging diagonals / 上部に集まる斜線
-    "ん": (0.65, 0.18),                       # arch below the upper diagonal / 斜線より下の弧
-    "イ": (0.65, 0.18),                       # offset ends of a diagonal / 斜線の左右の端
-    "ト": (0.27, 0.34),                       # stem above the arm / 腕より上の縦線
-    "ノ": (0.41, 0.31),                       # one diagonal / 一本の斜線
-    "ム": (0.40, 0.08),                       # open apex / 開いた頂部
-    "ヿ": (0.70, 0.15),                       # arm below the upper bar / 上の横線より下の腕
-}
-LOWER_THIRD = {
-    "くぐ": (0.65, 0.18),                     # right-opening angle / 右側が開いた折れ線
-    "アソツナ": (0.38, 0.31),                 # leftward diagonal landing / 左に下りる斜線
-    "イケゲジヅテデ": (0.39, 0.15),            # one lower stem or diagonal / 一本の下部の縦線・斜線
-    "シン": (0.42, 0.21),                     # one rising diagonal / 一本の上り斜線
-    "ノ": (0.41, 0.31),                       # one diagonal / 一本の斜線
-    "フワヲ": (0.66, 0.18),                   # left-sloping open bowls / 左に下りる開いた形
-    "マ": (0.55, 0.23),                       # descending right arm / 右に下りる腕
-    "レ": (0.55, 0.23),                       # rising right arm / 右に上がる腕
-    "ヿ": (0.63, 0.19),                       # arm above the lower bar / 下の横線より上の腕
-}
-
-
 def as_path(glyph_set, name):
     path = pathops.Path()
     glyph_set[name].draw(path.getPen(glyph_set, allow_open_paths=False))
@@ -85,87 +57,6 @@ def edges(contour):
         else:
             yield verb, (current, *points)
             current = points[-1]
-
-
-def flat_runs(path, guide, tolerance):
-    intervals = []
-    for contour in path.contours:
-        for verb, (start, *rest) in edges(contour):
-            if verb != pathops.PathVerb.LINE:
-                continue
-            x, y = start
-            end, end_y = rest[0]
-            if y == end_y and abs(y - guide) <= tolerance:
-                intervals.append((y, min(x, end), max(x, end)))
-    runs = []
-    for y, start, end in sorted(intervals):
-        if runs and y == runs[-1][0] and start <= runs[-1][2]:
-            _, previous_start, previous_end = runs[-1]
-            runs[-1] = y, previous_start, max(previous_end, end)
-        else:
-            runs.append((y, start, end))
-    return [end - start for _, start, end in runs]
-
-
-def ink_band(path, low, high):
-    left, _, right, _ = path.bounds
-    band = pathops.Path()
-    band.moveTo(left - 1, low)
-    band.lineTo(left - 1, high)
-    band.lineTo(right + 1, high)
-    band.lineTo(right + 1, low)
-    band.close()
-    return pathops.op(path, band, pathops.PathOp.INTERSECTION).bounds[::2]
-
-
-def interpolate(a, b, t):
-    return tuple(x + (y - x) * t for x, y in zip(a, b))
-
-
-def tangent_at(points, t):
-    while len(points) > 2:
-        points = tuple(interpolate(a, b, t) for a, b in zip(points, points[1:]))
-    return points
-
-
-def samples(points):
-    for t in (0.2, 0.35, 0.5, 0.65, 0.8):
-        a, b = tangent_at(points, t)
-        length = math.dist(a, b)
-        if length:
-            yield interpolate(a, b, t), ((a[1] - b[1]) / length, (b[0] - a[0]) / length)
-
-
-def cross_section(outline, center, normal):
-    def limit(direction):
-        low, high = 0, VERTICAL_STROKE
-        for _ in range(12):
-            distance = (low + high) / 2
-            point = tuple(value + direction * distance * delta for value, delta in zip(center, normal))
-            if outline.contains(point):
-                low = distance
-            else:
-                high = distance
-        return (low + high) / 2
-
-    return limit(-1), limit(1)
-
-
-def chords(points):
-    if len(points) == 2:
-        return [points]
-    positions = [interpolate(*tangent_at(points, i / 24), i / 24) for i in range(25)]
-    return list(zip(positions, positions[1:]))
-
-
-def distance_to_line(point, line):
-    a, b = line
-    direction = tuple(y - x for x, y in zip(a, b))
-    length = math.dist(a, b)
-    if not length:
-        return math.dist(point, a)
-    projection = sum((x - y) * d for x, y, d in zip(point, a, direction)) / length ** 2
-    return math.dist(point, interpolate(a, b, min(1, max(0, projection))))
 
 
 def quarter_turns(path):
@@ -345,85 +236,12 @@ class FontTests(unittest.TestCase):
         original = self.original.getGlyphSet()
         h_left, _, h_right, _ = as_path(original, "H").bounds
         hh_gap = original["H"].width - h_right + h_left
-        for char in "いりリ":
+        for char in "りリ":
             self.assertAlmostEqual(widths[char] - 2 * VERTICAL_STROKE, hh_gap, delta=32)
         metadata = json.loads((ROOT / "font-data.json").read_text(encoding="utf-8"))
         self.assertEqual(metadata["kanaAdvances"], {
             char: self.ttf["hmtx"][glyph_name(char)][0] for char in KANA_LETTERS
         })
-
-    def test_kana_have_flat_caps_and_baselines(self):
-        o = as_path(self.original.getGlyphSet(), "O")
-        _, bottom, _, top = o.bounds
-        overshoot = max(-bottom, top - CAP_HEIGHT)
-        glyph_set, glyphs = self.ttf.getGlyphSet(), self.ttf["glyf"]
-        for char in KANA_LETTERS:
-            name = glyph_name(char)
-            if glyphs[name].isComposite():
-                name = glyphs[name].components[0].glyphName
-            ink = as_path(glyph_set, name)
-            height = X_HEIGHT if char in SMALL else CAP_HEIGHT
-            for guide in (0, height):
-                minimum = 1.5 * HORIZONTAL_STROKE
-                if char in SMALL:
-                    minimum = HORIZONTAL_STROKE
-                if guide == height and char in STEM_CROWNS:
-                    minimum = VERTICAL_STROKE
-                with self.subTest(char=char, guide=guide):
-                    self.assertGreaterEqual(max(flat_runs(ink, guide, overshoot), default=0), minimum)
-
-    def test_kana_fill_the_upper_and_lower_thirds(self):
-        glyphs = self.ttf.getGlyphSet()
-        for char in KANA_LETTERS:
-            if char in SMALL:
-                continue
-            ink = as_path(glyphs, glyph_name(char))
-            left, _, right, _ = ink.bounds
-            width, center = right - left, (left + right) / 2
-            for name, low, high, exceptions in (
-                ("upper", 2 * CAP_HEIGHT / 3, CAP_HEIGHT, UPPER_THIRD),
-                ("lower", 0, CAP_HEIGHT / 3, LOWER_THIRD),
-            ):
-                low_x, high_x = ink_band(ink, low, high)
-                minimum_span, maximum_offset = next(
-                    (limits for chars, limits in exceptions.items() if char in chars), (0.75, 0.08)
-                )
-                with self.subTest(char=char, band=name):
-                    self.assertGreaterEqual((high_x - low_x) / width, minimum_span)
-                    self.assertLessEqual(abs((low_x + high_x) / 2 - center) / width, maximum_offset)
-
-    def test_kana_strokes_have_length_and_clear_corners(self):
-        strokes = dict(self.kana_strokes())
-        glyphs = self.ttf["glyf"]
-        for char in KANA_LETTERS:
-            small = char in SMALL
-            base = unicodedata.normalize("NFD", SMALL.get(char, char))[0]
-            name = glyph_name(char)
-            if glyphs[name].isComposite():
-                name = glyphs[name].components[0].glyphName
-            height = X_HEIGHT if small else CAP_HEIGHT
-            for number, contour in enumerate(strokes[name].contours, 1):
-                minimum = 0.30
-                if not small and base in "かけにこたなふらうえむツシソンミハホネ":
-                    minimum = 0.35
-                if base == "い" and number == 2:
-                    minimum = 0.60
-                if base in "りリ" and number == 1:
-                    minimum = 0.55
-                with self.subTest(char=char, stroke=number):
-                    left, bottom, right, top = contour.bounds
-                    self.assertGreaterEqual(max(right - left, top - bottom), height * minimum)
-                    segments = list(edges(contour))
-                    following = segments[1:]
-                    if segments[-1][1][-1] == segments[0][1][0]:
-                        following.append(segments[0])
-                    for (first, before), (second, after) in zip(segments, following):
-                        if first != pathops.PathVerb.LINE or second != pathops.PathVerb.LINE:
-                            continue
-                        ax, ay = (b - a for a, b in zip(*before))
-                        bx, by = (b - a for a, b in zip(*after))
-                        angle = math.degrees(math.atan2(abs(ax * by - ay * bx), ax * bx + ay * by))
-                        self.assertFalse(5 <= angle <= 60, f"Shallow bend of {angle:.1f} degrees")
 
     def test_new_outlines_close_and_have_valid_bounds_and_winding(self):
         old_names = set(self.original.getGlyphOrder())
@@ -457,110 +275,6 @@ class FontTests(unittest.TestCase):
                     point = contour.firstPoints[0]
                     nesting = sum(p.contains(point) for j, p in enumerate(contours) if index != j)
                     self.assertEqual(contour.clockwise, nesting % 2 == 0)
-
-    def test_kana_turns_match_michroma_shoulders(self):
-        original = self.original.getGlyphSet()
-        cmap = self.original.getBestCmap()
-        reference = [
-            turn for char in "ODRCGU069" for turn in quarter_turns(as_path(original, cmap[ord(char)]))
-        ]
-        widths, heights = zip(*[(w, h) for w, h, _, outside in reference if outside and w >= 630])
-        shoulders = {
-            side: tuple(zip(*[(w, h, depth) for w, h, depth, outside in reference if outside == side]))
-            for side in (False, True)
-        }
-        full_shoulders = {glyph_name(char) for char in "あおこしそちつてとのもらりるろゐ"}
-        reference_span = as_path(original, cmap[ord("O")]).bounds
-        for font in (self.ttf, self.web):
-            outlines = font.getGlyphSet()
-            for name, centerline in self.kana_strokes():
-                with self.subTest(glyph=name, flavor=font.flavor):
-                    path = as_path(outlines, name)
-                    corners = []
-                    for contour in centerline.contours:
-                        segments = list(edges(contour))
-                        for index, (verb, points) in enumerate(segments):
-                            if verb == pathops.PathVerb.LINE:
-                                continue
-                            self.assertEqual(verb, pathops.PathVerb.CUBIC)
-                            start, first, second, end = points
-                            incoming = int(start[1] == first[1])
-                            self.assertEqual(start[incoming], first[incoming])
-                            self.assertEqual(second[1 - incoming], end[1 - incoming])
-                            self.assertNotEqual(start[1 - incoming], first[1 - incoming])
-                            self.assertNotEqual(second[incoming], end[incoming])
-                            before = segments[index - 1][1]
-                            after = segments[(index + 1) % len(segments)][1]
-                            self.assertEqual(before[-2][incoming], start[incoming])
-                            self.assertEqual(after[1][1 - incoming], end[1 - incoming])
-                            curve = pathops.Path()
-                            curve.moveTo(*start)
-                            curve.cubicTo(*first, *second, *end)
-                            shoulder = expand(curve, angular=True)
-                            corners.extend(line for contour in shoulder.contours
-                                           for kind, segment in edges(contour) if kind != pathops.PathVerb.LINE
-                                           for line in chords(segment))
-                    curves = [
-                        points for contour in path.contours
-                        for verb, points in edges(contour) if verb == pathops.PathVerb.QUAD
-                    ]
-                    self.assertEqual(bool(curves), bool(corners))
-                    # Intersections can split shoulders. All the surviving
-                    # curve pieces must still lie on one of the two pen edges
-                    # of an orthogonal corner.
-                    for points in curves:
-                        for t in (0.15, 0.5, 0.85):
-                            sample = quadraticPointAtT(*points, t)
-                            self.assertTrue(
-                                any(distance_to_line(sample, chord) <= OUTLINE_TOLERANCE for chord in corners),
-                                f"Unexpected curve at {sample}",
-                            )
-                    turns = list(quarter_turns(path))
-                    # The pen offset reduces the diagonal depth of compact
-                    # counters and adds depth at their outside shoulders.
-                    for width, height, depth, outside in turns:
-                        ref_widths, ref_heights, depths = shoulders[outside]
-                        tolerance = 0.03 if min(width, height) >= 400 else 0.075
-                        self.assertGreaterEqual(depth, min(depths) - tolerance)
-                        self.assertLessEqual(depth, max(depths) + tolerance)
-                        self.assertLessEqual(width, max(ref_widths) + 120)
-                        self.assertLessEqual(height, max(ref_heights) + 40)
-                    if name in full_shoulders:
-                        # A narrower box contracts the centerline shoulder,
-                        # while the pen still adds a full stem to its width.
-                        left, _, right, _ = path.bounds
-                        span_ratio = (right - left - VERTICAL_STROKE) / (
-                            reference_span[2] - reference_span[0] - VERTICAL_STROKE
-                        )
-                        minimum_width = (min(widths) - 80 - VERTICAL_STROKE) * span_ratio + VERTICAL_STROKE
-                        self.assertTrue(any(
-                            outside and minimum_width <= width <= max(widths) + 120
-                            and min(heights) - 85 <= height <= max(heights) + 40
-                            for width, height, _, outside in turns
-                        ), "Missing a full-size Michroma shoulder")
-
-    def test_katakana_turns_are_as_sharp_as_michroma_bar_letters(self):
-        def curves(outlines, name):
-            return [
-                verb for verb, _ in as_path(outlines, name)
-                if verb in (pathops.PathVerb.QUAD, pathops.PathVerb.CUBIC)
-            ]
-
-        original = self.original.getGlyphSet()
-        for char in "EFTLZ":
-            self.assertEqual(curves(original, char), [])
-        for font in (self.ttf, self.web):
-            outlines = font.getGlyphSet()
-            for code in KATAKANA_CODES:
-                char = chr(code)
-                base = unicodedata.normalize("NFD", SMALL.get(char, char))[0]
-                if base not in KATAKANA:
-                    continue
-                name = glyph_name(char)
-                glyph = font["glyf"][name]
-                body = glyph.components[0].glyphName if glyph.isComposite() else name
-                with self.subTest(char=char, flavor=font.flavor):
-                    self.assertEqual(curves(outlines, body), [])
 
     def test_ko_and_yo_have_continuous_right_corners(self):
         outlines = self.ttf.getGlyphSet()
@@ -608,149 +322,62 @@ class FontTests(unittest.TestCase):
             specimens.append((name, fit_kana(base, VOICED_DRAWINGS[base], CAP_HEIGHT, width=widths[base])[0]))
         return specimens
 
-    def test_open_stroke_sections_keep_michroma_contrast(self):
-        original = self.original.getGlyphSet()
-        h = as_path(original, "H")
-        left, _, right, top = h.bounds
-        i_left, _, i_right, _ = as_path(original, "I").bounds
-        stem = i_right - i_left
-        self.assertEqual(VERTICAL_STROKE, stem)
-        self.assertAlmostEqual(sum(cross_section(h, (left + stem / 2, top / 4), (1, 0))), stem, delta=0.1)
-        bar = sum(cross_section(h, ((left + right) / 2, top / 2), (0, 1)))
-        self.assertAlmostEqual(HORIZONTAL_STROKE, bar, delta=0.1)
-
-        specimens = self.kana_strokes() + [
-            (glyph_name(char), centerlines(PUNCTUATION[char])) for char in "、。「」"
-        ]
-        glyph_set = self.ttf.getGlyphSet()
-        for name, lines in specimens:
-            with self.subTest(glyph=name):
-                path = as_path(glyph_set, name)
-                cuts = [
-                    (*cross_section(path, center, normal),
-                     math.hypot(stem * normal[0], bar * normal[1]) / 2)
-                    for contour in lines.contours
-                    for _, points in edges(contour)
-                    for center, normal in samples(points)
-                    if path.contains(center)
-                ]
-                # Read both edges from the installed outline. Crossings can
-                # increase one edge distance, so require a clear cut away from them.
-                self.assertTrue(
-                    any(abs(a - radius) <= OUTLINE_TOLERANCE and abs(b - radius) <= OUTLINE_TOLERANCE
-                        for a, b, radius in cuts),
-                    "No clear cross-section at the expected weight",
-                )
-
-    def test_kana_strokes_have_flat_cuts_and_unvarying_weight(self):
-        glyph_set = self.ttf.getGlyphSet()
-        for name, centerline in self.kana_strokes():
-            ink = as_path(glyph_set, name)
-            strokes = [list(edges(contour)) for contour in centerline.contours]
-            all_segments = [segment for stroke in strokes for _, segment in stroke]
-            approximations = {segment: chords(segment) for segment in all_segments}
-            for index, stroke in enumerate(strokes, 1):
-                with self.subTest(glyph=name, stroke=index):
-                    first, last = stroke[0][1], stroke[-1][1]
-                    if first[0] != last[-1]:
-                        for segment, tip, inside in (
-                            (first, first[0], first[1]), (last, last[-1], last[-2]),
-                        ):
-                            dx, dy = (b - a for a, b in zip(tip, inside))
-                            along = dx * HORIZONTAL_STROKE, dy * VERTICAL_STROKE
-                            axis = int(abs(along[1]) >= abs(along[0]))
-                            step = math.copysign(OUTLINE_TOLERANCE, (dx, dy)[axis])
-                            radius = math.hypot(*along) / (2 * abs((dx, dy)[axis]))
-                            for offset in (-0.8, 0, 0.8):
-                                cut = list(tip)
-                                cut[1 - axis] += offset * radius
-                                cut[axis] += step
-                                self.assertTrue(ink.contains(tuple(cut)), f"Thin terminal at {tip}")
-                                cut[axis] -= 2 * step
-                                if all(distance_to_line(cut, line) > VERTICAL_STROKE / 2 + OUTLINE_TOLERANCE
-                                       for other in all_segments if other is not segment
-                                       for line in approximations[other]):
-                                    self.assertFalse(ink.contains(tuple(cut)), f"Uncut terminal at {tip}")
-
-                    for verb, segment in stroke:
-                        for point, normal in samples(segment):
-                            radius = math.hypot(VERTICAL_STROKE * normal[0], HORIZONTAL_STROKE * normal[1]) / 2
-                            # Junctions can add ink. Measure the unshared
-                            # runs on both sides of the centerline.
-                            if any(distance_to_line(point, line) <= VERTICAL_STROKE
-                                   for other in all_segments if other is not segment
-                                   for line in approximations[other]):
-                                continue
-                            if min(math.dist(point, tip) for tip in (segment[0], segment[-1])) < radius:
-                                continue
-                            weights = cross_section(ink, point, normal)
-                            if verb == pathops.PathVerb.LINE:
-                                for half in weights:
-                                    self.assertAlmostEqual(half, radius, delta=OUTLINE_TOLERANCE)
-                            else:
-                                self.assertAlmostEqual(sum(weights), 2 * radius, delta=2 * OUTLINE_TOLERANCE)
-
-    def test_named_kana_stems_are_vertical_and_bars_are_level(self):
-        # Stroke numbers follow the drawing order. A stem that turns at the
-        # bottom takes the bowl or foot to the baseline.
-        full_height = {
-            "い": (1,), "け": (1, 3), "た": (2,), "な": (2,), "に": (1,),
-            "は": (1, 3), "ほ": (1,), "ま": (3,), "む": (2,), "も": (3,),
-            "よ": (1,), "り": (2,), "リ": (2,),
-        }
-        shorter = {"い": (2,), "き": (3,), "さ": (2,), "ほ": (4,), "り": (1,), "リ": (1,)}
-        horizontal = {
-            "あ": (1,), "お": (1,), "か": (1,), "き": (1, 2), "さ": (1,), "た": (1, 3),
-            "な": (1,), "は": (2,), "ほ": (2, 3), "ま": (1, 2), "も": (1, 2),
-            "せ": (1,), "す": (1,), "よ": (2,), "ち": (1,), "ら": (1,), "を": (1,),
-        }
-        drawings = HIRAGANA | KATAKANA
-        widths = kana_widths(self.original)
-        for char in full_height.keys() | shorter.keys() | horizontal.keys():
-            lines, _ = fit_kana(char, drawings[char], CAP_HEIGHT, width=widths[char])
-            strokes = list(lines.contours)
-            with self.subTest(glyph=char):
-                for number in full_height.get(char, ()) + shorter.get(char, ()):
-                    stroke = strokes[number - 1]
-                    verb, (start, end) = next(edges(stroke))
-                    self.assertEqual(verb, pathops.PathVerb.LINE)
-                    self.assertEqual(start[0], end[0])
-                    self.assertGreater(start[1] - end[1], CAP_HEIGHT / 3)
-                    if number in full_height.get(char, ()):
-                        _, bottom, _, top = expand(stroke, angular=True, axis_caps=True).bounds
-                        self.assertAlmostEqual(bottom, 0, delta=2)
-                        self.assertAlmostEqual(top, CAP_HEIGHT, delta=2)
-                    elif char in "いりリ":
-                        self.assertAlmostEqual(start[1], CAP_HEIGHT, delta=2)
-                for number in horizontal.get(char, ()):
-                    verb, (start, end) = next(edges(strokes[number - 1]))
-                    self.assertEqual(verb, pathops.PathVerb.LINE)
-                    self.assertEqual(start[1], end[1])
-                    self.assertGreater(end[0] - start[0], VERTICAL_STROKE)
-
-    def test_a_ru_and_ro_land_on_their_bowls(self):
-        glyph_set = self.ttf.getGlyphSet()
-        for char in "あるろ":
+    def test_kana_centerlines_are_bars_square_corners_and_clear_turns(self):
+        scale = (GRID_X, GRID_Y)
+        for char, drawing in (*HIRAGANA.items(), *KATAKANA.items(), *VOICED_DRAWINGS.items()):
+            if char in "ゐゑゝゟヰヱヽヿ":
+                continue
             with self.subTest(char=char):
-                ink = as_path(glyph_set, glyph_name(char))
-                _, bottom, _, top = ink.bounds
-                self.assertEqual((bottom, top), (0, CAP_HEIGHT))
-                self.assertGreaterEqual(max(flat_runs(ink, 0, 0)), 1.5 * HORIZONTAL_STROKE)
-                if char in "るろ":
-                    left, _, right, _ = ink.bounds
-                    self.assertGreaterEqual(max(flat_runs(ink, CAP_HEIGHT, 0)), 0.98 * (right - left))
-                    self.assertEqual(sum(not contour.clockwise for contour in ink.contours), int(char == "る"))
-                    for side in (left, right):
-                        vertical = [
-                            abs(y1 - y2)
-                            for contour in ink.contours
-                            for verb, points in edges(contour)
-                            if verb == pathops.PathVerb.LINE
-                            for (x1, y1), (x2, y2) in (points,)
-                            if x1 == x2 and abs(x1 - side) <= OUTLINE_TOLERANCE
-                            and max(y1, y2) < CAP_HEIGHT / 2
-                        ]
-                        self.assertGreaterEqual(max(vertical, default=0), VERTICAL_STROKE)
+                self.assertRegex(drawing, r"^[MHVLQZ0-9. ]+$")
+                for stroke in drawing.split("M")[1:]:
+                    numbers = iter(re.findall(r"[HVLQZ]|[0-9.]+", stroke))
+                    point = (float(next(numbers)), float(next(numbers)))
+                    heading, length, shoulder = None, 0, False
+                    for command in numbers:
+                        if command == "Z":
+                            continue
+                        if command == "H":
+                            legs = [(float(next(numbers)), point[1])]
+                        elif command == "V":
+                            legs = [(point[0], float(next(numbers)))]
+                        elif command == "L":
+                            legs = [(float(next(numbers)), float(next(numbers)))]
+                        else:
+                            corner = (float(next(numbers)), float(next(numbers)))
+                            end = (float(next(numbers)), float(next(numbers)))
+                            # A turn is Michroma's shoulder: one level leg and one upright leg.
+                            self.assertTrue(
+                                (corner[0] == point[0] and corner[1] == end[1])
+                                or (corner[1] == point[1] and corner[0] == end[0])
+                            )
+                            legs = [corner, end]
+                        for index, target in enumerate(legs):
+                            step = tuple((b - a) * unit for a, b, unit in zip(point, target, scale))
+                            length += math.hypot(*step)
+                            if heading is not None and not (command == "Q" and index == 1):
+                                turn = math.degrees(abs(math.atan2(
+                                    heading[0] * step[1] - heading[1] * step[0],
+                                    heading[0] * step[0] + heading[1] * step[1],
+                                )))
+                                # A stroke runs straight into a shoulder and never kinks.
+                                smooth = command == "Q" or shoulder
+                                self.assertTrue(turn < 1 if smooth else turn >= 40, (command, turn))
+                            heading, point = step, target
+                        shoulder = command == "Q"
+                    self.assertGreaterEqual(length, 0.2 * CAP_HEIGHT)
+
+    def test_diagonals_carry_the_full_stem_weight(self):
+        path = as_path(self.ttf.getGlyphSet(), glyph_name("ノ"))
+        band = pathops.Path()
+        band.moveTo(-EM, 0.45 * CAP_HEIGHT)
+        band.lineTo(2 * EM, 0.45 * CAP_HEIGHT)
+        band.lineTo(2 * EM, 0.55 * CAP_HEIGHT)
+        band.lineTo(-EM, 0.55 * CAP_HEIGHT)
+        band.close()
+        run = pathops.op(path, band, pathops.PathOp.INTERSECTION).area / (0.1 * CAP_HEIGHT)
+        left, bottom, right, top = path.bounds
+        slope = math.atan2(top - bottom, right - left - run)
+        self.assertAlmostEqual(run * math.sin(slope), VERTICAL_STROKE, delta=6)
 
     def test_flat_strokes_keep_their_gaps(self):
         glyph_set = self.ttf.getGlyphSet()

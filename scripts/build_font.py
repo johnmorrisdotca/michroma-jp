@@ -19,7 +19,7 @@ from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.woff2 import WOFF2FlavorData
 import pathops
 
-from kana import CAPITAL_GROUPS, HIRAGANA, KANA_GROUPS, KATAKANA, SMALL, VOICED_DRAWINGS, VOICED_MARK_OFFSETS
+from kana import CAPITAL_GROUPS, HIRAGANA, KANA_GROUPS, KATAKANA, SMALL, VOICED_DRAWINGS, VOICED_HEIGHTS, VOICED_MARK_OFFSETS, VOICED_WIDTHS
 
 ROOT = Path(__file__).resolve().parents[1]
 IDENTITY = json.loads((ROOT / "font.json").read_text(encoding="utf-8"))
@@ -43,6 +43,8 @@ CAP_HEIGHT = 1536
 X_HEIGHT = 1152
 VERTICAL_STROKE = 192
 HORIZONTAL_STROKE = 160
+MARK_CLEARANCE = 64
+MARK_STEP = 16
 DOT_SIZE = 224
 DOT_ADVANCE = EM // 2
 DOT_RADIUS = 24
@@ -162,7 +164,7 @@ def centerlines(drawing, center=ADVANCE / 2, *, square_corners=False):
     )
 
 
-def align_terminal(ink, point, tangent, width):
+def align_terminal(ink, point, tangent, width, stretch=1):
     """Turn a diagonal butt cap into a horizontal or vertical cut."""
     dx, dy = (b - a for a, b in zip(point, tangent))
     if not dx or not dy:
@@ -170,7 +172,7 @@ def align_terminal(ink, point, tangent, width):
     length = math.hypot(dx, dy)
     unit = (dx / length, dy / length)
     normal = (-unit[1] * width / 2, unit[0] * width / 2)
-    axis = 0 if abs(dx) > abs(dy) else 1
+    axis = 0 if abs(dx) > abs(dy) * stretch else 1
     for sign in (-1, 1):
         edge = tuple(a + sign * b for a, b in zip(point, normal))
         shift = -sign * normal[axis] / unit[axis]
@@ -211,6 +213,71 @@ def expand(strokes, *, angular=False, axis_caps=False):
             contour = align_terminal(contour, end, last, vertical)
         ink.addPath(contour)
     ink = ink.transform(scaleY=horizontal / vertical)
+    # The oval pen thins a slanted bar. Michroma draws its diagonals at the
+    # full stem weight, so each run of straight diagonals is laid again with a
+    # round pen and trimmed to the edges of the bars it joins.
+    far = 4 * EM
+    for contour in strokes.contours:
+        segments = list(contour)
+        is_open = segments[-1][0] != pathops.PathVerb.CLOSE
+        nodes = [(None, segments[0][1][0])]
+        nodes += [(verb, points[-1]) for verb, points in segments[1:] if points]
+        slanted = [
+            verb == pathops.PathVerb.LINE
+            and abs(point[0] - nodes[index - 1][1][0]) > 1
+            and abs(point[1] - nodes[index - 1][1][1]) > 1
+            for index, (verb, point) in enumerate(nodes)
+        ]
+        index = 1
+        while index < len(nodes):
+            if not slanted[index]:
+                index += 1
+                continue
+            first = index
+            while index + 1 < len(nodes) and slanted[index + 1]:
+                index += 1
+            run = [nodes[k][1] for k in range(first - 1, index + 1)]
+            trims = []
+            for end, inner, neighbour in (
+                (0, 1, nodes[first - 2][1] if first >= 2 else None),
+                (-1, -2, nodes[index + 1][1] if index + 1 < len(nodes) and nodes[index + 1][0] == pathops.PathVerb.LINE else None),
+            ):
+                point, other = run[end], run[inner]
+                if neighbour is None or (end == 0 and nodes[first - 1][0] not in (None, pathops.PathVerb.LINE)):
+                    continue
+                length = math.hypot(point[0] - other[0], point[1] - other[1])
+                reach = tuple(a + (a - b) * 2 * vertical / length for a, b in zip(point, other))
+                level = abs(neighbour[1] - point[1]) < 1
+                if not level and abs(neighbour[0] - point[0]) >= 1:
+                    continue
+                run[end] = reach
+                if level:
+                    edge = point[1] + math.copysign(horizontal / 2, point[1] - other[1])
+                    trims.append((-far, edge, far, edge + math.copysign(far, point[1] - other[1])))
+                else:
+                    edge = point[0] + math.copysign(vertical / 2, point[0] - other[0])
+                    trims.append((edge, -far, edge + math.copysign(far, point[0] - other[0]), far))
+                    cap = point[1] + math.copysign(horizontal / 2, point[1] - neighbour[1])
+                    trims.append((-far, cap, far, cap + math.copysign(far, point[1] - neighbour[1])))
+            bar = pathops.Path()
+            bar.moveTo(*run[0])
+            for point in run[1:]:
+                bar.lineTo(*point)
+            bar.stroke(vertical, pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 4)
+            if is_open and first == 1:
+                bar = align_terminal(bar, run[0], run[1], vertical, vertical / horizontal)
+            if is_open and index == len(nodes) - 1:
+                bar = align_terminal(bar, run[-1], run[-2], vertical, vertical / horizontal)
+            for left, bottom, right, top in trims:
+                box = pathops.Path()
+                box.moveTo(left, bottom)
+                box.lineTo(right, bottom)
+                box.lineTo(right, top)
+                box.lineTo(left, top)
+                box.close()
+                bar = pathops.op(bar, box, pathops.PathOp.DIFFERENCE)
+            ink = pathops.op(ink, bar, pathops.PathOp.UNION)
+            index += 1
     return ink
 
 
@@ -231,6 +298,12 @@ def fit_kana(char, drawing, height, *, width=INK_WIDTH):
         ink = expand(strokes, angular=True, axis_caps=True)
     shift = {"translateX": SIDE_BEARING - ink.bounds[0], "translateY": -ink.bounds[1]}
     return strokes.transform(**shift), ink.transform(**shift)
+
+
+def glyph_path(glyphs, name):
+    path = pathops.Path()
+    glyphs[name].draw(path.getPen(allow_open_paths=False), glyphs)
+    return path
 
 
 def outline(strokes):
@@ -370,12 +443,26 @@ def build():
             if base in VOICED_DRAWINGS:
                 if base not in voiced_bodies:
                     voiced_bodies[base] = f"{glyph_name(char)}.base"
-                    _, ink = fit_kana(base, VOICED_DRAWINGS[base], CAP_HEIGHT, width=width)
+                    body_width = otRound(width * VOICED_WIDTHS.get(base, 1))
+                    body_height = otRound(CAP_HEIGHT * VOICED_HEIGHTS.get(base, 1))
+                    _, ink = fit_kana(base, VOICED_DRAWINGS[base], body_height, width=body_width)
                     insert(voiced_bodies[base], outline(ink), advance)
                 body = voiced_bodies[base]
             accent = MARK_NAMES[mark]
             x, y = VOICED_MARK_OFFSETS.get(char, (0, 0))
             x += SIDE_BEARING + width - glyphs[accent].xMax
+            # Where the letter still reaches into the corner, the mark moves
+            # right until it stands clear, and the advance grows with it.
+            if char not in VOICED_MARK_OFFSETS:
+                guard = glyph_path(glyphs, body)
+                halo = glyph_path(glyphs, body)
+                halo.stroke(2 * MARK_CLEARANCE, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4)
+                halo.convertConicsToQuads(0.25)
+                guard = pathops.op(guard, halo, pathops.PathOp.UNION)
+                sign = glyph_path(glyphs, accent)
+                while pathops.op(guard, sign.transform(translateX=x, translateY=y), pathops.PathOp.INTERSECTION).area:
+                    x += MARK_STEP
+                advance = max(advance, x + glyphs[accent].xMax + SIDE_BEARING)
             map_char(char, component(glyphs, (body, 1, 0, 0), (accent, 1, x, y)), advance)
             compositions[glyph_name(base), glyph_name(mark)] = glyph_name(char)
 
