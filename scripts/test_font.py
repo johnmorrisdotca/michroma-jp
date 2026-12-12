@@ -141,23 +141,37 @@ class FontTests(unittest.TestCase):
         originals = self.original.getGlyphSet()
         capitals = [original_cmap[ord(char)] for char in "HOMND"]
         widths = [originals[name].width for name in capitals]
-        cap_height = median(as_path(originals, name).bounds[3] for name in capitals)
+        cap_bounds = [as_path(originals, name).bounds for name in capitals]
+        cap_height = median(top for _, _, _, top in cap_bounds)
+        ink_width = median(right - left for left, _, right, _ in cap_bounds)
+        left_bearing = median(left for left, _, _, _ in cap_bounds)
+        right_bearing = median(width - bounds[2] for width, bounds in zip(widths, cap_bounds))
         x_height = as_path(originals, original_cmap[ord("x")]).bounds[3]
         for font in (self.ttf, self.web):
             cmap = font.getBestCmap()
             glyph_set = font.getGlyphSet()
+            full_sizes = []
             for code in (*HIRAGANA_CODES, *KATAKANA_CODES):
                 char = chr(code)
                 if unicodedata.category(char) != "Lo":
                     continue
-                target = x_height if "LETTER SMALL" in unicodedata.name(char) else cap_height
+                small = "LETTER SMALL" in unicodedata.name(char)
+                target = x_height if small else cap_height
                 name = cmap[code]
                 with self.subTest(char=char, flavor=font.flavor):
-                    _, baseline, _, top = as_path(glyph_set, name).bounds
+                    left, baseline, right, top = as_path(glyph_set, name).bounds
+                    advance = glyph_set[name].width
                     self.assertAlmostEqual(baseline, 0, delta=4)
                     self.assertAlmostEqual(top - baseline, target, delta=target * 0.025)
-                    self.assertLessEqual(min(widths), glyph_set[name].width)
-                    self.assertLessEqual(glyph_set[name].width, max(widths))
+                    self.assertLessEqual(min(widths), advance)
+                    self.assertLessEqual(advance, max(widths))
+                    if not small:
+                        full_sizes.append((right - left, left, advance - right))
+            kana_width, kana_left, kana_right = (median(values) for values in zip(*full_sizes))
+            with self.subTest(flavor=font.flavor):
+                self.assertAlmostEqual(kana_width, ink_width, delta=ink_width * 0.1)
+                self.assertAlmostEqual(kana_left, left_bearing, delta=VERTICAL_STROKE / 4)
+                self.assertAlmostEqual(kana_right, right_bearing, delta=VERTICAL_STROKE / 4)
 
     def test_new_outlines_close_and_have_valid_bounds_and_winding(self):
         old_names = set(self.original.getGlyphOrder())
