@@ -17,7 +17,7 @@ from build_font import (
     centerlines, expand, fit_kana, glyph_name,
 )
 from kana import HIRAGANA, KATAKANA, SMALL, VOICED_DRAWINGS, VOICED_HEIGHTS
-from pictures import PAIR_ROWS
+from pictures import GOJUON, PAIR_ROWS
 
 MARK_CLEARANCE = 64
 OUTLINE_TOLERANCE = 3
@@ -60,13 +60,12 @@ def tangent_at(points, t):
     return points
 
 
-def samples(contour, fractions=(0.2, 0.35, 0.5, 0.65, 0.8)):
-    for _, points in edges(contour):
-        for t in fractions:
-            a, b = tangent_at(points, t)
-            length = math.dist(a, b)
-            if length:
-                yield interpolate(a, b, t), ((a[1] - b[1]) / length, (b[0] - a[0]) / length)
+def samples(points):
+    for t in (0.2, 0.35, 0.5, 0.65, 0.8):
+        a, b = tangent_at(points, t)
+        length = math.dist(a, b)
+        if length:
+            yield interpolate(a, b, t), ((a[1] - b[1]) / length, (b[0] - a[0]) / length)
 
 
 def cross_section(outline, center, normal):
@@ -289,8 +288,8 @@ class FontTests(unittest.TestCase):
             turn for char in "ODRCGU069" for turn in quarter_turns(as_path(original, cmap[ord(char)]))
         ]
         widths, heights = zip(*[(w, h) for w, h, _, outside in reference if outside and w >= 630])
-        depths = {
-            side: [depth for _, _, depth, outside in reference if outside == side]
+        shoulders = {
+            side: tuple(zip(*[(w, h, depth) for w, h, depth, outside in reference if outside == side]))
             for side in (False, True)
         }
         full_shoulders = {glyph_name(char) for char in "あおこしそちつてとのもらりるろゐ"}
@@ -342,11 +341,12 @@ class FontTests(unittest.TestCase):
                     # The pen offset reduces the diagonal depth of compact
                     # counters and adds depth at their outside shoulders.
                     for width, height, depth, outside in turns:
+                        ref_widths, ref_heights, depths = shoulders[outside]
                         tolerance = 0.03 if min(width, height) >= 400 else 0.075
-                        self.assertGreaterEqual(depth, min(depths[outside]) - tolerance)
-                        self.assertLessEqual(depth, max(depths[outside]) + tolerance)
-                        self.assertLessEqual(width, max(widths) + 120)
-                        self.assertLessEqual(height, max(heights) + 40)
+                        self.assertGreaterEqual(depth, min(depths) - tolerance)
+                        self.assertLessEqual(depth, max(depths) + tolerance)
+                        self.assertLessEqual(width, max(ref_widths) + 120)
+                        self.assertLessEqual(height, max(ref_heights) + 40)
                     if name in full_shoulders:
                         self.assertTrue(any(
                             outside and min(widths) - 80 <= width <= max(widths) + 120
@@ -442,7 +442,9 @@ class FontTests(unittest.TestCase):
                 cuts = [
                     (*cross_section(path, center, normal),
                      math.hypot(stem * normal[0], bar * normal[1]) / 2)
-                    for center, normal in samples(lines)
+                    for contour in lines.contours
+                    for _, points in edges(contour)
+                    for center, normal in samples(points)
                     if path.contains(center)
                 ]
                 # Read both edges from the installed outline. Crossings can
@@ -484,14 +486,7 @@ class FontTests(unittest.TestCase):
                                     self.assertFalse(ink.contains(tuple(cut)), f"Uncut terminal at {tip}")
 
                     for verb, segment in stroke:
-                        for t in (0.2, 0.35, 0.5, 0.65, 0.8):
-                            a, b = tangent_at(segment, t)
-                            dx, dy = (y - x for x, y in zip(a, b))
-                            length = math.hypot(dx, dy)
-                            if not length:
-                                continue
-                            point = interpolate(a, b, t)
-                            normal = -dy / length, dx / length
+                        for point, normal in samples(segment):
                             radius = math.hypot(VERTICAL_STROKE * normal[0], HORIZONTAL_STROKE * normal[1]) / 2
                             # Junctions can add ink. Measure the unshared
                             # runs on both sides of the centerline.
@@ -551,6 +546,34 @@ class FontTests(unittest.TestCase):
                     path = as_path(glyph_set, glyph_name(char))
                     marks = len(unicodedata.normalize("NFD", char)) == 2
                     self.assertEqual(sum(contour.clockwise for contour in path.contours), strokes + 2 * marks)
+
+    def test_left_edge_stems_fill_the_column(self):
+        glyph_set = self.ttf.getGlyphSet()
+        for char in "けげにはばぱほぼぽ":
+            with self.subTest(glyph=char):
+                path = as_path(glyph_set, glyph_name(char))
+                full_height_edges = set()
+                for contour in path.contours:
+                    for verb, points in edges(contour):
+                        if verb == pathops.PathVerb.LINE:
+                            a, b = points
+                            if a[0] == b[0] and {a[1], b[1]} == {0, CAP_HEIGHT}:
+                                full_height_edges.add(a[0])
+                self.assertTrue({SIDE_BEARING, SIDE_BEARING + VERTICAL_STROKE} <= full_height_edges)
+
+    def test_webfont_kana_outlines_match_the_installable_font(self):
+        ttf, web = self.ttf.getGlyphSet(), self.web.getGlyphSet()
+        for code in (*HIRAGANA_CODES, *KATAKANA_CODES):
+            char = chr(code)
+            name = glyph_name(char)
+            with self.subTest(glyph=char):
+                self.assertEqual(list(as_path(ttf, name)), list(as_path(web, name)))
+
+    def test_hiragana_sheet_lists_all_46_in_gojuon_order(self):
+        modern = "".join(char for char in HIRAGANA if char not in "ゐゑゝゟ")
+        listed = "".join(GOJUON)
+        self.assertEqual(len(set(listed)), 46)
+        self.assertEqual(listed, modern)
 
     def test_handakuten_is_a_rounded_square_ring(self):
         for font in (self.ttf, self.web):

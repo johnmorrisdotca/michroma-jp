@@ -220,7 +220,7 @@ VOICED_DRAWINGS = {
 }
 
 # These full-width top bars start below the accents.
-VOICED_HEIGHTS = {"ゴ": 1220, "ブ": 1216, "プ": 940, "ヷ": 1216, "ヺ": 1216}
+VOICED_HEIGHTS = {"ゴ": 1220, "ブ": 1216, "プ": 976, "ヷ": 1216, "ヺ": 1216}
 
 # Entries without a canonical decomposition inherit the full-size centerlines.
 SMALL = dict(zip(
