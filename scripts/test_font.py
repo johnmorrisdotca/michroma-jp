@@ -1,9 +1,11 @@
+import json
 import math
-from statistics import median
+from statistics import mean, median
 import unittest
 import unicodedata
 
 from fontTools.misc.bezierTools import quadraticPointAtT
+from fontTools.misc.roundTools import otRound
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 import pathops
@@ -13,14 +15,49 @@ from build_font import (
     ADVANCE, ALL_CODES, CAP_HEIGHT, COPYRIGHT, EM, FAMILY, FULLWIDTH_CODES,
     HIRAGANA_CODES, HORIZONTAL_STROKE, ITERATION_MARKS, KATAKANA_CODES,
     LICENSE, LICENSE_URL, MARK_NAMES, MARKS, PACKAGE, PUNCTUATION, ROOT, SIDE_BEARING,
-    SMALL_ADVANCE, SMALL_INK_WIDTH, STEM, STYLE, UPSTREAM, VERSION, VERTICAL_STROKE, X_HEIGHT,
-    centerlines, expand, fit_kana, glyph_name,
+    STEM, STYLE, UPSTREAM, VERSION, VERTICAL_STROKE, X_HEIGHT,
+    centerlines, expand, fit_kana, glyph_name, kana_widths,
 )
-from kana import HIRAGANA, KATAKANA, SMALL, VOICED_DRAWINGS, VOICED_HEIGHTS
-from pictures import GOJUON, PAIR_ROWS
+from kana import CAPITAL_GROUPS, HIRAGANA, KANA_GROUPS, KATAKANA, SMALL, VOICED_DRAWINGS, VOICED_MARK_OFFSETS
+from pictures import GOJUON, KATAKANA_GOJUON, PAIR_ROWS
 
 MARK_CLEARANCE = 64
 OUTLINE_TOLERANCE = 3
+KANA_LETTERS = "".join(
+    char for code in (*HIRAGANA_CODES, *KATAKANA_CODES)
+    if unicodedata.category(char := chr(code)) == "Lo"
+)
+
+# These crowns are assembled from unadorned vertical stems, like the top of
+# Michroma's I or L. Each stem has a full flat cut of one stem weight.
+STEM_CROWNS = "いぃしじとどばぱりヒビピリレ"
+
+# The entries give the minimum span and maximum center offset of the specified
+# third. A single isolated diagonal or stem naturally leaves open space.
+UPPER_THIRD = {
+    "く": (0.65, 0.18),                       # right-opening angle / 右側が開いた折れ線
+    "ぐ": (0.80, 0.10),                       # space for dakuten / 濁点のための空間
+    "し": (0.12, 0.45),                       # L-like stem / L と同じ縦線
+    "とど": (0.79, 0.10),                     # a single stem above the bowl / 椀形の上の縦線
+    "へヘハ": (0.50, 0.10),                   # converging diagonals / 上部に集まる斜線
+    "ん": (0.65, 0.18),                       # arch below the upper diagonal / 斜線より下の弧
+    "イ": (0.65, 0.18),                       # offset ends of a diagonal / 斜線の左右の端
+    "ト": (0.27, 0.34),                       # stem above the arm / 腕より上の縦線
+    "ノ": (0.41, 0.31),                       # one diagonal / 一本の斜線
+    "ム": (0.40, 0.08),                       # open apex / 開いた頂部
+    "ヿ": (0.70, 0.15),                       # arm below the upper bar / 上の横線より下の腕
+}
+LOWER_THIRD = {
+    "くぐ": (0.65, 0.18),                     # right-opening angle / 右側が開いた折れ線
+    "アソツナ": (0.38, 0.31),                 # leftward diagonal landing / 左に下りる斜線
+    "イケゲジヅテデ": (0.39, 0.15),            # one lower stem or diagonal / 一本の下部の縦線・斜線
+    "シン": (0.42, 0.21),                     # one rising diagonal / 一本の上り斜線
+    "ノ": (0.41, 0.31),                       # one diagonal / 一本の斜線
+    "フワヲ": (0.66, 0.18),                   # left-sloping open bowls / 左に下りる開いた形
+    "マ": (0.55, 0.23),                       # descending right arm / 右に下りる腕
+    "レ": (0.55, 0.23),                       # rising right arm / 右に上がる腕
+    "ヿ": (0.63, 0.19),                       # arm above the lower bar / 下の横線より上の腕
+}
 
 
 def as_path(glyph_set, name):
@@ -30,7 +67,7 @@ def as_path(glyph_set, name):
 
 
 def glyph_records(font):
-    glyf = font.getTableData("glyf")
+    glyf = font.reader["glyf"]
     offsets = font["loca"].locations
     return {
         name: glyf[offsets[index]:offsets[index + 1]]
@@ -48,6 +85,37 @@ def edges(contour):
         else:
             yield verb, (current, *points)
             current = points[-1]
+
+
+def flat_runs(path, guide, tolerance):
+    intervals = []
+    for contour in path.contours:
+        for verb, (start, *rest) in edges(contour):
+            if verb != pathops.PathVerb.LINE:
+                continue
+            x, y = start
+            end, end_y = rest[0]
+            if y == end_y and abs(y - guide) <= tolerance:
+                intervals.append((y, min(x, end), max(x, end)))
+    runs = []
+    for y, start, end in sorted(intervals):
+        if runs and y == runs[-1][0] and start <= runs[-1][2]:
+            previous_y, previous_start, previous_end = runs[-1]
+            runs[-1] = previous_y, previous_start, max(previous_end, end)
+        else:
+            runs.append((y, start, end))
+    return [end - start for _, start, end in runs]
+
+
+def ink_band(path, low, high):
+    left, _, right, _ = path.bounds
+    band = pathops.Path()
+    band.moveTo(left - 1, low)
+    band.lineTo(left - 1, high)
+    band.lineTo(right + 1, high)
+    band.lineTo(right + 1, low)
+    band.close()
+    return pathops.op(path, band, pathops.PathOp.INTERSECTION).bounds[::2]
 
 
 def interpolate(a, b, t):
@@ -177,6 +245,7 @@ class FontTests(unittest.TestCase):
                 )
 
     def test_metrics_and_embedded_license(self):
+        widths = kana_widths(self.original)
         names = {0: COPYRIGHT, 1: FAMILY, 2: STYLE, 4: f"{FAMILY} {STYLE}",
                  5: f"Version {VERSION}", 6: STEM, 8: PACKAGE["author"],
                  9: f"Vernon Adams, {PACKAGE['author']}", 13: LICENSE, 14: LICENSE_URL}
@@ -198,7 +267,16 @@ class FontTests(unittest.TestCase):
                     if code == ord("・"):
                         self.assertEqual(metrics[cmap[code]][0], EM // 2)
                         continue
-                    advance = EM if code in FULLWIDTH_CODES else SMALL_ADVANCE if chr(code) in SMALL else ADVANCE
+                    char = chr(code)
+                    base = unicodedata.normalize("NFD", SMALL.get(char, char))[0]
+                    advance = ADVANCE
+                    if code in FULLWIDTH_CODES:
+                        advance = EM
+                    elif base in widths:
+                        width = widths[base]
+                        if char in SMALL:
+                            width = otRound(width * X_HEIGHT / CAP_HEIGHT)
+                        advance = width + 2 * SIDE_BEARING
                     self.assertEqual(metrics[cmap[code]][0], 0 if code in (0x3099, 0x309A) else advance)
                 self.assertEqual(metrics["ellipsis.japanese"][0], ADVANCE)
                 self.assertEqual(font["glyf"][cmap[0x3000]].numberOfContours, 0)
@@ -211,7 +289,14 @@ class FontTests(unittest.TestCase):
         widths = [originals[name].width for name in capitals]
         cap_bounds = [as_path(originals, name).bounds for name in capitals]
         cap_height = self.original["OS/2"].sCapHeight
-        ink_width = median(right - left for left, _, right, _ in cap_bounds)
+        def ink_width(char):
+            left, _, right, _ = as_path(originals, original_cmap[ord(char)]).bounds
+            return right - left
+
+        box_widths = {
+            char: mean(map(ink_width, group)) for char, group in KANA_GROUPS.items()
+        }
+        max_width = ink_width("O")
         left_bearings = [left for left, _, _, _ in cap_bounds]
         right_bearings = [width - bounds[2] for width, bounds in zip(widths, cap_bounds)]
         visible_gap = median(
@@ -223,20 +308,19 @@ class FontTests(unittest.TestCase):
         for font in (self.ttf, self.web):
             cmap = font.getBestCmap()
             glyph_set = font.getGlyphSet()
-            for code in (*HIRAGANA_CODES, *KATAKANA_CODES):
-                char = chr(code)
-                if unicodedata.category(char) != "Lo":
-                    continue
+            for char in KANA_LETTERS:
                 small = char in SMALL
                 target_height = x_height if small else cap_height
-                target_width = ink_width * target_height / cap_height
-                name = cmap[code]
+                base = unicodedata.normalize("NFD", SMALL.get(char, char))[0]
+                target_width = box_widths[base] * target_height / cap_height
+                name = cmap[ord(char)]
                 with self.subTest(char=char, flavor=font.flavor):
                     left, baseline, right, top = as_path(glyph_set, name).bounds
                     advance = glyph_set[name].width
                     self.assertAlmostEqual(baseline, 0, delta=1)
                     self.assertAlmostEqual(top - baseline, target_height, delta=target_height * 0.02)
-                    self.assertAlmostEqual(right - left, target_width, delta=target_width * (0.02 if small else 0.1))
+                    self.assertAlmostEqual(right - left, target_width, delta=target_width * (0.02 if small else 0.04))
+                    self.assertLessEqual(right - left, max_width)
                     self.assertLessEqual(min(left_bearings), left)
                     self.assertLessEqual(left, max(left_bearings))
                     self.assertLessEqual(min(right_bearings), advance - right)
@@ -247,6 +331,93 @@ class FontTests(unittest.TestCase):
             gap = glyph_set[kana].width - as_path(glyph_set, kana).bounds[2] + as_path(glyph_set, kana).bounds[0]
             self.assertAlmostEqual(gap, visible_gap, delta=2)
             self.assertEqual(glyph_set["space"].width, originals["space"].width)
+
+    def test_width_groups_cover_all_latin_references_and_kana(self):
+        self.assertCountEqual("".join(CAPITAL_GROUPS), "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+        bases = [unicodedata.normalize("NFD", SMALL.get(char, char))[0] for char in KANA_LETTERS]
+        self.assertCountEqual("".join(CAPITAL_GROUPS.values()), set(bases))
+        widths = kana_widths(self.original)
+        left, _, right, _ = as_path(self.original.getGlyphSet(), "L").bounds
+        self.assertEqual(widths["し"], right - left)
+        self.assertLess(widths["り"], widths["は"])
+        self.assertEqual(widths["り"], widths["リ"])
+        metadata = json.loads((ROOT / "font-data.json").read_text(encoding="utf-8"))
+        self.assertEqual(metadata["kanaAdvances"], {
+            char: self.ttf["hmtx"][glyph_name(char)][0] for char in KANA_LETTERS
+        })
+
+    def test_kana_have_flat_caps_and_baselines(self):
+        o = as_path(self.original.getGlyphSet(), "O")
+        _, bottom, _, top = o.bounds
+        overshoot = max(-bottom, top - CAP_HEIGHT)
+        glyph_set, glyphs = self.ttf.getGlyphSet(), self.ttf["glyf"]
+        for char in KANA_LETTERS:
+            name = glyph_name(char)
+            if glyphs[name].isComposite():
+                name = glyphs[name].components[0].glyphName
+            ink = as_path(glyph_set, name)
+            height = X_HEIGHT if char in SMALL else CAP_HEIGHT
+            for guide in (0, height):
+                minimum = 1.5 * HORIZONTAL_STROKE
+                if char in SMALL:
+                    minimum = HORIZONTAL_STROKE
+                if guide == height and char in STEM_CROWNS:
+                    minimum = VERTICAL_STROKE
+                with self.subTest(char=char, guide=guide):
+                    self.assertGreaterEqual(max(flat_runs(ink, guide, overshoot), default=0), minimum)
+
+    def test_kana_fill_the_upper_and_lower_thirds(self):
+        glyphs = self.ttf.getGlyphSet()
+        for char in KANA_LETTERS:
+            if char in SMALL:
+                continue
+            ink = as_path(glyphs, glyph_name(char))
+            left, _, right, _ = ink.bounds
+            width, center = right - left, (left + right) / 2
+            for name, low, high, exceptions in (
+                ("upper", 2 * CAP_HEIGHT / 3, CAP_HEIGHT, UPPER_THIRD),
+                ("lower", 0, CAP_HEIGHT / 3, LOWER_THIRD),
+            ):
+                low_x, high_x = ink_band(ink, low, high)
+                minimum_span, maximum_offset = next(
+                    (limits for chars, limits in exceptions.items() if char in chars), (0.75, 0.08)
+                )
+                with self.subTest(char=char, band=name):
+                    self.assertGreaterEqual((high_x - low_x) / width, minimum_span)
+                    self.assertLessEqual(abs((low_x + high_x) / 2 - center) / width, maximum_offset)
+
+    def test_kana_strokes_have_length_and_clear_corners(self):
+        strokes = dict(self.kana_strokes())
+        glyphs = self.ttf["glyf"]
+        for char in KANA_LETTERS:
+            small = char in SMALL
+            base = unicodedata.normalize("NFD", SMALL.get(char, char))[0]
+            name = glyph_name(char)
+            if glyphs[name].isComposite():
+                name = glyphs[name].components[0].glyphName
+            height = X_HEIGHT if small else CAP_HEIGHT
+            for number, contour in enumerate(strokes[name].contours, 1):
+                minimum = 0.30
+                if not small and base in "かけにこたなふらうえむツシソンミハホネ":
+                    minimum = 0.35
+                if base == "い" and number == 2:
+                    minimum = 0.60
+                if base in "りリ" and number == 1:
+                    minimum = 0.55
+                with self.subTest(char=char, stroke=number):
+                    left, bottom, right, top = contour.bounds
+                    self.assertGreaterEqual(max(right - left, top - bottom), height * minimum)
+                    segments = list(edges(contour))
+                    following = segments[1:]
+                    if segments[-1][1][-1] == segments[0][1][0]:
+                        following.append(segments[0])
+                    for (first, before), (second, after) in zip(segments, following):
+                        if first != pathops.PathVerb.LINE or second != pathops.PathVerb.LINE:
+                            continue
+                        ax, ay = (b - a for a, b in zip(*before))
+                        bx, by = (b - a for a, b in zip(*after))
+                        angle = math.degrees(math.atan2(abs(ax * by - ay * bx), ax * bx + ay * by))
+                        self.assertFalse(5 <= angle <= 60, f"Shallow bend of {angle:.1f} degrees")
 
     def test_new_outlines_close_and_have_valid_bounds_and_winding(self):
         old_names = set(self.original.getGlyphOrder())
@@ -293,6 +464,7 @@ class FontTests(unittest.TestCase):
             for side in (False, True)
         }
         full_shoulders = {glyph_name(char) for char in "あおこしそちつてとのもらりるろゐ"}
+        reference_span = as_path(original, cmap[ord("O")]).bounds
         for font in (self.ttf, self.web):
             outlines = font.getGlyphSet()
             for name, centerline in self.kana_strokes():
@@ -348,8 +520,15 @@ class FontTests(unittest.TestCase):
                         self.assertLessEqual(width, max(ref_widths) + 120)
                         self.assertLessEqual(height, max(ref_heights) + 40)
                     if name in full_shoulders:
+                        # A narrower box contracts the centerline shoulder,
+                        # while the pen still adds a full stem to its width.
+                        left, _, right, _ = path.bounds
+                        span_ratio = (right - left - VERTICAL_STROKE) / (
+                            reference_span[2] - reference_span[0] - VERTICAL_STROKE
+                        )
+                        minimum_width = (min(widths) - 80 - VERTICAL_STROKE) * span_ratio + VERTICAL_STROKE
                         self.assertTrue(any(
-                            outside and min(widths) - 80 <= width <= max(widths) + 120
+                            outside and minimum_width <= width <= max(widths) + 120
                             and min(heights) - 85 <= height <= max(heights) + 40
                             for width, height, _, outside in turns
                         ), "Missing a full-size Michroma shoulder")
@@ -393,13 +572,16 @@ class FontTests(unittest.TestCase):
 
     def kana_strokes(self):
         drawings = HIRAGANA | KATAKANA
+        widths = kana_widths(self.original)
         specimens = [
             (glyph_name(char),
-             centerlines(drawing) if char in ITERATION_MARKS else fit_kana(char, drawing, CAP_HEIGHT)[0])
+             centerlines(drawing) if char in ITERATION_MARKS
+             else fit_kana(char, drawing, CAP_HEIGHT, width=widths[char])[0])
             for char, drawing in drawings.items()
         ]
         specimens += [
-            (glyph_name(char), fit_kana(base, drawings[base], X_HEIGHT, width=SMALL_INK_WIDTH)[0])
+            (glyph_name(char), fit_kana(base, drawings[base], X_HEIGHT,
+                                      width=otRound(widths[base] * X_HEIGHT / CAP_HEIGHT))[0])
             for char, base in SMALL.items()
         ]
         for char, drawing in MARKS.items():
@@ -415,10 +597,9 @@ class FontTests(unittest.TestCase):
                 base = pair[0]
                 name = components[glyph_name(char)].components[0].glyphName
                 if name != glyph_name(base):
-                    voiced_bodies[name] = base, VOICED_HEIGHTS.get(char, CAP_HEIGHT)
-        for name, (base, height) in voiced_bodies.items():
-            drawing = VOICED_DRAWINGS.get(base, drawings[base])
-            specimens.append((name, fit_kana(base, drawing, height)[0]))
+                    voiced_bodies[name] = base
+        for name, base in voiced_bodies.items():
+            specimens.append((name, fit_kana(base, VOICED_DRAWINGS[base], CAP_HEIGHT, width=widths[base])[0]))
         return specimens
 
     def test_open_stroke_sections_keep_michroma_contrast(self):
@@ -518,8 +699,9 @@ class FontTests(unittest.TestCase):
             "せ": (1,), "す": (1,), "よ": (2,), "ち": (1,), "ら": (1,), "を": (1,),
         }
         drawings = HIRAGANA | KATAKANA
+        widths = kana_widths(self.original)
         for char in full_height.keys() | shorter.keys() | horizontal.keys():
-            lines, _ = fit_kana(char, drawings[char], CAP_HEIGHT)
+            lines, _ = fit_kana(char, drawings[char], CAP_HEIGHT, width=widths[char])
             strokes = list(lines.contours)
             with self.subTest(glyph=char):
                 for number in full_height.get(char, ()) + shorter.get(char, ()):
@@ -532,11 +714,26 @@ class FontTests(unittest.TestCase):
                         _, bottom, _, top = expand(stroke, angular=True, axis_caps=True).bounds
                         self.assertAlmostEqual(bottom, 0, delta=2)
                         self.assertAlmostEqual(top, CAP_HEIGHT, delta=2)
+                    elif char in "いりリ":
+                        self.assertAlmostEqual(start[1], CAP_HEIGHT, delta=2)
                 for number in horizontal.get(char, ()):
                     verb, (start, end) = next(edges(strokes[number - 1]))
                     self.assertEqual(verb, pathops.PathVerb.LINE)
                     self.assertEqual(start[1], end[1])
                     self.assertGreater(end[0] - start[0], VERTICAL_STROKE)
+
+    def test_a_ru_and_ro_land_on_their_bowls(self):
+        glyph_set = self.ttf.getGlyphSet()
+        for char in "あるろ":
+            with self.subTest(char=char):
+                ink = as_path(glyph_set, glyph_name(char))
+                _, bottom, _, top = ink.bounds
+                self.assertEqual((bottom, top), (0, CAP_HEIGHT))
+                self.assertGreaterEqual(max(flat_runs(ink, 0, 0)), 1.5 * HORIZONTAL_STROKE)
+                if char in "るろ":
+                    left, _, right, _ = ink.bounds
+                    self.assertGreaterEqual(max(flat_runs(ink, CAP_HEIGHT, 0)), 0.98 * (right - left))
+                    self.assertEqual(sum(not contour.clockwise for contour in ink.contours), int(char == "る"))
 
     def test_flat_strokes_keep_their_gaps(self):
         glyph_set = self.ttf.getGlyphSet()
@@ -569,11 +766,15 @@ class FontTests(unittest.TestCase):
             with self.subTest(glyph=char):
                 self.assertEqual(list(as_path(ttf, name)), list(as_path(web, name)))
 
-    def test_hiragana_sheet_lists_all_46_in_gojuon_order(self):
-        modern = "".join(char for char in HIRAGANA if char not in "ゐゑゝゟ")
-        listed = "".join(GOJUON)
-        self.assertEqual(len(set(listed)), 46)
-        self.assertEqual(listed, modern)
+    def test_kana_sheets_list_all_46_in_gojuon_order(self):
+        for drawings, rows, historical in (
+            (HIRAGANA, GOJUON, "ゐゑゝゟ"),
+            (KATAKANA, KATAKANA_GOJUON, "ヰヱヽヿ"),
+        ):
+            modern = "".join(char for char in drawings if char not in historical)
+            listed = "".join(rows)
+            self.assertEqual(len(set(listed)), 46)
+            self.assertEqual(listed, modern)
 
     def test_handakuten_is_a_rounded_square_ring(self):
         for font in (self.ttf, self.web):
@@ -627,16 +828,20 @@ class FontTests(unittest.TestCase):
                 components = glyphs[glyph_name(character)].components
                 body, accent = [c.glyphName for c in components]
                 self.assertEqual(accent, MARK_NAMES[mark])
-                if base not in VOICED_DRAWINGS and character not in VOICED_HEIGHTS:
+                if base not in VOICED_DRAWINGS:
                     self.assertEqual(body, glyph_name(base))
-                for component in components:
-                    self.assertEqual(component.getComponentInfo()[1], (1, 0, 0, 1, 0, 0))
+                self.assertEqual(components[0].getComponentInfo()[1], (1, 0, 0, 1, 0, 0))
+                transform = components[1].getComponentInfo()[1]
+                self.assertEqual(transform[:4], (1, 0, 0, 1))
                 first, second = (as_path(glyph_set, name) for name in (body, accent))
+                second = second.transform(translateX=transform[4], translateY=transform[5])
                 left, bottom, right, top = second.bounds
+                body_right = glyph_set[glyph_name(character)].width - SIDE_BEARING
+                inset, drop = VOICED_MARK_OFFSETS.get(character, (0, 0))
                 self.assertGreaterEqual(left, SIDE_BEARING)
                 self.assertGreaterEqual(bottom, 2 * CAP_HEIGHT / 3)
-                self.assertLessEqual(right, ADVANCE - SIDE_BEARING)
-                self.assertEqual(top, CAP_HEIGHT)
+                self.assertEqual(right, body_right + inset)
+                self.assertEqual(top, CAP_HEIGHT + drop)
                 self.assertEqual(pathops.op(first, second, pathops.PathOp.INTERSECTION).area, 0)
                 first.stroke(2 * MARK_CLEARANCE, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4)
                 first.convertConicsToQuads(0.25)

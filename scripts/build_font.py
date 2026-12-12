@@ -5,6 +5,7 @@ import copy
 import json
 import math
 from pathlib import Path
+from statistics import mean
 import unicodedata
 
 from fontTools.misc.roundTools import otRound
@@ -18,7 +19,7 @@ from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.woff2 import WOFF2FlavorData
 import pathops
 
-from kana import HIRAGANA, KATAKANA, SMALL, VOICED_DRAWINGS, VOICED_HEIGHTS
+from kana import CAPITAL_GROUPS, HIRAGANA, KANA_GROUPS, KATAKANA, SMALL, VOICED_DRAWINGS, VOICED_MARK_OFFSETS
 
 ROOT = Path(__file__).resolve().parents[1]
 IDENTITY = json.loads((ROOT / "font.json").read_text(encoding="utf-8"))
@@ -40,8 +41,6 @@ SIDE_BEARING = 162  # Half the median gap of HH, HO and OO.
 ADVANCE = INK_WIDTH + 2 * SIDE_BEARING
 CAP_HEIGHT = 1536
 X_HEIGHT = 1152
-SMALL_INK_WIDTH = INK_WIDTH * X_HEIGHT // CAP_HEIGHT
-SMALL_ADVANCE = SMALL_INK_WIDTH + 2 * SIDE_BEARING
 VERTICAL_STROKE = 192
 HORIZONTAL_STROKE = 160
 DOT_SIZE = 224
@@ -109,6 +108,17 @@ ALL_CODES = tuple(sorted({
 
 def glyph_name(char):
     return f"uni{ord(char):04X}"
+
+
+def kana_widths(font):
+    cmap, glyphs = font.getBestCmap(), font["glyf"]
+    widths = {
+        chr(code): glyphs[name].xMax - glyphs[name].xMin
+        for code, name in cmap.items()
+        if ord("A") <= code <= ord("Z") or ord("0") <= code <= ord("9")
+    }
+    groups = {group: otRound(mean(widths[char] for char in group)) for group in CAPITAL_GROUPS}
+    return {char: groups[group] for char, group in KANA_GROUPS.items()}
 
 
 class CenterlinePen(BasePen):
@@ -247,8 +257,8 @@ def centered_bar(width, height, advance, radius=0):
 
 def component(glyphs, *parts):
     pen = TTGlyphPen(glyphs)
-    for name, scale, x in parts:
-        pen.addComponent(name, (scale, 0, 0, scale, x, 0))
+    for name, scale, x, y in parts:
+        pen.addComponent(name, (scale, 0, 0, scale, x, y))
     return pen.glyph()
 
 
@@ -325,23 +335,28 @@ def build():
         additions[ord(char)] = name
 
     kana = HIRAGANA | KATAKANA
+    widths = kana_widths(font)
     for char, drawing in kana.items():
         if char in ITERATION_MARKS:
             ink = expand(centerlines(drawing), angular=True, axis_caps=True)
+            advance = ADVANCE
         else:
-            _, ink = fit_kana(char, drawing, CAP_HEIGHT)
-        map_char(char, outline(ink))
+            width = widths[char]
+            _, ink = fit_kana(char, drawing, CAP_HEIGHT, width=width)
+            advance = width + 2 * SIDE_BEARING
+        map_char(char, outline(ink), advance)
     for char, base in SMALL.items():
-        _, ink = fit_kana(base, kana[base], X_HEIGHT, width=SMALL_INK_WIDTH)
-        map_char(char, outline(ink), SMALL_ADVANCE)
+        width = otRound(widths[base] * X_HEIGHT / CAP_HEIGHT)
+        _, ink = fit_kana(base, kana[base], X_HEIGHT, width=width)
+        map_char(char, outline(ink), width + 2 * SIDE_BEARING)
 
     for mark, drawing in MARKS.items():
         name = MARK_NAMES[mark]
         ink = expand(centerlines(drawing, square_corners=True), angular=True, axis_caps=True)
         ink = ink.transform(translateY=CAP_HEIGHT - ink.bounds[3])
         insert(name, outline(ink), 0)
-        map_char(mark, component(glyphs, (name, 1, -ADVANCE)), 0)
-        map_char(chr(ord(mark) + 2), component(glyphs, (name, 1, -800)))
+        map_char(mark, component(glyphs, (name, 1, -ADVANCE, 0)), 0)
+        map_char(chr(ord(mark) + 2), component(glyphs, (name, 1, -800, 0)))
     voiced_bodies = {}
     compositions = {}
     for code in (*HIRAGANA_CODES, *KATAKANA_CODES):
@@ -350,16 +365,18 @@ def build():
         if len(pair) == 2 and pair[1] in MARK_NAMES:
             base, mark = pair
             body = glyph_name(base)
-            height = VOICED_HEIGHTS.get(char, CAP_HEIGHT)
-            if base in VOICED_DRAWINGS or height != CAP_HEIGHT:
-                key = base, height
-                if key not in voiced_bodies:
-                    drawing = VOICED_DRAWINGS.get(base, kana[base])
-                    voiced_bodies[key] = f"{glyph_name(char)}.base"
-                    _, ink = fit_kana(base, drawing, height)
-                    insert(voiced_bodies[key], outline(ink))
-                body = voiced_bodies[key]
-            map_char(char, component(glyphs, (body, 1, 0), (MARK_NAMES[mark], 1, 0)))
+            width = widths.get(base, INK_WIDTH)
+            advance = width + 2 * SIDE_BEARING
+            if base in VOICED_DRAWINGS:
+                if base not in voiced_bodies:
+                    voiced_bodies[base] = f"{glyph_name(char)}.base"
+                    _, ink = fit_kana(base, VOICED_DRAWINGS[base], CAP_HEIGHT, width=width)
+                    insert(voiced_bodies[base], outline(ink), advance)
+                body = voiced_bodies[base]
+            accent = MARK_NAMES[mark]
+            x, y = VOICED_MARK_OFFSETS.get(char, (0, 0))
+            x += SIDE_BEARING + width - glyphs[accent].xMax
+            map_char(char, component(glyphs, (body, 1, 0, 0), (accent, 1, x, y)), advance)
             compositions[glyph_name(base), glyph_name(mark)] = glyph_name(char)
 
     for char, drawing in PUNCTUATION.items():
@@ -380,7 +397,7 @@ def build():
         width = glyph.xMax - glyph.xMin
         scale = min(1, (EM - 128) / width)
         shift = otRound((EM - scale * (glyph.xMin + glyph.xMax)) / 2)
-        map_char(chr(code), component(glyphs, (base, scale, shift)), EM)
+        map_char(chr(code), component(glyphs, (base, scale, shift, 0)), EM)
 
     missing = set(ALL_CODES) - additions.keys() - original_cmap.keys()
     if missing:
@@ -436,6 +453,11 @@ def build():
             "　" + "".join(c for c in PUNCTUATION if ord(c) not in KATAKANA_CODES)
             + "".join(map(chr, FULLWIDTH_CODES)),
         )),
+        "kanaAdvances": {
+            chr(code): metrics[additions[code]][0]
+            for code in (*HIRAGANA_CODES, *KATAKANA_CODES)
+            if unicodedata.category(chr(code)) == "Lo"
+        },
         "metrics": {
             "advance": ADVANCE,
             "capHeight": font["OS/2"].sCapHeight,

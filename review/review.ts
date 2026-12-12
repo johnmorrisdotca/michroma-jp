@@ -10,6 +10,7 @@ import notoLicense from "./fonts/NotoSansJP-OFL.txt?url";
 import pictures from "./pictures.json";
 
 const { advance, capHeight, crossbar, stroke, upm, xHeight } = data.metrics;
+const kanaAdvances: Record<string, number> = data.kanaAdvances;
 document.title = `Review sheet · ${identity.family}`;
 const root = document.documentElement;
 root.style.setProperty("--specimen-family", JSON.stringify(identity.family));
@@ -89,6 +90,11 @@ if (container && template) {
     grid.className = "review-grid";
     for (const char of data[group.id]) {
       const card = document.importNode(template.content, true);
+      const specimen = card.querySelector<HTMLElement>(".review-large");
+      const kanaAdvance = kanaAdvances[char];
+      if (specimen && kanaAdvance !== undefined) {
+        specimen.style.setProperty("--kana-advance", `${kanaAdvance / upm}em`);
+      }
       const glyph = displayGlyph(char);
       for (const sample of card.querySelectorAll(".review-glyph")) {
         sample.textContent = glyph;

@@ -7,7 +7,7 @@ import json
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
-from build_font import FAMILY, FONT_BUILD_OPTIONS, ROOT, STEM
+from build_font import FAMILY, FONT_BUILD_OPTIONS, ROOT, STEM, kana_widths
 
 PAPER = "#f8f7f2"
 CARD = "#fffefa"
@@ -50,7 +50,7 @@ PAIR_ROWS = (
     "フ/つ  コ/ユ/ヨ/ロ  ク/ケ/タ  ワ/ウ/フ",
     "ス/ヌ  ラ/テ/ヲ  シ/ツ  ソ/ン",
     "は/ほ  ぬ/め  わ/ね/れ  る/ろ  さ/き/ち  あ/お",
-    "い/り  り/リ  こ/に/た",
+    "い/り  り/リ  こ/に/た  と/ヒ/ピ",
 )
 GOJUON = (
     "あいうえおかきくけこ",
@@ -187,12 +187,12 @@ def box_picture(metrics):
     draw = ImageDraw.Draw(image)
     draw.text((MARGIN, 28), FAMILY, font=face(OWN, 31), fill=BLUE)
     draw.text((MARGIN, 70), "Ink box / 字面の枠", font=face(NOTO, 19), fill=BLUE)
-    draw.text((MARGIN, 101), "Median capital width · Cap height / 大文字の字面幅の中央値・キャップハイト",
+    draw.text((MARGIN, 101), "Capital-group widths · Cap height / 大文字のグループ別字面幅・キャップハイト",
               font=face(NOTO, 15), fill=MUTED)
     scale = BODY_SIZE / metrics["upm"]
     cap = metrics["capHeight"] * scale
-    half_width = metrics["inkWidth"] * scale / 2
     with TTFont(OWN) as font:
+        widths = kana_widths(font)
         cmap, glyphs = font.getBestCmap(), font["glyf"]
         for index, (label, chars) in enumerate(BOX_ROWS):
             baseline = 232 + 108 * index
@@ -201,6 +201,7 @@ def box_picture(metrics):
                 center = MARGIN + (column + 0.5) * cell_width
                 glyph = glyphs[cmap[ord(char)]]
                 origin = center - (glyph.xMin + glyph.xMax) * scale / 2
+                half_width = widths.get(char, glyph.xMax - glyph.xMin) * scale / 2
                 draw.rectangle((center - half_width, baseline - cap, center + half_width, baseline),
                                outline=GUIDE)
                 draw.text((origin, baseline), char, anchor="ls", font=face(OWN, BODY_SIZE), fill=INK)

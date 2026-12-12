@@ -58,15 +58,22 @@ crossbar in `H`.
 直角です。縦線は `H` と `I` と同じ **192 ユニット**、横線は `H` と同じ
 **160 ユニット**です。
 
-The full-size kana ink width is **1888 units**, the rounded median of the six
-capitals below. In the pinned Michroma TTF, the ink gaps for `HH`, `HO` and
-`OO` are 392, 324 and 256 units. With 162 units on each side, the kana advance
-is **2212 units**. The Latin word space is 582 units.
+Each full-size kana uses the mean ink width of a group of Michroma capitals
+and figures. The groups give kana ink widths from **1408 to 1886 units**.
+し takes the width of `L`, and the close stems of い, り and リ use the same
+width. Bowls such as あ, の, る and ろ use the rounded group measured from
+`C D G O S`. The assignments are in [scripts/kana.py](scripts/kana.py).
+The pinned Michroma TTF puts 392, 324 and 256 units between the ink of `HH`,
+`HO` and `OO`. Side bearings of 162 units give kana advances of **1732 to
+2210 units**, and the Latin word space is 582 units.
 
-標準サイズのかなの字面幅は、下の大文字 6 字の中央値を丸めた **1888 ユニット**です。
-配布版 Michroma TTF での `HH`、`HO`、`OO` の字面間隔は、それぞれ 392、324、256
-ユニットです。左右の余白を 162 ユニットずつ取り、送り幅を **2212 ユニット**に
-しています。欧文のスペースは 582 ユニットです。
+標準サイズのかなは、Michroma の大文字・数字を字面幅で分けたグループの平均値に
+合わせています。各かなの字面幅は **1408～1886 ユニット**です。しと、縦線の間隔を
+詰めた「い・り・リ」には `L` と同じ幅を使います。あ・の・る・ろなどの椀形には、
+`C D G O S` のグループの幅を使います。[scripts/kana.py](scripts/kana.py) に各かなの
+割り当てを記載しています。配布版 Michroma TTF での `HH`、`HO`、`OO` の字面間隔は
+それぞれ 392、324、256 ユニットです。左右の余白を 162 ユニットずつ取り、送り幅を
+**1732～2210 ユニット**にしています。欧文のスペースは 582 ユニットです。
 
 | Glyph / 字形 | Advance / 送り幅 | Ink width / 字面幅 | Left / 左余白 | Right / 右余白 |
 | ------------ | ---------------: | -----------------: | ------------: | -------------: |
@@ -77,27 +84,37 @@ is **2212 units**. The Latin word space is 582 units.
 | N            |             2321 |               1937 |           192 |            192 |
 | D            |             2207 |               1883 |           196 |            128 |
 
-Full-size kana fit the baseline and the **1536-unit** cap height. Small kana
-sit on the same baseline at the **1152-unit** x-height with a proportional ink
-width of **1416 units** and a **1740-unit** advance. The pen keeps the same
-weight. Dakuten and handakuten reuse shared outlines in the upper right with
-at least **64 units** of clearance. The handakuten is a rounded square ring.
-Some voiced forms lower or redistribute
-the upper strokes to leave this space. Decomposed forms use the same drawings,
-and combining marks have zero advance. The long vowel mark spans the full
-1888-unit ink width with the 160-unit weight of Michroma's en dash. The middle
-dot is a 224-unit rounded square at half the cap height with a half-em advance.
+Full-size kana sit on the baseline and meet the **1536-unit** cap height with
+flat edges. The crowns formed by plain vertical stems, such as い, し, り and
+リ, use the **192-unit** cut of Michroma's `I` and `L`. The upper and lower
+thirds generally fill the box. A single diagonal or exposed stem can leave
+one side open, as in く, し, ノ and ソ. The geometry tests record the limits
+for those shapes.
 
-標準サイズのかなはベースラインから **1536 ユニット**のキャップハイトまでを使います。
+Small kana sit on the same baseline at the **1152-unit** x-height. Each uses
+three quarters of its base letter's ink width and keeps the same bearings
+and stroke weights. Dakuten and handakuten share their outlines in the upper
+right with at least **64 units** of clearance. The handakuten is a rounded
+square ring. Voiced forms redistribute upper strokes when they need room for
+the mark. In ゴ, the dakuten sits inside the top corner. Decomposed forms use
+the same drawings, and combining marks have zero advance. The long vowel mark
+spans 1888 units with the 160-unit weight of Michroma's en dash. The middle dot
+is a 224-unit rounded square at half the cap height with a half-em advance.
+
+標準サイズのかなは、ベースラインと **1536 ユニット**のキャップハイトに平らな辺で
+そろえています。い・し・り・リなどの縦線の上端には、Michroma の `I` や `L` と
+同じ **192 ユニット**の平らな端を使います。上と下の3分の1は原則として枠の幅を
+満たします。く・し・ノ・ソなど、斜線や縦線が一本だけ通る部分には空間が残ります。
+各字形の許容範囲は字形テストに記載しています。
+
 小書きかなは同じベースラインに置き、**1152 ユニット**のエックスハイトに合わせます。
-字面幅は高さに比例して **1416 ユニット**、送り幅は **1740 ユニット**で、線幅は
-標準サイズと同じです。濁点と半濁点は共通の字形を右上に置き、本体との間に
-**64 ユニット**以上の間隔を設けます。半濁点は角丸の正方形の輪です。
-一部の字形は上部の線を低くしたり位置を
-調整したりしています。分解された文字列にも同じ字形を使い、結合文字の送り幅は
-ゼロです。長音符の幅は字面幅と同じ 1888 ユニット、線幅は en ダッシュと
-同じ 160 ユニットです。中点は 224 ユニットの角丸の正方形で、大文字の高さの
-中央に配置し、送り幅を半角にしています。
+字面幅は元のかなの4分の3で、余白と線幅は標準サイズと同じです。濁点と半濁点は
+共通の字形を右上に置き、本体との間に **64 ユニット**以上の間隔を設けます。
+半濁点は角丸の正方形の輪です。濁点・半濁点の空間に合わせて上部の線を調整し、
+ゴの濁点は右上の角の内側に置きます。分解された文字列にも同じ字形を使い、結合文字の
+送り幅はゼロです。長音符の幅は 1888 ユニット、線幅は en ダッシュと同じ
+160 ユニットです。中点は 224 ユニットの角丸の正方形で、大文字の高さの中央に配置し、
+送り幅を半角にしています。
 
 The character set covers U+3041–U+3096, U+3099–U+309F, U+30A1–U+30FF, the
 ideographic space, Japanese punctuation and fullwidth ASCII U+FF01–U+FF5E.
@@ -137,13 +154,14 @@ pnpm install --frozen-lockfile
   and the two static pages in `dist/`. フォント、PNG 見本、静的ページを再生成します。
   The mixed-text sheet is available on [light](public/review/sheets/mixed-light.png)
   and [dark](public/review/sheets/mixed-dark.png) backgrounds.
-  The [hiragana sheet](public/review/sheets/hiragana-all.png) shows all 46 modern
-  hiragana at 96 px in gojuon order, between Latin capitals and katakana.
-  The [ink box sheet](public/review/sheets/ink-box.png) shows the capital and
-  kana outlines against the same guides. 混植の見本は明るい背景と暗い背景で確認できます。
-  ひらがな46字の見本は五十音順で、96ピクセルのひらがなを欧文大文字とカタカナで
-  挟んで比較できます。
-  字面の枠の見本では、欧文とかなを同じガイドで比較できます。
+  The [hiragana sheet](public/review/sheets/hiragana-all.png) and
+  [katakana sheet](public/review/sheets/katakana-all.png) each show 46 modern
+  kana in gojuon order at 96 px, with Latin capitals and baseline and cap
+  guides. The [ink box sheet](public/review/sheets/ink-box.png) shows which
+  widths the outlines fill. 混植の見本は明るい背景と暗い背景で確認できます。
+  ひらがな・カタカナの見本には、それぞれ五十音順の46字を96ピクセルで掲載し、
+  欧文大文字と、ベースライン・キャップハイトのガイドを付けています。
+  字面の枠の見本では、欧文とかなの字面幅を比較できます。
 - `pnpm check` runs Biome, strict TypeScript, the build, font geometry tests,
   Vitest with coverage floors, and the package dry run.
   Biome、TypeScript、ビルド、字形テスト、カバレッジ付き Vitest、パッケージ検査を実行します。
