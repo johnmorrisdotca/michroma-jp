@@ -4,6 +4,7 @@
     "dark": "mixed-dark.png"
   },
   "hiraganaAll": "hiragana-all.png",
+  "katakanaAll": "katakana-all.png",
   "inkBox": "ink-box.png",
   "hiragana": [
     "hiragana-1.png",

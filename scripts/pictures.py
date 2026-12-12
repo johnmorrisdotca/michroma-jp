@@ -59,8 +59,16 @@ GOJUON = (
     "まみむめもやゆよ",
     "らりるれろわをん",
 )
-HIRAGANA_SIZE = 96
-HIRAGANA_CONTEXT = ("HLEFTODR", "ハヒフヘホ カキクケコ")
+KATAKANA_GOJUON = (
+    "アイウエオカキクケコ",
+    "サシスセソタチツテト",
+    "ナニヌネノハヒフヘホ",
+    "マミムメモヤユヨ",
+    "ラリルレロワヲン",
+)
+KANA_SIZE = 96
+CAPITAL_ROW = "HLEFTODR"
+KATAKANA_CONTEXT = "ハヒフヘホ カキクケコ"
 
 OWN = ROOT / "fonts" / f"{STEM}.ttf"
 COMPARE = ROOT / "review" / "fonts"
@@ -149,21 +157,24 @@ def mixed_pictures():
     return filenames
 
 
-def hiragana_picture():
-    font = face(OWN, HIRAGANA_SIZE)
-    lines = (HIRAGANA_CONTEXT[0], *GOJUON, HIRAGANA_CONTEXT[1])
+def kana_picture(group, rows, metrics):
+    font = face(OWN, KANA_SIZE)
+    lines = (CAPITAL_ROW, *rows)
     width = 2 * MARGIN + max(round(font.getlength(line)) for line in lines)
     first = 156
     step = 104
     height = first + step * (len(lines) - 1) + MARGIN
     image = Image.new("RGB", (width, height), PAPER)
     draw = ImageDraw.Draw(image)
-    draw.text((MARGIN, 26), f"Hiragana / ひらがな · {HIRAGANA_SIZE} px",
+    draw.text((MARGIN, 26), f"{GROUPS[group]} · {KANA_SIZE} px",
               font=face(NOTO, 26), fill=BLUE)
+    cap = KANA_SIZE * metrics["capHeight"] / metrics["upm"]
     for index, line in enumerate(lines):
         baseline = first + index * step
+        for guide in (baseline - cap, baseline):
+            draw.line((MARGIN, guide, width - MARGIN, guide), fill=GUIDE)
         draw.text((MARGIN, baseline), line, anchor="ls", font=font, fill=INK)
-    filename = "hiragana-all.png"
+    filename = f"{group}-all.png"
     image.save(DESTINATION / filename, optimize=True)
     return filename
 
@@ -210,7 +221,8 @@ def pictures():
     DESTINATION.mkdir(parents=True, exist_ok=True)
     sheet_files = {
         "mixed": mixed_pictures(),
-        "hiraganaAll": hiragana_picture(),
+        "hiraganaAll": kana_picture("hiragana", (*GOJUON, KATAKANA_CONTEXT), data["metrics"]),
+        "katakanaAll": kana_picture("katakana", KATAKANA_GOJUON, data["metrics"]),
         "inkBox": box_picture(data["metrics"]),
     }
     for key, label in GROUPS.items():

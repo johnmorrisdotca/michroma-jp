@@ -68,11 +68,11 @@ if (container && template) {
 
     const downloads = document.createElement("ul");
     downloads.className = "downloads";
-    if (group.id === "hiragana") {
+    if (group.id !== "punctuation") {
       const item = document.createElement("li");
       const link = document.createElement("a");
-      link.href = `./sheets/${pictures.hiraganaAll}`;
-      link.textContent = "All 46 hiragana at 96 px / ひらがな46字・96ピクセル (PNG)";
+      link.href = `./sheets/${pictures[`${group.id}All`]}`;
+      link.textContent = `All 46 ${group.en.toLowerCase()} at 96 px / ${group.ja}46字・96ピクセル (PNG)`;
       item.append(link);
       downloads.append(item);
     }
