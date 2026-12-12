@@ -25,6 +25,8 @@ MIXED_SIZE = 22
 LINE_SIZE = 42
 LINE_STEP = 65
 MIXED_LINES = (
+    "のりあかきは NORI",
+    "はやぶさ かぐや こうのとり",
     "HAYABUSA2 はやぶさ2",
     "KAGUYA かぐや",
     "AKATSUKI あかつき",
@@ -48,7 +50,17 @@ PAIR_ROWS = (
     "フ/つ  コ/ユ/ヨ/ロ  ク/ケ/タ  ワ/ウ/フ",
     "ス/ヌ  ラ/テ/ヲ  シ/ツ  ソ/ン",
     "は/ほ  ぬ/め  わ/ね/れ  る/ろ  さ/き/ち  あ/お",
+    "い/り  り/リ  こ/に/た",
 )
+GOJUON = (
+    "あいうえおかきくけこ",
+    "さしすせそたちつてと",
+    "なにぬねのはひふへほ",
+    "まみむめもやゆよ",
+    "らりるれろわをん",
+)
+HIRAGANA_SIZE = 96
+HIRAGANA_CONTEXT = ("HLEFTODR", "ハヒフヘホ カキクケコ")
 
 OWN = ROOT / "fonts" / f"{STEM}.ttf"
 COMPARE = ROOT / "review" / "fonts"
@@ -137,11 +149,30 @@ def mixed_pictures():
     return filenames
 
 
+def hiragana_picture():
+    font = face(OWN, HIRAGANA_SIZE)
+    lines = (HIRAGANA_CONTEXT[0], *GOJUON, HIRAGANA_CONTEXT[1])
+    width = 2 * MARGIN + max(round(font.getlength(line)) for line in lines)
+    first = 156
+    step = 104
+    height = first + step * (len(lines) - 1) + MARGIN
+    image = Image.new("RGB", (width, height), PAPER)
+    draw = ImageDraw.Draw(image)
+    draw.text((MARGIN, 26), f"Hiragana / ひらがな · {HIRAGANA_SIZE} px",
+              font=face(NOTO, 26), fill=BLUE)
+    for index, line in enumerate(lines):
+        baseline = first + index * step
+        draw.text((MARGIN, baseline), line, anchor="ls", font=font, fill=INK)
+    filename = "hiragana-all.png"
+    image.save(DESTINATION / filename, optimize=True)
+    return filename
+
+
 def box_picture(metrics):
     cell_width = 106
     pair_width = 68 + max(round(face(OWN, LINE_SIZE).getlength(line)) for line in PAIR_ROWS)
     width = 2 * MARGIN + max(pair_width, cell_width * max(len(chars) for _, chars in BOX_ROWS))
-    image = Image.new("RGB", (width, 790), PAPER)
+    image = Image.new("RGB", (width, 648 + (len(PAIR_ROWS) - 1) * 57 + MARGIN), PAPER)
     draw = ImageDraw.Draw(image)
     draw.text((MARGIN, 28), FAMILY, font=face(OWN, 31), fill=BLUE)
     draw.text((MARGIN, 70), "Ink box / 字面の枠", font=face(NOTO, 19), fill=BLUE)
@@ -164,7 +195,7 @@ def box_picture(metrics):
                 draw.text((origin, baseline), char, anchor="ls", font=face(OWN, BODY_SIZE), fill=INK)
 
     draw.text((MARGIN, 478), "Similar shapes / 似た字形", font=face(NOTO, 19), fill=BLUE)
-    for size, first, step in ((16, 535, 25), (42, 628, 57)):
+    for size, first, step in ((16, 535, 20), (42, 648, 57)):
         font = face(OWN, size)
         draw.text((MARGIN, first), f"{size} px", anchor="ls", font=face(NOTO, 15), fill=MUTED)
         for index, line in enumerate(PAIR_ROWS):
@@ -177,7 +208,11 @@ def box_picture(metrics):
 def pictures():
     data = json.loads((ROOT / "font-data.json").read_text(encoding="utf-8"))
     DESTINATION.mkdir(parents=True, exist_ok=True)
-    sheet_files = {"mixed": mixed_pictures(), "inkBox": box_picture(data["metrics"])}
+    sheet_files = {
+        "mixed": mixed_pictures(),
+        "hiraganaAll": hiragana_picture(),
+        "inkBox": box_picture(data["metrics"]),
+    }
     for key, label in GROUPS.items():
         chars = data[key]
         per_sheet = COLUMNS * ROWS

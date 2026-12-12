@@ -63,8 +63,8 @@ DAKUTEN = "\u3099"
 HANDAKUTEN = "\u309a"
 MARKS = {
     DAKUTEN: "M17.8 0L18.9 3 M20.7 0L21.8 3",
-    HANDAKUTEN: "M19.55 0.8H20.05Q21.8 0.8 21.8 2.4V2.7Q21.8 4.3 20.05 4.3"
-               "H19.55Q17.8 4.3 17.8 2.7V2.4Q17.8 0.8 19.55 0.8Z",
+    HANDAKUTEN: "M19.43 0.8H19.97Q21.37 0.8 21.37 2.3V3.3Q21.37 4.8 19.97 4.8"
+               "H19.43Q18.03 4.8 18.03 3.3V2.3Q18.03 0.8 19.43 0.8Z",
 }
 MARK_NAMES = {DAKUTEN: "dakuten.kana", HANDAKUTEN: "handakuten.kana"}
 
@@ -205,11 +205,10 @@ def expand(strokes, *, angular=False, axis_caps=False):
 
 
 def fit_kana(char, drawing, height, *, width=INK_WIDTH):
-    angular = char in KATAKANA
-    strokes = centerlines(drawing, square_corners=not angular)
+    strokes = centerlines(drawing, square_corners=char in HIRAGANA)
     # Fit the centerlines before applying the pen so both sizes keep the same
     # weight. Diagonal caps can change the required allowance as they turn.
-    ink = expand(strokes, angular=angular, axis_caps=True)
+    ink = expand(strokes, angular=True, axis_caps=True)
     for _ in range(8):
         left, bottom, right, top = strokes.bounds
         ink_left, ink_bottom, ink_right, ink_top = ink.bounds
@@ -219,7 +218,7 @@ def fit_kana(char, drawing, height, *, width=INK_WIDTH):
             scaleX=1 + (width - (ink_right - ink_left)) / (right - left),
             scaleY=1 + (height - (ink_top - ink_bottom)) / (top - bottom),
         )
-        ink = expand(strokes, angular=angular, axis_caps=True)
+        ink = expand(strokes, angular=True, axis_caps=True)
     shift = {"translateX": SIDE_BEARING - ink.bounds[0], "translateY": -ink.bounds[1]}
     return strokes.transform(**shift), ink.transform(**shift)
 
@@ -328,7 +327,7 @@ def build():
     kana = HIRAGANA | KATAKANA
     for char, drawing in kana.items():
         if char in ITERATION_MARKS:
-            ink = expand(centerlines(drawing), angular=char in KATAKANA, axis_caps=True)
+            ink = expand(centerlines(drawing), angular=True, axis_caps=True)
         else:
             _, ink = fit_kana(char, drawing, CAP_HEIGHT)
         map_char(char, outline(ink))
@@ -338,7 +337,7 @@ def build():
 
     for mark, drawing in MARKS.items():
         name = MARK_NAMES[mark]
-        ink = expand(centerlines(drawing, square_corners=True), axis_caps=True)
+        ink = expand(centerlines(drawing, square_corners=True), angular=True, axis_caps=True)
         ink = ink.transform(translateY=CAP_HEIGHT - ink.bounds[3])
         insert(name, outline(ink), 0)
         map_char(mark, component(glyphs, (name, 1, -ADVANCE)), 0)

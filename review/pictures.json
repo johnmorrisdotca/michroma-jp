@@ -3,6 +3,7 @@
     "light": "mixed-light.png",
     "dark": "mixed-dark.png"
   },
+  "hiraganaAll": "hiragana-all.png",
   "inkBox": "ink-box.png",
   "hiragana": [
     "hiragana-1.png",

@@ -39,16 +39,23 @@ grid. Hiragana bowls and sweeps use straight runs joined by shoulders fitted
 to the outer curves of Michroma's `O`, `D`, `R` and `S`. The corner extents are
 measured along the two tangent axes. For example, the upper-right extents are
 743 × 780 units in `O`, 743 × 748 in `D` and 692 × 438 in `R`. Compact counters
-keep the same profile at a smaller scale. Katakana turns use straight segments
-and sharp joins, like `E`, `F`, `T`, `L` and `Z`. The pen preserves the
-**192-unit** stem measured in `H` and `I` and the **160-unit** crossbar in `H`.
+keep the same profile at a smaller scale. Both scripts use flat horizontal or
+vertical cuts, including on diagonal strokes. The left stems of は, ほ, け and に
+span the ink box at its left edge. The stem and lower bowl stay separate in
+き and さ. The short left stroke of り and リ is separated from the full-height
+right stroke, with a rounded shoulder in り and a square turn in リ. The pen
+preserves the **192-unit** stem measured in `H` and `I` and the **160-unit**
+crossbar in `H`.
 
 [scripts/kana.py](scripts/kana.py) にオリジナルの中心線を左上原点のグリッドで
 記述しています。ひらがなの曲線は直線部を持ち、Michroma の `O`、`D`、`R`、`S` の
 外側の曲線に合わせています。右上の曲がりの接線方向の長さは、たとえば `O` が
 743 × 780、`D` が 743 × 748、`R` が 692 × 438 ユニットです。小さな内側の空間にも
-同じ曲線を縮めて使います。カタカナの角は `E`、`F`、`T`、`L`、`Z` と同じく直線で
-構成しています。縦線は `H` と `I` と同じ **192 ユニット**、横線は `H` と同じ
+同じ曲線を縮めて使います。ひらがなとカタカナは、斜線も含めて線の端を水平または
+垂直に切りそろえています。は・ほ・け・にの左の縦線は、字面の左端で上から下まで
+通っています。き・さの縦線と下の曲線は離しています。り・リの短い左の縦線は、
+字面の高さを使う右の線から離れています。右の線の曲がりは、りでは角丸、リでは
+直角です。縦線は `H` と `I` と同じ **192 ユニット**、横線は `H` と同じ
 **160 ユニット**です。
 
 The full-size kana ink width is **1888 units**, the rounded median of the six
@@ -74,7 +81,8 @@ Full-size kana fit the baseline and the **1536-unit** cap height. Small kana
 sit on the same baseline at the **1152-unit** x-height with a proportional ink
 width of **1416 units** and a **1740-unit** advance. The pen keeps the same
 weight. Dakuten and handakuten reuse shared outlines in the upper right with
-at least **64 units** of clearance. Some voiced forms lower or redistribute
+at least **64 units** of clearance. The handakuten is a rounded square ring.
+Some voiced forms lower or redistribute
 the upper strokes to leave this space. Decomposed forms use the same drawings,
 and combining marks have zero advance. The long vowel mark spans the full
 1888-unit ink width with the 160-unit weight of Michroma's en dash. The middle
@@ -84,7 +92,8 @@ dot is a 224-unit rounded square at half the cap height with a half-em advance.
 小書きかなは同じベースラインに置き、**1152 ユニット**のエックスハイトに合わせます。
 字面幅は高さに比例して **1416 ユニット**、送り幅は **1740 ユニット**で、線幅は
 標準サイズと同じです。濁点と半濁点は共通の字形を右上に置き、本体との間に
-**64 ユニット**以上の間隔を設けます。一部の字形は上部の線を低くしたり位置を
+**64 ユニット**以上の間隔を設けます。半濁点は角丸の正方形の輪です。
+一部の字形は上部の線を低くしたり位置を
 調整したりしています。分解された文字列にも同じ字形を使い、結合文字の送り幅は
 ゼロです。長音符の幅は字面幅と同じ 1888 ユニット、線幅は en ダッシュと
 同じ 160 ユニットです。中点は 224 ユニットの角丸の正方形で、大文字の高さの
@@ -128,8 +137,12 @@ pnpm install --frozen-lockfile
   and the two static pages in `dist/`. フォント、PNG 見本、静的ページを再生成します。
   The mixed-text sheet is available on [light](public/review/sheets/mixed-light.png)
   and [dark](public/review/sheets/mixed-dark.png) backgrounds.
+  The [hiragana sheet](public/review/sheets/hiragana-all.png) shows all 46 modern
+  hiragana at 96 px in gojuon order, between Latin capitals and katakana.
   The [ink box sheet](public/review/sheets/ink-box.png) shows the capital and
   kana outlines against the same guides. 混植の見本は明るい背景と暗い背景で確認できます。
+  ひらがな46字の見本は五十音順で、96ピクセルのひらがなを欧文大文字とカタカナで
+  挟んで比較できます。
   字面の枠の見本では、欧文とかなを同じガイドで比較できます。
 - `pnpm check` runs Biome, strict TypeScript, the build, font geometry tests,
   Vitest with coverage floors, and the package dry run.

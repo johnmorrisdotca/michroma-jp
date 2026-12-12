@@ -2,6 +2,8 @@
 
 ## Unreleased / 未リリース
 
+- Rebuilt hiragana from straight bars and Michroma shoulders. Squared the katakana リ and handakuten, and added a 96 px sheet of the 46 modern hiragana.
+- ひらがなを直線と Michroma の曲線で描き直しました。カタカナのリと半濁点を角形に整え、ひらがな46字を96ピクセルで確認できる見本を追加しました。
 - Redrew the kana for Michroma's cap-height ink box and tighter spacing. Added a box guide and similar-shape specimens at 16 and 42 pixels.
 - かなの字形を見直し、Michroma のキャップハイトと字面幅に合わせて字間を詰めました。字面の枠と、16 ピクセル・42 ピクセルの似た字形の見本を追加しました。
 
