@@ -66,4 +66,10 @@ test("opens the review sheet with comparison cards and downloadable pictures", a
     expect(mixed.ok()).toBe(true);
     expect(mixed.headers()["content-type"]).toMatch(/^image\/png/);
   }
+  await expect(page.locator("#mixed img")).toBeVisible();
+  const inkBox = "./sheets/ink-box.png";
+  await expect(page.locator(`#ink-box a[href="${inkBox}"]`)).toHaveCount(1);
+  const guide = await page.request.get(new URL(inkBox, page.url()).href);
+  expect(guide.ok()).toBe(true);
+  expect(guide.headers()["content-type"]).toMatch(/^image\/png/);
 });

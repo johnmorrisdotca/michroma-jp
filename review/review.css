@@ -29,6 +29,12 @@
 .review-group {
   margin-bottom: 44px;
 }
+.review-preview {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
 .downloads {
   display: flex;
   padding: 0;

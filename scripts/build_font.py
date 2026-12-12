@@ -3,11 +3,12 @@
 from bisect import bisect_right
 import copy
 import json
+import math
 from pathlib import Path
 import unicodedata
 
 from fontTools.misc.roundTools import otRound
-from fontTools.otlLib.builder import buildLookup, buildSingleSubstSubtable
+from fontTools.otlLib.builder import buildLigatureSubstSubtable, buildLookup, buildSingleSubstSubtable
 from fontTools.pens.basePen import BasePen
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -17,7 +18,7 @@ from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.woff2 import WOFF2FlavorData
 import pathops
 
-from kana import HIRAGANA, KATAKANA, SMALL
+from kana import HIRAGANA, KATAKANA, SMALL, VOICED_DRAWINGS, VOICED_HEIGHTS
 
 ROOT = Path(__file__).resolve().parents[1]
 IDENTITY = json.loads((ROOT / "font.json").read_text(encoding="utf-8"))
@@ -34,23 +35,25 @@ LICENSE = "This Font Software is licensed under the SIL Open Font License, Versi
 LICENSE_URL = "https://openfontlicense.org/open-font-license-official-text/"
 
 EM = 2048
-ADVANCE = 2207  # Median advance of H, O, M, N and D.
+INK_WIDTH = 1888  # Rounded median ink width of O, D, G, H, M and N.
+SIDE_BEARING = 162  # Half the median gap of HH, HO and OO.
+ADVANCE = INK_WIDTH + 2 * SIDE_BEARING
 CAP_HEIGHT = 1536
 X_HEIGHT = 1152
+SMALL_INK_WIDTH = INK_WIDTH * X_HEIGHT // CAP_HEIGHT
+SMALL_ADVANCE = SMALL_INK_WIDTH + 2 * SIDE_BEARING
 VERTICAL_STROKE = 192
 HORIZONTAL_STROKE = 160
-MARK_VERTICAL = 144
-MARK_HORIZONTAL = 120
-PERIOD_SIZE = 192
+DOT_SIZE = 224
 DOT_ADVANCE = EM // 2
-DASH_WIDTH = otRound(ADVANCE * 832 / 1088)
+DOT_RADIUS = 24
 GRID_X = 86
 GRID_Y = 80
 GRID_TOP = 1520
-KANA_CENTER = ADVANCE / 2 - 32  # Balance the bearings across the kana set.
-SMALL_WIDTH = 0.76
 CURVE_ERROR = 1.0
-CURVE_SHOULDER = 1.0
+# Normalized cubic handles fitted to the horizontal and vertical tangents of
+# the outer upper-right shoulders of Michroma's O, D, R and S.
+CORNER_HANDLE = 0.84
 ITERATION_MARKS = "ゝヽ"
 
 HIRAGANA_CODES = (*range(0x3041, 0x3097), *range(0x3099, 0x30A0))
@@ -59,9 +62,9 @@ FULLWIDTH_CODES = tuple(range(0xFF01, 0xFF5F))
 DAKUTEN = "\u3099"
 HANDAKUTEN = "\u309a"
 MARKS = {
-    DAKUTEN: "M19.55 0.3L20.65 2.8 M22.3 0.3L23.4 2.8",
-    HANDAKUTEN: "M21 0.66H21.9Q22.9 0.66 22.9 1.75V2.2"
-               "Q22.9 3.3 21.9 3.3H21Q20 3.3 20 2.2V1.75Q20 0.66 21 0.66Z",
+    DAKUTEN: "M17.8 0L18.9 3 M20.7 0L21.8 3",
+    HANDAKUTEN: "M19.55 0.8H20.05Q21.8 0.8 21.8 2.4V2.7Q21.8 4.3 20.05 4.3"
+               "H19.55Q17.8 4.3 17.8 2.7V2.4Q17.8 0.8 19.55 0.8Z",
 }
 MARK_NAMES = {DAKUTEN: "dakuten.kana", HANDAKUTEN: "handakuten.kana"}
 
@@ -109,11 +112,12 @@ def glyph_name(char):
 
 
 class CenterlinePen(BasePen):
-    """Keep curve handle tension common while allowing local proportions."""
+    """Read the drawings and construct the broad hiragana shoulders."""
 
-    def __init__(self, path):
+    def __init__(self, path, square_corners):
         super().__init__()
         self.path = path
+        self.square_corners = square_corners
 
     def _moveTo(self, point):
         self.path.moveTo(*point)
@@ -122,27 +126,24 @@ class CenterlinePen(BasePen):
         self.path.lineTo(*point)
 
     def _curveToOne(self, first, second, end):
-        start = self._getCurrentPoint()
-        a = self._handle(start, first)
-        b = self._handle(end, second)
-        self.path.cubicTo(*a, *b, *end)
+        self.path.cubicTo(*first, *second, *end)
 
     def _qCurveToOne(self, control, end):
-        start = self._getCurrentPoint()
-        center = tuple((a + b) / 2 for a, b in zip(start, end))
-        self.path.quadTo(*self._handle(center, control), *end)
+        if self.square_corners:
+            start = self._getCurrentPoint()
+            first = tuple(a + (b - a) * CORNER_HANDLE for a, b in zip(start, control))
+            second = tuple(a + (b - a) * CORNER_HANDLE for a, b in zip(end, control))
+            self.path.cubicTo(*first, *second, *end)
+        else:
+            self.path.quadTo(*control, *end)
 
     def _closePath(self):
         self.path.close()
 
-    @staticmethod
-    def _handle(anchor, control):
-        return tuple(a + (c - a) * CURVE_SHOULDER for a, c in zip(anchor, control))
 
-
-def centerlines(drawing, center=KANA_CENTER):
+def centerlines(drawing, center=ADVANCE / 2, *, square_corners=False):
     strokes = pathops.Path()
-    parse_path(drawing, CenterlinePen(strokes))
+    parse_path(drawing, CenterlinePen(strokes, square_corners))
     return strokes.transform(
         scaleX=GRID_X,
         scaleY=-GRID_Y,
@@ -151,32 +152,72 @@ def centerlines(drawing, center=KANA_CENTER):
     )
 
 
-def expand(strokes, vertical=VERTICAL_STROKE, horizontal=HORIZONTAL_STROKE):
-    # Stretch the pen across the stems and keep the original centerline.
-    ink = strokes.transform(scaleY=vertical / horizontal)
-    ink.stroke(vertical, pathops.LineCap.BUTT_CAP, pathops.LineJoin.ROUND_JOIN, 4)
-    ink = ink.transform(scaleY=horizontal / vertical)
-    ink.convertConicsToQuads(CURVE_ERROR / 2)
+def align_terminal(ink, point, tangent, width):
+    """Turn a diagonal butt cap into a horizontal or vertical cut."""
+    dx, dy = (b - a for a, b in zip(point, tangent))
+    if not dx or not dy:
+        return ink
+    length = math.hypot(dx, dy)
+    unit = (dx / length, dy / length)
+    normal = (-unit[1] * width / 2, unit[0] * width / 2)
+    axis = 0 if abs(dx) > abs(dy) else 1
+    for sign in (-1, 1):
+        edge = tuple(a + sign * b for a, b in zip(point, normal))
+        shift = -sign * normal[axis] / unit[axis]
+        corner = tuple(a + shift * b for a, b in zip(edge, unit))
+        wedge = pathops.Path()
+        wedge.moveTo(*point)
+        wedge.lineTo(*edge)
+        wedge.lineTo(*corner)
+        wedge.close()
+        operation = pathops.PathOp.UNION if shift < 0 else pathops.PathOp.DIFFERENCE
+        ink = pathops.op(ink, wedge, operation)
     return ink
 
 
-def fit_kana(drawing, height):
-    strokes = centerlines(drawing)
-    if height == X_HEIGHT:
+def expand(strokes, *, angular=False, axis_caps=False):
+    # Stretch the pen across the stems and keep the original centerline.
+    vertical, horizontal = VERTICAL_STROKE, HORIZONTAL_STROKE
+    scaled = strokes.transform(scaleY=vertical / horizontal)
+    join = pathops.LineJoin.MITER_JOIN if angular else pathops.LineJoin.ROUND_JOIN
+    ink = pathops.Path()
+    for contour in scaled.contours:
+        segments = list(contour)
+        contour.stroke(vertical, pathops.LineCap.BUTT_CAP, join, 2)
+        contour.convertConicsToQuads(CURVE_ERROR / 2)
+        if axis_caps and segments[-1][0] != pathops.PathVerb.CLOSE:
+            start = segments[0][1][0]
+            first = segments[1][1][0]
+            last_segment = segments[-1][1]
+            last = last_segment[-2] if len(last_segment) > 1 else segments[-2][1][-1]
+            end = last_segment[-1]
+            contour = align_terminal(contour, start, first, vertical)
+            contour = align_terminal(contour, end, last, vertical)
+        ink.addPath(contour)
+    ink = ink.transform(scaleY=horizontal / vertical)
+    return ink
+
+
+def fit_kana(char, drawing, height, *, width=None):
+    angular = char in KATAKANA
+    strokes = centerlines(drawing, square_corners=not angular)
+    if width is None:
+        width = SMALL_INK_WIDTH if height == X_HEIGHT else INK_WIDTH
+    # Fit the centerlines before applying the pen so both sizes keep the same
+    # weight. Diagonal caps can change the required allowance as they turn.
+    ink = expand(strokes, angular=angular, axis_caps=True)
+    for _ in range(8):
+        left, bottom, right, top = strokes.bounds
+        ink_left, ink_bottom, ink_right, ink_top = ink.bounds
+        if max(abs(width - (ink_right - ink_left)), abs(height - (ink_top - ink_bottom))) < 0.1:
+            break
         strokes = strokes.transform(
-            scaleX=SMALL_WIDTH,
-            translateX=ADVANCE / 2 * (1 - SMALL_WIDTH),
+            scaleX=1 + (width - (ink_right - ink_left)) / (right - left),
+            scaleY=1 + (height - (ink_top - ink_bottom)) / (top - bottom),
         )
-    _, bottom, _, top = strokes.bounds
-    _, ink_bottom, _, ink_top = expand(strokes).bounds
-    # Fit before stroking so both sizes keep the same pen. The difference in
-    # bounds allows for the stroke caps and shoulders at each extreme.
-    span = top - bottom
-    allowance = (ink_top - ink_bottom) - span
-    strokes = strokes.transform(scaleY=(height - allowance) / span)
-    ink = expand(strokes)
-    baseline_shift = -ink.bounds[1]
-    return strokes.transform(translateY=baseline_shift), ink.transform(translateY=baseline_shift)
+        ink = expand(strokes, angular=angular, axis_caps=True)
+    shift = {"translateX": SIDE_BEARING - ink.bounds[0], "translateY": -ink.bounds[1]}
+    return strokes.transform(**shift), ink.transform(**shift)
 
 
 def outline(strokes):
@@ -186,16 +227,19 @@ def outline(strokes):
     return pen.glyph()
 
 
-def centered_bar(width, height, advance):
+def centered_bar(width, height, advance, radius=0):
     left = otRound((advance - width) / 2)
     bottom = (CAP_HEIGHT - height) // 2
-    pen = TTGlyphPen()
-    pen.moveTo((left, bottom))
-    pen.lineTo((left, bottom + height))
-    pen.lineTo((left + width, bottom + height))
-    pen.lineTo((left + width, bottom))
-    pen.closePath()
-    return pen.glyph()
+    right, top = left + width, bottom + height
+    path = pathops.Path()
+    drawing = (
+        f"M{left + radius} {bottom}H{right - radius}Q{right} {bottom} {right} {bottom + radius}"
+        f"V{top - radius}Q{right} {top} {right - radius} {top}H{left + radius}"
+        f"Q{left} {top} {left} {top - radius}V{bottom + radius}"
+        f"Q{left} {bottom} {left + radius} {bottom}Z"
+    ) if radius else f"M{left} {bottom}H{right}V{top}H{left}Z"
+    parse_path(drawing, CenterlinePen(path, square_corners=True))
+    return outline(path)
 
 
 def component(glyphs, *parts):
@@ -205,10 +249,12 @@ def component(glyphs, *parts):
     return pen.glyph()
 
 
-def add_japanese_ellipsis(font):
-    """Use the centered ellipsis for Japanese runs and keep Michroma's for Latin."""
+def add_japanese_substitutions(font, compositions):
+    """Compose voiced kana and select the centered ellipsis in Japanese runs."""
     gsub = font["GSUB"].table
     lookups = gsub.LookupList.Lookup
+    composition_index = len(lookups)
+    lookups.append(buildLookup([buildLigatureSubstSubtable(compositions)]))
     lookup = buildLookup([buildSingleSubstSubtable({"ellipsis": "ellipsis.japanese"})])
     feature = otTables.FeatureRecord()
     feature.FeatureTag = "locl"
@@ -220,6 +266,10 @@ def add_japanese_ellipsis(font):
     features = gsub.FeatureList.FeatureRecord
     index = bisect_right([record.FeatureTag for record in features], "locl")
     features.insert(index, feature)
+    ccmp_index = next(i for i, record in enumerate(features) if record.FeatureTag == "ccmp")
+    for record in features:
+        if record.FeatureTag == "ccmp":
+            record.Feature.LookupListIndex.append(composition_index)
     scripts = gsub.ScriptList.ScriptRecord
     for record in scripts:
         script = record.Script
@@ -244,7 +294,7 @@ def add_japanese_ellipsis(font):
     kana.Script.DefaultLangSys = otTables.LangSys()
     kana.Script.DefaultLangSys.LookupOrder = None
     kana.Script.DefaultLangSys.ReqFeatureIndex = 0xFFFF
-    kana.Script.DefaultLangSys.FeatureIndex = [index]
+    kana.Script.DefaultLangSys.FeatureIndex = [ccmp_index, index]
     scripts.append(kana)
     scripts.sort(key=lambda r: r.ScriptTag)
 
@@ -273,21 +323,37 @@ def build():
 
     kana = HIRAGANA | KATAKANA
     for char, drawing in kana.items():
-        ink = expand(centerlines(drawing)) if char in ITERATION_MARKS else fit_kana(drawing, CAP_HEIGHT)[1]
+        ink = expand(centerlines(drawing)) if char in ITERATION_MARKS else fit_kana(char, drawing, CAP_HEIGHT)[1]
         map_char(char, outline(ink))
     for char, base in SMALL.items():
-        map_char(char, outline(fit_kana(kana[base], X_HEIGHT)[1]))
+        map_char(char, outline(fit_kana(base, kana[base], X_HEIGHT)[1]), SMALL_ADVANCE)
 
     for mark, drawing in MARKS.items():
         name = MARK_NAMES[mark]
-        insert(name, outline(expand(centerlines(drawing), MARK_VERTICAL, MARK_HORIZONTAL)), 0)
+        ink = expand(centerlines(drawing, square_corners=True), axis_caps=True)
+        ink = ink.transform(translateY=CAP_HEIGHT - ink.bounds[3])
+        insert(name, outline(ink), 0)
         map_char(mark, component(glyphs, (name, 1, -ADVANCE)), 0)
         map_char(chr(ord(mark) + 2), component(glyphs, (name, 1, -800)))
+    voiced_bodies = {}
+    compositions = {}
     for code in (*HIRAGANA_CODES, *KATAKANA_CODES):
-        pair = unicodedata.normalize("NFD", chr(code))
+        char = chr(code)
+        pair = unicodedata.normalize("NFD", char)
         if len(pair) == 2 and pair[1] in MARK_NAMES:
             base, mark = pair
-            map_char(chr(code), component(glyphs, (glyph_name(base), 1, 0), (MARK_NAMES[mark], 1, 0)))
+            body = glyph_name(base)
+            height = VOICED_HEIGHTS.get(char, CAP_HEIGHT)
+            if base in VOICED_DRAWINGS or height != CAP_HEIGHT:
+                key = base, height
+                if key not in voiced_bodies:
+                    drawing = VOICED_DRAWINGS.get(base, kana[base])
+                    voiced_bodies[key] = f"{glyph_name(char)}.base"
+                    ink = fit_kana(base, drawing, height, width=INK_WIDTH)[1]
+                    insert(voiced_bodies[key], outline(ink))
+                body = voiced_bodies[key]
+            map_char(char, component(glyphs, (body, 1, 0), (MARK_NAMES[mark], 1, 0)))
+            compositions[glyph_name(base), glyph_name(mark)] = glyph_name(char)
 
     for char, drawing in PUNCTUATION.items():
         advance = EM if ord(char) in FULLWIDTH_CODES else ADVANCE
@@ -296,8 +362,8 @@ def build():
             insert("ellipsis.japanese", glyph)
         else:
             map_char(char, glyph, advance)
-    map_char("・", centered_bar(PERIOD_SIZE, PERIOD_SIZE, DOT_ADVANCE), DOT_ADVANCE)
-    map_char("ー", centered_bar(DASH_WIDTH, HORIZONTAL_STROKE, ADVANCE))
+    map_char("・", centered_bar(DOT_SIZE, DOT_SIZE, DOT_ADVANCE, DOT_RADIUS), DOT_ADVANCE)
+    map_char("ー", centered_bar(INK_WIDTH, HORIZONTAL_STROKE, ADVANCE))
     map_char("　", TTGlyphPen().glyph())
     for code in FULLWIDTH_CODES:
         if code in additions:
@@ -318,7 +384,7 @@ def build():
         if cmap.isUnicode():
             cmap.cmap.update(additions)
     font.setGlyphOrder(order)
-    add_japanese_ellipsis(font)
+    add_japanese_substitutions(font, compositions)
     font["head"].fontRevision = float(".".join(VERSION.split(".")[:2]))
     font["OS/2"].recalcUnicodeRanges(font)
     font["OS/2"].recalcCodePageRanges(font)
@@ -366,6 +432,7 @@ def build():
         "metrics": {
             "advance": ADVANCE,
             "capHeight": font["OS/2"].sCapHeight,
+            "inkWidth": INK_WIDTH,
             "stroke": VERTICAL_STROKE,
             "crossbar": HORIZONTAL_STROKE,
             "upm": font["head"].unitsPerEm,

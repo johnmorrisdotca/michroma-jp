@@ -39,6 +39,16 @@ MIXED_LINES = (
     "Falcon 9 ファルコン9 Block 5",
     "Voyager 1 ボイジャー1ごう",
 )
+BOX_ROWS = (
+    ("Capitals and figures / 大文字と数字", "HODGSR08"),
+    ("Hiragana / ひらがな", "あのめぬはほまよ"),
+    ("Katakana / カタカナ", "アコフユヨロクタ"),
+)
+PAIR_ROWS = (
+    "フ/つ  コ/ユ/ヨ/ロ  ク/ケ/タ  ワ/ウ/フ",
+    "ス/ヌ  ラ/テ/ヲ  シ/ツ  ソ/ン",
+    "は/ほ  ぬ/め  わ/ね/れ  る/ろ  さ/き/ち  あ/お",
+)
 
 OWN = ROOT / "fonts" / f"{STEM}.ttf"
 COMPARE = ROOT / "review" / "fonts"
@@ -127,10 +137,47 @@ def mixed_pictures():
     return filenames
 
 
+def box_picture(metrics):
+    cell_width = 106
+    pair_width = 68 + max(round(face(OWN, LINE_SIZE).getlength(line)) for line in PAIR_ROWS)
+    width = 2 * MARGIN + max(pair_width, cell_width * max(len(chars) for _, chars in BOX_ROWS))
+    image = Image.new("RGB", (width, 790), PAPER)
+    draw = ImageDraw.Draw(image)
+    draw.text((MARGIN, 28), FAMILY, font=face(OWN, 31), fill=BLUE)
+    draw.text((MARGIN, 70), "Ink box / 字面の枠", font=face(NOTO, 19), fill=BLUE)
+    draw.text((MARGIN, 101), "Median capital width · Cap height / 大文字の字面幅の中央値・キャップハイト",
+              font=face(NOTO, 15), fill=MUTED)
+    scale = BODY_SIZE / metrics["upm"]
+    cap = metrics["capHeight"] * scale
+    half_width = metrics["inkWidth"] * scale / 2
+    with TTFont(OWN) as font:
+        cmap, glyphs = font.getBestCmap(), font["glyf"]
+        for index, (label, chars) in enumerate(BOX_ROWS):
+            baseline = 232 + 108 * index
+            draw.text((MARGIN, baseline - cap - 24), label, font=face(NOTO, 15), fill=MUTED)
+            for column, char in enumerate(chars):
+                center = MARGIN + (column + 0.5) * cell_width
+                glyph = glyphs[cmap[ord(char)]]
+                origin = center - (glyph.xMin + glyph.xMax) * scale / 2
+                draw.rectangle((center - half_width, baseline - cap, center + half_width, baseline),
+                               outline=GUIDE)
+                draw.text((origin, baseline), char, anchor="ls", font=face(OWN, BODY_SIZE), fill=INK)
+
+    draw.text((MARGIN, 478), "Similar shapes / 似た字形", font=face(NOTO, 19), fill=BLUE)
+    for size, first, step in ((16, 535, 25), (42, 628, 57)):
+        font = face(OWN, size)
+        draw.text((MARGIN, first), f"{size} px", anchor="ls", font=face(NOTO, 15), fill=MUTED)
+        for index, line in enumerate(PAIR_ROWS):
+            draw.text((MARGIN + 68, first + index * step), line, anchor="ls", font=font, fill=INK)
+    filename = "ink-box.png"
+    image.save(DESTINATION / filename, optimize=True)
+    return filename
+
+
 def pictures():
     data = json.loads((ROOT / "font-data.json").read_text(encoding="utf-8"))
     DESTINATION.mkdir(parents=True, exist_ok=True)
-    sheet_files = {}
+    sheet_files = {"mixed": mixed_pictures(), "inkBox": box_picture(data["metrics"])}
     for key, label in GROUPS.items():
         chars = data[key]
         per_sheet = COLUMNS * ROWS
@@ -158,7 +205,6 @@ def pictures():
             sheet_files[key].append(filename)
             image.save(DESTINATION / filename, optimize=True)
 
-    sheet_files["mixed"] = mixed_pictures()
     (ROOT / "review" / "pictures.json").write_text(
         json.dumps(sheet_files, indent=2) + "\n", encoding="utf-8",
     )

@@ -46,6 +46,12 @@ if (mixedDownloads) {
     mixedDownloads.append(item);
   }
 }
+const mixedImage = document.querySelector<HTMLImageElement>("#mixed img");
+const mixedDark = document.querySelector<HTMLSourceElement>("#mixed source");
+if (mixedImage && mixedDark) {
+  mixedImage.src = `./sheets/${pictures.mixed.light}`;
+  mixedDark.srcset = `./sheets/${pictures.mixed.dark}`;
+}
 
 const container = document.querySelector("#review-groups");
 const template = document.querySelector<HTMLTemplateElement>("#review-card");

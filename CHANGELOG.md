@@ -1,5 +1,10 @@
 # Changelog / 変更履歴
 
+## Unreleased / 未リリース
+
+- Redrew the kana for Michroma's cap-height ink box and tighter spacing. Added a box guide and similar-shape specimens at 16 and 42 pixels.
+- かなの字形を見直し、Michroma のキャップハイトと字面幅に合わせて字間を詰めました。字面の枠と、16 ピクセル・42 ピクセルの似た字形の見本を追加しました。
+
 ## [0.1.0]
 
 - Added original hiragana, katakana and Japanese punctuation to Michroma. Michroma's Latin glyphs and metrics are unchanged.

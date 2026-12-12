@@ -34,46 +34,61 @@ there before building the release and confirm the npm package name with John.
 
 ## Drawing system / 作図方法
 
-[scripts/kana.py](scripts/kana.py) stores the original centerlines as line,
-quadratic and cubic commands on a top-left grid. The nominal steps are 86 font
-units across and 80 down. Flat terminals, broad shoulders and rounded corners
-follow Michroma's `O` and `D`. The drawing pen uses the **192-unit** vertical
-stem measured in `H` and `I` and the **160-unit** horizontal crossbar in `H`.
+[scripts/kana.py](scripts/kana.py) stores original centerlines on a top-left
+grid. Hiragana bowls and sweeps use straight runs joined by shoulders fitted
+to the outer curves of Michroma's `O`, `D`, `R` and `S`. The corner extents are
+measured along the two tangent axes. For example, the upper-right extents are
+743 × 780 units in `O`, 743 × 748 in `D` and 692 × 438 in `R`. Compact counters
+keep the same profile at a smaller scale. Katakana turns use straight segments
+and sharp joins, like `E`, `F`, `T`, `L` and `Z`. The pen preserves the
+**192-unit** stem measured in `H` and `I` and the **160-unit** crossbar in `H`.
 
-[scripts/kana.py](scripts/kana.py) に、左上原点のグリッドを使った線分・二次曲線・
-三次曲線の中心線を記述しています。基本の刻み幅は横 86、縦 80 フォントユニットです。
-平らな線端と角丸の輪郭は Michroma の `O` と `D` に合わせています。
-縦線は `H` と `I` と同じ **192 ユニット**、横線は `H` と同じ **160 ユニット**です。
+[scripts/kana.py](scripts/kana.py) にオリジナルの中心線を左上原点のグリッドで
+記述しています。ひらがなの曲線は直線部を持ち、Michroma の `O`、`D`、`R`、`S` の
+外側の曲線に合わせています。右上の曲がりの接線方向の長さは、たとえば `O` が
+743 × 780、`D` が 743 × 748、`R` が 692 × 438 ユニットです。小さな内側の空間にも
+同じ曲線を縮めて使います。カタカナの角は `E`、`F`、`T`、`L`、`Z` と同じく直線で
+構成しています。縦線は `H` と `I` と同じ **192 ユニット**、横線は `H` と同じ
+**160 ユニット**です。
 
-The kana advance is **2207 units**, the median of the five measured capitals.
-Measurements are in font units from the pinned Michroma TTF.
-かなの送り幅は、配布版 Michroma TTF で計測した下の 5 字の中央値、
-**2207 ユニット**です。
+The full-size kana ink width is **1888 units**, the rounded median of the six
+capitals below. In the pinned Michroma TTF, the ink gaps for `HH`, `HO` and
+`OO` are 392, 324 and 256 units. With 162 units on each side, the kana advance
+is **2212 units**. The Latin word space is 582 units.
+
+標準サイズのかなの字面幅は、下の大文字 6 字の中央値を丸めた **1888 ユニット**です。
+配布版 Michroma TTF での `HH`、`HO`、`OO` の字面間隔は、それぞれ 392、324、256
+ユニットです。左右の余白を 162 ユニットずつ取り、送り幅を **2212 ユニット**に
+しています。欧文のスペースは 582 ユニットです。
 
 | Glyph / 字形 | Advance / 送り幅 | Ink width / 字面幅 | Left / 左余白 | Right / 右余白 |
 | ------------ | ---------------: | -----------------: | ------------: | -------------: |
 | H            |             2184 |               1792 |           196 |            196 |
 | O            |             2145 |               1889 |           128 |            128 |
+| G            |             2177 |               1886 |           128 |            163 |
 | M            |             2808 |               2416 |           196 |            196 |
 | N            |             2321 |               1937 |           192 |            192 |
 | D            |             2207 |               1883 |           196 |            128 |
 
 Full-size kana fit the baseline and the **1536-unit** cap height. Small kana
-sit on the same baseline at the **1152-unit** x-height. Their centerlines are
-narrowed to 76% and fitted before stroke expansion, preserving stroke weight.
-Dakuten and handakuten reuse shared outlines in the upper right, inside the cap
-box with at least **64 units** of clearance. Combining marks have zero advance.
-The long vowel mark uses Michroma's en dash proportions at the kana advance
-and retains its 160-unit weight. The middle dot uses the period's 192-unit
-square at half the cap height and a half-em advance.
+sit on the same baseline at the **1152-unit** x-height with a proportional ink
+width of **1416 units** and a **1740-unit** advance. The pen keeps the same
+weight. Dakuten and handakuten reuse shared outlines in the upper right with
+at least **64 units** of clearance. Some voiced forms lower or redistribute
+the upper strokes to leave this space. Decomposed forms use the same drawings,
+and combining marks have zero advance. The long vowel mark spans the full
+1888-unit ink width with the 160-unit weight of Michroma's en dash. The middle
+dot is a 224-unit rounded square at half the cap height with a half-em advance.
 
 標準サイズのかなはベースラインから **1536 ユニット**のキャップハイトまでを使います。
 小書きかなは同じベースラインに置き、**1152 ユニット**のエックスハイトに合わせます。
-中心線の横幅を 76% に縮め、高さを調整した後に線幅を付けるため、線の太さは同じです。
-濁点と半濁点は共通の字形を右上に置き、キャップハイト内で本体との間に
-**64 ユニット**以上の間隔を設けます。結合文字の送り幅はゼロです。
-長音符は Michroma の en ダッシュをかなの送り幅に合わせた長さで、太さは 160 ユニットです。
-中点はピリオドと同じ 192 ユニットの正方形で、大文字の高さの中央に配置し、送り幅を半角にしています。
+字面幅は高さに比例して **1416 ユニット**、送り幅は **1740 ユニット**で、線幅は
+標準サイズと同じです。濁点と半濁点は共通の字形を右上に置き、本体との間に
+**64 ユニット**以上の間隔を設けます。一部の字形は上部の線を低くしたり位置を
+調整したりしています。分解された文字列にも同じ字形を使い、結合文字の送り幅は
+ゼロです。長音符の幅は字面幅と同じ 1888 ユニット、線幅は en ダッシュと
+同じ 160 ユニットです。中点は 224 ユニットの角丸の正方形で、大文字の高さの
+中央に配置し、送り幅を半角にしています。
 
 The character set covers U+3041–U+3096, U+3099–U+309F, U+30A1–U+30FF, the
 ideographic space, Japanese punctuation and fullwidth ASCII U+FF01–U+FF5E.
@@ -113,7 +128,9 @@ pnpm install --frozen-lockfile
   and the two static pages in `dist/`. フォント、PNG 見本、静的ページを再生成します。
   The mixed-text sheet is available on [light](public/review/sheets/mixed-light.png)
   and [dark](public/review/sheets/mixed-dark.png) backgrounds.
-  混植の見本は明るい背景と暗い背景で確認できます。
+  The [ink box sheet](public/review/sheets/ink-box.png) shows the capital and
+  kana outlines against the same guides. 混植の見本は明るい背景と暗い背景で確認できます。
+  字面の枠の見本では、欧文とかなを同じガイドで比較できます。
 - `pnpm check` runs Biome, strict TypeScript, the build, font geometry tests,
   Vitest with coverage floors, and the package dry run.
   Biome、TypeScript、ビルド、字形テスト、カバレッジ付き Vitest、パッケージ検査を実行します。
@@ -125,12 +142,14 @@ pnpm install --frozen-lockfile
 Check that the port is free with `lsof -iTCP:9030 -sTCP:LISTEN` for the demo
 or `lsof -iTCP:9031 -sTCP:LISTEN` for browser tests. Increase Vitest coverage
 floors when coverage increases. A person must check the sheets before any kana
-is approved. Start with **ゝ・ゟ・ヿ**, the historical **ゐ・ゑ**, and the
-compact counters in **ぬ・ね・め・る**.
+is approved. Start with the mixed spacecraft names and the 16 px and 42 px
+pairs on the ink box sheet, then check **ゝ・ゟ・ヿ**, the historical **ゐ・ゑ**,
+and the compact counters in **ぬ・ね・め・る**.
 
 起動前に `lsof` でポートの空きを確認してください。Vitest のカバレッジ基準は
 カバレッジが向上した場合に引き上げます。かなの承認には、人による校正が必要です。
-まず **ゝ・ゟ・ヿ**、歴史的仮名の **ゐ・ゑ**、内側の空間が狭い
+まず宇宙機名の混植と、字面の枠の見本にある 16 px と 42 px の字形を比べて
+ください。次に **ゝ・ゟ・ヿ**、歴史的仮名の **ゐ・ゑ**、内側の空間が狭い
 **ぬ・ね・め・る** を確認してください。
 
 ## Sources and licence / 出典とライセンス

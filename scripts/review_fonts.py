@@ -24,6 +24,7 @@ SOURCES = {
 LABELS = (
     "Hiragana / ひらがな  Katakana / カタカナ  Punctuation / 約物と全角文字  "
     "Comparison / 比較  Mixed line / 混植  Stroke guide / 線幅ガイド  文字校正見本"
+    "字面の枠 大文字の字面幅の中央値・キャップハイト 大文字と数字 似た字形"
 )
 
 
