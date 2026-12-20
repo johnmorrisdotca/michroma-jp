@@ -1,8 +1,10 @@
 # Microma JP
 
-Michroma, the wide geometric display face, with hiragana, katakana and Japanese punctuation that sit beside it. Version 1.100.
+Michroma, the wide geometric display face, with hiragana, katakana and Japanese punctuation that sit beside it. Version 1.110 · Review build.
 
-![Microma JP at several sizes: Japanese and Latin words, the numbers, and every kana](docs/examples.png)
+![Original and compact dakuten at equal sizes](docs/review/compact-dakuten.png)
+
+The 1.110 review changes only the paired ticks on 51 glyphs. It keeps the 1.100 loop revisions and all advance widths. [Earlier 1.100 specimen](docs/examples.png)
 
 ## The font
 

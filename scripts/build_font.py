@@ -20,7 +20,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Microma JP"
 POSTSCRIPT = "MicromaJP-Regular"
-VERSION = "1.100"
+VERSION = "1.110"
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -141,6 +141,10 @@ MARK_OFFSETS = {
 # Contour order is fixed by the pinned sources. Most marks are last.
 MARK_START = {"げ": 2, "ぴ": 0, "ゞ": 0, "ガ": 0, "グ": 0, "ダ": 0}
 
+DAKUTEN_START = MARK_START | {"ぐ": 0, "じ": 0, "べ": 0, "ド": 0, "ベ": 0}
+# These historical kana need a little extra room above their top bar.
+DAKUTEN_LIFT = {"ヹ": 55, "ヺ": 75}
+
 # The visible strokes on each side determine the advance. Open diagonals
 # need less space than vertical stems. Small kana retain extra breathing room.
 SIDE_BEARINGS = {
@@ -234,6 +238,29 @@ class KanaOutlines:
             left, right = SIDE_BEARINGS.get(letter, (margin, margin))
             self.advances[name] = left + glyph.xMax - glyph.xMin + right
             glyph.coordinates.translate((left - glyph.xMin, 0))
+
+    def compact_dakuten(self):
+        # Keep the base and advance in their 1.100 positions. Anchor the
+        # ticks at their lower edge so their tops come closer to the letter.
+        for name, glyph in self.outlines.items():
+            if not name.startswith("uni"):
+                continue
+            letter = chr(int(name[3:], 16))
+            if unicodedata.normalize("NFKD", letter)[-1] != "\u3099":
+                continue
+            index = DAKUTEN_START.get(letter, glyph.numberOfContours - 2)
+            start = glyph.endPtsOfContours[index - 1] + 1 if index else 0
+            end = glyph.endPtsOfContours[index + 1] + 1
+            points = glyph.coordinates[start:end]
+            xs, ys = zip(*points)
+            center = (min(xs) + max(xs)) / 2
+            bottom = min(ys)
+            lift = DAKUTEN_LIFT.get(letter, 0)
+            for i, (x, y) in enumerate(points, start):
+                glyph.coordinates[i] = (
+                    round(center + (x - center) * 0.66),
+                    round(bottom + (y - bottom) * 0.59 + lift),
+                )
 
     def populate(self):
         hiragana = range(0x3041, 0x30A0)
@@ -364,7 +391,7 @@ def install_combining_support(font, mapping):
     classes.update({mapping[0x3099]: 3, mapping[0x309A]: 3, "ainuSmallPu": 2})
 
 
-def install_names(font, donor):
+def install_names(font, donor, version):
     names = font["name"]
     platforms = {(rec.platformID, rec.platEncID, rec.langID) for rec in names.names}
     copyright_notice = "\n".join([names.getDebugName(0), donor["name"].getDebugName(0)])
@@ -372,9 +399,9 @@ def install_names(font, donor):
         0: copyright_notice,
         1: FAMILY,
         2: "Regular",
-        3: f"{VERSION};{POSTSCRIPT}",
+        3: f"{version};{POSTSCRIPT}",
         4: f"{FAMILY} Regular",
-        5: f"Version {VERSION}",
+        5: f"Version {version}",
         6: POSTSCRIPT,
         10: "Based on Michroma by Vernon Adams and M PLUS 2 by the M+ FONTS Project.",
         16: FAMILY,
@@ -393,7 +420,7 @@ def main():
     parser.add_argument("--cache", type=Path, default=Path(".font-sources"))
     parser.add_argument("--output", type=Path, default=Path(f"{POSTSCRIPT}.ttf"))
     parser.add_argument("--original", action="store_true",
-                        help="Build 1.100 before the two loop adjustments.")
+                        help="Build the original 1.100 before loop and mark adjustments.")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
 
@@ -405,10 +432,12 @@ def main():
     outlines.populate()
     if not args.original:
         outlines.apply_loop_review()
+        outlines.compact_dakuten()
     mapping = outlines.install(font)
     install_combining_support(font, mapping)
-    install_names(font, donor)
-    font["head"].fontRevision = float(VERSION)
+    version = "1.100" if args.original else VERSION
+    install_names(font, donor, version)
+    font["head"].fontRevision = float(version)
     font["OS/2"].recalcUnicodeRanges(font)
     font.save(args.output)
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.110 · Review
+
+- Restore the compact dakuten on 51 glyphs. Preserve every advance width and the ぬ and ね outlines in the 1.100 loop proof.
+- [Compare the ticks at the same size](docs/review/compact-dakuten.png).
+
 ## 1.100
 
 - Microma JP: Michroma's Latin, unchanged, with hiragana, katakana and Japanese punctuation adapted from M PLUS 2.
