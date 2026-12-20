@@ -1,4 +1,4 @@
-"""Verify the review fonts and optionally compare them with the 1.100 loop proof."""
+"""Verify Microma JP outlines, metrics and kana shaping."""
 import argparse
 from pathlib import Path
 import unicodedata
@@ -61,7 +61,7 @@ def compare_baseline(font, baseline):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--baseline", type=Path, help="TTF from the 1.100 loop proof")
+    parser.add_argument("--baseline", type=Path, help="Optional 1.100 reference TTF from commit 372b9c1")
     args = parser.parse_args()
     font = TTFont(TTF, checkChecksums=2)
     web = TTFont(TTF.with_suffix(".woff2"), checkChecksums=2)
