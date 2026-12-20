@@ -1,7 +1,7 @@
 # Agents: Microma JP
 
 - **Ports.** Only 9027 to 9051 (this project's block): 9027 demo and dev server, 9028 browser tests, 9029 pictures, 9030 and up for anything else and for worktrees. Every server and Playwright run names its port explicitly.
-- **Licence.** SIL Open Font License 1.1. The Latin is Michroma, unchanged; the kana are adapted from M PLUS 2. Both notices (`OFL-Michroma.txt`, `OFL-M-PLUS-2.txt`) stay with the font wherever it ships, Michroma's first. No outline comes from any other font.
+- **Licence.** SIL Open Font License 1.1. The Latin comes from Michroma with repairs to ẞ and the twelve double-grave letters. The kana are adapted from M PLUS 2. Both notices (`OFL-Michroma.txt`, `OFL-M-PLUS-2.txt`) stay with the font wherever it ships, Michroma's first. No outline comes from any other font.
 - **The font is built, never edited by hand.** `scripts/build_font.py` makes `fonts/MicromaJP-Regular.ttf` from the two pinned source fonts, and the committed file must match its output byte for byte. A change to a letter is a change to the script, with a new version number.
 - **No kana is done until a person has looked at its proof.** Passing a build is not the bar.
 - **Commits carry a person's name, never a tool's.** No co-author trailer naming a model or tool, and no tool or model name in a commit, pull request, code, comment or doc.

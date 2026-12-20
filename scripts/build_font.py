@@ -18,7 +18,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.svgLib.path import parse_path
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables
-from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates, UNSCALED_COMPONENT_OFFSET
 from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Microma JP"
@@ -26,7 +26,7 @@ POSTSCRIPT = "MicromaJP-Regular"
 ROOT = Path(__file__).resolve().parents[1]
 # OpenType stores a numeric revision separately from the release string.
 # Preserve it when only the package label changes.
-FONT_REVISION = 1.300
+FONT_REVISION = 1.400
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -754,6 +754,85 @@ def install_combining_support(font, mapping):
     classes.update({mapping[0x3099]: 3, mapping[0x309A]: 3, "ainuSmallPu": 2})
 
 
+def capital_sharp_s(font):
+    """Build a capital-height ẞ with the shoulder of ß and lower bowl of B."""
+    glyf = font["glyf"]
+    bowl = glyf["B"].coordinates
+    shoulder = glyf["germandbls"].coordinates.copy()
+    shoulder.translate((bowl[0][0] - shoulder[0][0], 0))
+    pen = TTGlyphPen(None)
+    pen.moveTo(bowl[0])
+    pen.lineTo(shoulder[1])
+    pen.qCurveTo(*shoulder[2:5])
+    pen.qCurveTo(*shoulder[5:7])
+
+    # Parallel diagonal edges connect the cap bar to the open lower bowl.
+    pen.lineTo((1824, 1536))
+    pen.lineTo((1824, 1376))
+    pen.lineTo((1168, 896))
+    pen.lineTo((1279, 896))
+    pen.qCurveTo((1465, 896), (1723, 850), (1895, 746), (1984, 572), bowl[12])
+    pen.qCurveTo(*bowl[13:18])
+    pen.lineTo((640, 0))
+    pen.lineTo((640, 160))
+    pen.lineTo(bowl[30])
+    pen.qCurveTo(*bowl[31:36])
+    pen.qCurveTo(*bowl[36:41])
+    pen.lineTo((928, 736))
+    pen.lineTo((928, 896))
+    pen.lineTo((1584, 1376))
+
+    pen.lineTo(shoulder[57])
+    pen.qCurveTo(*shoulder[58:60])
+    pen.qCurveTo(*shoulder[60:63])
+    pen.qCurveTo(*shoulder[63:65])
+    pen.lineTo((384, 0))
+    pen.closePath()
+    name = font.getBestCmap()[ord("ẞ")]
+    glyf[name] = pen.glyph()
+    font["hmtx"][name] = font["hmtx"]["B"]
+    font["GDEF"].table.GlyphClassDef.classDefs[name] = 1
+
+
+def double_graves(font):
+    """Place two copies of Michroma's grave at each letter's top anchor."""
+    cmap, glyf = font.getBestCmap(), font["glyf"]
+    marks = font["GPOS"].table.LookupList.Lookup[2].SubTable[0]
+    grave = cmap[0x0300]
+    mark = marks.MarkArray.MarkRecord[marks.MarkCoverage.glyphs.index(grave)]
+    accent = glyf[grave]
+    mid_x = (accent.xMin + accent.xMax) / 2
+    mid_y = (accent.yMin + accent.yMax) / 2
+
+    for letter in "ȀȁȄȅȈȉȌȍȐȑȔȕ":
+        base, _ = unicodedata.normalize("NFD", letter)
+        base_name = cmap[ord("ı" if base == "i" else base)]
+        record = marks.BaseArray.BaseRecord[marks.BaseCoverage.glyphs.index(base_name)]
+        anchor = record.BaseAnchor[mark.Class]
+        advance, _ = font["hmtx"][base_name]
+        shift = 0
+        # Steepen each stroke slightly to keep the two cuts distinct. On I/i
+        # reserve enough side space for adjacent pairs, including Ȉȉ.
+        sx, sy, shear, offset = 13/16, 29/32, 5/32, 224
+        if base in "Ii":
+            sx, sy, shear, offset = 3/4, 7/8, 1/4, 184
+            shift, advance = (832 - advance) // 2, 832
+
+        x = round(anchor.XCoordinate + shift - sx * mid_x - shear * mid_y)
+        y = round(anchor.YCoordinate - mark.MarkAnchor.YCoordinate + (1 - sy) * accent.yMin)
+        pen = TTGlyphPen(glyf)
+        pen.addComponent(base_name, (1, 0, 0, 1, shift, 0))
+        for dx in (-offset, offset):
+            pen.addComponent(grave, (sx, 0, shear, sy, x + dx, y))
+        name = cmap[ord(letter)]
+        glyph = pen.glyph()
+        for component in glyph.components[1:]:
+            component.flags |= UNSCALED_COMPONENT_OFFSET
+        glyph.recalcBounds(glyf)
+        glyf[name] = glyph
+        font["hmtx"][name] = advance, glyph.xMin
+
+
 def package_version():
     version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
     if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
@@ -815,6 +894,8 @@ def main():
             outlines.refine_katakana()
             outlines.match_latin_turns(font)
             outlines.compose_kana()
+            capital_sharp_s(font)
+            double_graves(font)
     mapping = outlines.install(font)
     install_combining_support(font, mapping)
     install_names(font, donor, version)

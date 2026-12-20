@@ -23,8 +23,9 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-- Edit the build script, then run `pnpm build`. Keep Latin drawings and spacing
-  intact. Include the desktop and web fonts in the same commit.
+- Edit the build script, then run `pnpm build`. Preserve the Latin drawings and
+  spacing, including the 1.4.0 corrections to ẞ and the double-grave letters.
+  Include the desktop and web fonts in the same commit.
 - Check kana in words and at display size. Show before and after on the same
   baseline at one scale. Check the related small, halfwidth and voiced forms.
   A person reviews the proof before the drawing is accepted.
@@ -55,4 +56,6 @@ Add user-visible changes under **Unreleased**. At release time, give the entry
 the same version as the manifest and its actual date, refresh the specimen,
 then rebuild and check both fonts. The maintainer tags the verified commit as
 `vMAJOR.MINOR.PATCH`. The tag, manifest and embedded version strings in both
-fonts must agree. Attach the two fonts and both licence notices to the release.
+fonts must agree. Update the character reference links in both READMEs.
+Attach the two fonts, both licence notices, the character PDF and the ZIP
+of PNG sheets with its CSV index to the release.

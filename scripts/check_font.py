@@ -11,6 +11,7 @@ from build_font import FONT_REVISION, POSTSCRIPT, package_version
 
 ROOT = Path(__file__).resolve().parents[1]
 TTF = ROOT / "fonts" / "MicromaJP-Regular.ttf"
+DOUBLE_GRAVES = "ȀȁȄȅȈȉȌȍȐȑȔȕ"
 MARKED = {
     chr(cp): unicodedata.normalize("NFD", chr(cp))
     for cp in range(0x3041, 0x3100)
@@ -20,6 +21,36 @@ MARKED = {
 
 def outline(font, name):
     return font["glyf"][name].getCoordinates(font["glyf"])
+
+
+def check_latin(font):
+    cmap, glyf = font.getBestCmap(), font["glyf"]
+    sharp = cmap[ord("ẞ")]
+    cap = glyf[sharp]
+    assert cap.numberOfContours == 1 and (cap.yMin, cap.yMax) == (0, glyf["B"].yMax)
+    assert font["hmtx"][sharp] == font["hmtx"]["B"]
+    assert outline(font, sharp) != outline(font, ".notdef")
+
+    shaper = hb.Font(hb.Face(TTF.read_bytes()))
+    for letter in DOUBLE_GRAVES:
+        name = cmap[ord(letter)]
+        decomposed = unicodedata.normalize("NFD", letter)
+        base, first, second = glyf[name].components
+        assert base.glyphName == cmap[ord(decomposed[0].replace("i", "ı"))], letter
+        assert first.glyphName == second.glyphName == cmap[0x0300], letter
+        assert first.transform == second.transform and first.y == second.y, letter
+        assert first.x < second.x, letter
+        coords, ends, _ = outline(font, name)
+        accents = coords[ends[-3] + 1:]
+        assert min(y for _, y in accents) > glyf[base.glyphName].yMax, letter
+        assert max(x for x, _ in accents) <= font["hmtx"][name][0], letter
+        assert min(x for x, _ in accents) >= 0, letter
+        for text in (letter, decomposed):
+            buf = hb.Buffer()
+            buf.add_str(text)
+            buf.guess_segment_properties()
+            hb.shape(shaper, buf)
+            assert [g.codepoint for g in buf.glyph_infos] == [font.getGlyphID(name)], text
 
 
 def check_marks(font):
@@ -149,6 +180,7 @@ def compare_baseline(font, baseline):
     assert cmap == baseline.getBestCmap()
     assert font.getGlyphOrder() == baseline.getGlyphOrder()
     expected = set(MARKED) | set("ぃいかきけこさせたにふりゕゖォオカセヒホモヵㇶㇹｫｵｶｾﾋﾎﾓ\u3099\u309b\uff9e")
+    expected.update(DOUBLE_GRAVES + "ẞ")
     changed = {
         chr(cp) for cp, name in cmap.items()
         if outline(font, name) != outline(baseline, name)
@@ -158,7 +190,7 @@ def compare_baseline(font, baseline):
         chr(cp) for cp, name in cmap.items()
         if font["hmtx"][name][0] != baseline["hmtx"][name][0]
     }
-    assert widths == (set(MARKED) - set("ゞヾ")) | {"モ"}, widths
+    assert widths == (set(MARKED) - set("ゞヾ")) | set("モẞȈȉ"), widths
     print(f"{len(changed)} changed outlines and {len(widths)} changed advances against 1.1.0.")
 
 
@@ -178,6 +210,7 @@ def main():
     assert font["hmtx"].metrics == web["hmtx"].metrics
     for name in font.getGlyphOrder():
         assert outline(font, name) == outline(web, name), name
+    check_latin(font)
     check_marks(font)
     check_turns(font)
     check_variants(font)

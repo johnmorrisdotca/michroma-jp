@@ -151,6 +151,14 @@ def main():
             raise SystemExit("Check for missing or obsolete character sheets.")
         guide = (DEST / "README.md").read_text(encoding="utf-8")
         home = (ROOT / "README.md").read_text(encoding="utf-8")
+        version = package_version()
+        for suffix in (".pdf", "-PNG.zip"):
+            asset = f"/releases/download/v{version}/Microma-JP-{version}-characters{suffix}"
+            if asset not in guide:
+                raise SystemExit(f"Update the character reference download link for {asset}.")
+        for name in ("README.md", "index.csv"):
+            if f"/blob/v{version}/docs/characters/{name}" not in home:
+                raise SystemExit(f"Update the link to {name} in the main README.")
         total, mapped = len(font.getGlyphOrder()), len(font.getBestCmap())
         for text in (guide, home):
             if f"{total} glyphs" not in text or str(mapped) not in text:

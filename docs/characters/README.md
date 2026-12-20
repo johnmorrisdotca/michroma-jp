@@ -1,6 +1,8 @@
 # Microma JP · Character reference / 全字形一覧
 
-[Microma JP](../../README.md) · [Search and copy characters / 文字を検索・コピー](index.csv)
+[Microma JP 1.4.0](../../README.md) · [Search and copy characters / 文字を検索・コピー](index.csv)
+
+[PDF · 11 pages / 全11ページ](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.4.0/Microma-JP-1.4.0-characters.pdf) · [PNG · ZIP / 画像一式](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.4.0/Microma-JP-1.4.0-characters-PNG.zip)
 
 ## Index
 
@@ -59,10 +61,6 @@ The charts show the font’s own outlines at one scale. Each row shares a baseli
 ![Further Latin Extended-A and Extended-B letters through o with stroke and acute](extended-2.svg)
 
 ## Extended Latin III
-
-In 1.3.0, capital ẞ (U+1E9E) displays the missing-character box. The twelve letters with double grave accents (Ȁ ȁ Ȅ ȅ Ȉ ȉ Ȍ ȍ Ȑ ȑ Ȕ ȕ) display without the accent.
-
-バージョン 1.3.0 では、大文字の ẞ（U+1E9E）は未収録文字の代替字形で表示されます。ダブルグレイヴを持つ上記の 12 文字にはアクセント記号が付きません。
 
 ![Remaining extended Latin letters, fi and fl ligatures](extended-3.svg)
 

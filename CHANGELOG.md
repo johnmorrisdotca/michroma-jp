@@ -2,8 +2,13 @@
 
 ## [Unreleased]
 
-- Added a [character reference](https://github.com/johnmorrisdotca/michroma-jp/blob/main/docs/characters/README.md) and a searchable index of the font’s characters.
-- [全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/main/docs/characters/README.md)と検索用の文字リストを追加しました。
+## [1.4.0] - 2026-12-20
+
+- Added a capital ẞ and restored the double grave accents on Ȁ ȁ Ȅ ȅ Ȉ ȉ Ȍ ȍ Ȑ ȑ Ȕ ȕ. Adjusted the spacing of ẞ, Ȉ and ȉ.
+- 大文字の ẞ を作成し、Ȁ ȁ Ȅ ȅ Ȉ ȉ Ȍ ȍ Ȑ ȑ Ȕ ȕ のダブルグレイヴを復元しました。ẞ・Ȉ・ȉ の字幅も調整しました。
+
+- Added a [character reference](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.4.0/docs/characters/README.md) and a searchable index of the font’s characters.
+- [全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.4.0/docs/characters/README.md)と検索用の文字リストを追加しました。
 
 ## [1.3.0] - 2026-12-20
 
@@ -23,6 +28,7 @@
 - Added hiragana, katakana and Japanese punctuation to Michroma. Released the desktop and web fonts.
 - Michroma にひらがな、カタカナ、和文約物を追加しました。デスクトップ用とウェブ用のフォントを公開しました。
 
+[1.4.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.4.0
 [1.3.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.3.0
 [1.2.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.2.0
 [1.1.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.1.0
