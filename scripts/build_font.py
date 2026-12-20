@@ -21,7 +21,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Microma JP"
 POSTSCRIPT = "MicromaJP-Regular"
-VERSION = "1.204"
+VERSION = "1.205"
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -437,15 +437,46 @@ class KanaOutlines:
             glyph.endPtsOfContours = [end + 20 - stop for end in glyph.endPtsOfContours]
 
     def refine_katakana(self):
-        # Use the clean stops on カ and ホ from the ending proof.
-        replace_contours(
-            self.outlines[glyf_name(ord("カ"))], 0, 1,
-            "M164 1202 V1347 H2111 Q2111 585 2040 80 L1841 106 Q1905 590 1910 1202 Z",
-        )
         replace_contours(
             self.outlines[glyf_name(ord("ホ"))], 0, 1,
             "M1160 59 V1661 H1365 V59 Z",
         )
+
+    def fit_ka_feet(self, source, flags):
+        """Connect each KA upper stroke to the complete lowercase j foot."""
+        # Use the full stroke weight for small katakana, as in ォ.
+        # Each anchor gives the outer right edge and bottom of the foot.
+        for letter, right, bottom, sx, sy in (
+            ("か", 1724, 79, 1, 1), ("ゕ", 1385, 60, 0.76, 0.76),
+            ("カ", 2081, 80, 1, 1), ("ヵ", 1738, 72, 1, 1),
+            ("ｶ", 1057, 90, 0.5, 0.94),
+        ):
+            glyph = self.outlines[glyf_name(ord(letter))]
+            foot = [
+                (right + round((x - source[8][0]) * sx),
+                 bottom + round((y - source[0][1]) * sy))
+                for x, y in source
+            ]
+            if letter in "かゕ":
+                # Retain the curved shoulder of the pinned hiragana outline.
+                join = 656 if letter == "か" else 499
+                top = ([(foot[5][0], join)] + list(glyph.coordinates[13:33])
+                       + [(glyph.coordinates[32][0], join)])
+                top_flags = [0] + list(glyph.flags[13:33]) + [0]
+            else:
+                # The first and last controls meet the foot vertically.
+                top = {
+                    "カ": [(1889, 613), (1908, 926), (1910, 1202), (164, 1202),
+                          (164, 1347), (2111, 1347), (2111, 973), (2081, 624)],
+                    "ヵ": [(1546, 570), (1564, 810), (1566, 955), (204, 955),
+                          (204, 1099), (1762, 1099), (1762, 830), (1738, 580)],
+                    "ｶ": [(961, 591), (971, 885), (972, 1145), (99, 1145),
+                          (99, 1281), (1072, 1281), (1072, 930), (1057, 602)],
+                }[letter]
+                top_flags = [0, 0, 1, 1, 1, 1, 0, 0]
+            points = foot[:6] + top + foot[8:]
+            new_flags = list(flags[:6]) + top_flags + list(flags[8:])
+            splice_contours(glyph, 0, 1, points, new_flags, [len(points) - 1])
 
     def match_latin_turns(self, font):
         """Translate the quadratic descender curves from the pinned Latin outlines."""
@@ -455,6 +486,7 @@ class KanaOutlines:
         j = latin["j"]
         first = j.endPtsOfContours[0] + 1
         source = j.coordinates[first:]
+        self.fit_ka_feet(source, j.flags[first:])
         stem = (source[6][0] + source[7][0]) / 2
         floor = source[0][1]
         for letter, index, sx, sy in (

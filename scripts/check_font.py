@@ -52,17 +52,22 @@ def check_turns(font):
             for i in range(start, start + count)
         ]
 
-    # Compare the whole foot, including the flat end and both curves.
-    # Only the top of the stem (points 6 and 7) varies with the letter.
-    ref = segment("j", 1, 0, 12)
-    for c, index in (("け", 0), ("げ", 0), ("オ", 1), ("ォ", 1)):
-        foot = segment(c, index, 0, 12)
-        assert foot[:6] + foot[8:] == ref[:6] + ref[8:], c
-    small = segment("ゖ", 0, 0, 12)
-    for i in (0, 1, 2, 3, 4, 5, 8, 9, 10, 11):
-        x, y, flag = ref[i]
-        sx, sy, sflag = small[i]
-        assert abs(sx - x * 0.76) <= 1 and abs(sy - y * 0.76) <= 1 and sflag == flag, "ゖ"
+    # The straight return and both edges of the bend belong together.
+    # The intervening stroke varies from a plain stem to the full KA crossbar.
+    def foot(c, index):
+        _, ends, _ = outline(font, font.getBestCmap()[ord(c)])
+        count = ends[index] - (ends[index - 1] if index else -1)
+        points = segment(c, index, 0, count)
+        return points[:6] + points[-4:]
+
+    ref = foot("j", 1)
+    for c in "けげかがカガヵオォ":
+        assert foot(c, int(c in "オォ")) == ref, c
+    for c, sx, sy in (("ゖ", 0.76, 0.76), ("ゕ", 0.76, 0.76),
+                       ("ｶ", 0.5, 0.94), ("ｵ", 0.5, 0.94)):
+        for (x, y, flag), (u, v, scaled_flag) in zip(ref, foot(c, int(c == "ｵ")), strict=True):
+            assert abs(u - x * sx) <= 1 and abs(v - y * sy) <= 1 and flag == scaled_flag, c
+
     for c, index in (("き", 1), ("こ", 0), ("に", 0), ("さ", 0), ("た", 2)):
         assert segment(c, index, 0, 11) == segment("g", 0, 0, 11), c
 
@@ -71,7 +76,7 @@ def compare_baseline(font, baseline):
     cmap = font.getBestCmap()
     assert cmap == baseline.getBestCmap()
     assert font.getGlyphOrder() == baseline.getGlyphOrder()
-    expected = set(MARKED) | set("ぃいきけこさたにふりゖォオカホｵ\u3099\u309b\uff9e")
+    expected = set(MARKED) | set("ぃいかきけこさたにふりゕゖォオカホヵｵｶ\u3099\u309b\uff9e")
     changed = {
         chr(cp) for cp, name in cmap.items()
         if outline(font, name) != outline(baseline, name)
