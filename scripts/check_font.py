@@ -98,6 +98,50 @@ def check_variants(font):
         assert a[0] == b[0] and p[0] == q[0] and a[1] == q[1] and b[1] == p[1], c
 
 
+def check_bars(font):
+    cmap = font.getBestCmap()
+
+    def stroke(c, index):
+        coords, ends, flags = outline(font, cmap[ord(c)])
+        start = ends[index - 1] + 1 if index else 0
+        return [(coords[i][0], coords[i][1], flags[i] & 1) for i in range(start, ends[index] + 1)]
+
+    def span(points):
+        xs = [x for x, y, flag in points]
+        return min(xs), max(xs)
+
+    def relative(points):
+        x0, y0, _ = points[0]
+        return [(x - x0, y - y0, flag) for x, y, flag in points]
+
+    assert relative(stroke("さ", 2)) == relative(stroke("た", 1))
+    assert span(stroke("き", 3)) == span(stroke("き", 1))
+    for letter, bottom in (("さ", 0), ("き", 1)):
+        left, right = span(stroke(letter, bottom))
+        lo, hi = span(stroke(letter, 2))
+        assert left < lo < hi < right and lo - left == right - hi, letter
+
+    for letter, guide in (("モ", "ニ"), ("ﾓ", "ﾆ")):
+        stem = stroke(letter, 0)
+        assert span(stem[6:10]) == span(stroke(guide, 0)), letter
+        assert span(stroke(letter, 1)) == span(stroke(guide, 1)), letter
+        assert stem[5][0] + stem[10][0] == font["hmtx"][cmap[ord(letter)]][0], letter
+
+    # The bar and diagonal of SE meet in one stroke. At each transition
+    # the two tangents must agree to within coordinate rounding.
+    for letter in "セｾ":
+        p = stroke(letter, 1)
+        assert len(p) == 16, letter
+        for i in (2, 6, 11, 15):
+            x, y, on_curve = p[i]
+            a, b, _ = p[i - 1]
+            c, d, _ = p[(i + 1) % len(p)]
+            u, v = x - a, y - b
+            w, z = c - x, d - y
+            assert on_curve and u*w + v*z > 0, letter
+            assert abs(u*z - v*w) <= abs(u) + abs(v) + abs(w) + abs(z), letter
+
+
 def compare_baseline(font, baseline):
     cmap = font.getBestCmap()
     assert cmap == baseline.getBestCmap()
@@ -112,7 +156,7 @@ def compare_baseline(font, baseline):
         chr(cp) for cp, name in cmap.items()
         if font["hmtx"][name][0] != baseline["hmtx"][name][0]
     }
-    assert widths == set(MARKED) - set("ゞヾ"), widths
+    assert widths == (set(MARKED) - set("ゞヾ")) | {"モ"}, widths
     print(f"{len(changed)} changed outlines and {len(widths)} changed advances against 1.100.")
 
 
@@ -129,6 +173,7 @@ def main():
     check_marks(font)
     check_turns(font)
     check_variants(font)
+    check_bars(font)
     if args.baseline:
         compare_baseline(font, TTFont(args.baseline))
     print("TTF and WOFF2 match. All 58 marked forms share their base and shape correctly.")

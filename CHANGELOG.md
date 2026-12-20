@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3
+
+- Refined kana curves and bar lengths, centered モ and aligned its width with ニ and エ.
+- Updated voiced, small and halfwidth forms to match their bases.
+
 ## 1.202
 
 - Updated kana stroke endings, voicing marks and spacing.

@@ -21,7 +21,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Microma JP"
 POSTSCRIPT = "MicromaJP-Regular"
-VERSION = "1.206"
+VERSION = "1.3"
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -270,6 +270,17 @@ def contour_points(glyph, index):
     return glyph.coordinates[start:glyph.endPtsOfContours[index] + 1]
 
 
+def x_span(points):
+    xs = [x for x, _ in points]
+    return min(xs), max(xs)
+
+
+def fit_span(points, left, right):
+    """Change a stroke's horizontal span without changing its vertical profile."""
+    lo, hi = x_span(points)
+    return [(left + round((x - lo) * (right - left) / (hi - lo)), y) for x, y in points]
+
+
 def join_terminal(points, flags, height):
     """Meet a horizontal tangent and taper the height adjustment to the original tip."""
     tail = list(points)
@@ -495,6 +506,92 @@ class KanaOutlines:
             new_flags = list(flags[:6]) + top_flags + list(flags[8:])
             splice_contours(glyph, 0, 1, points, new_flags, [len(points) - 1])
 
+    def fit_hiragana_bars(self):
+        """Centre the bars on the existing bottom strokes, leaving both turns intact."""
+        sa, ta, ki = (self.outlines[glyf_name(ord(c))] for c in "さたき")
+        reference = contour_points(ta, 1)
+        left, right = x_span(contour_points(sa, 0))
+        lo, hi = x_span(reference)
+        dx = round((left + right - lo - hi) / 2)
+        old = contour_points(sa, 2)
+
+        def mid_y(points):
+            ys = [y for _, y in points]
+            return (min(ys) + max(ys)) / 2
+
+        dy = round(mid_y(old) - mid_y(reference))
+        start = ta.endPtsOfContours[0] + 1
+        splice_contours(sa, 2, 1, [(x + dx, y + dy) for x, y in reference],
+                        ta.flags[start:start + len(reference)], [len(reference) - 1])
+
+        # Keep the original difference in length between the two KI bars.
+        left, right = x_span(contour_points(ki, 1))
+        top, middle = contour_points(ki, 2), contour_points(ki, 3)
+        a, b = x_span(top)
+        c, d = x_span(middle)
+        inset = round(((d - c) - (b - a)) / 2)
+        bars = fit_span(top, left + inset, right - inset) + fit_span(middle, left, right)
+        ki.coordinates[ki.endPtsOfContours[1] + 1:] = GlyphCoordinates(bars)
+
+    def fit_se_corner(self, t):
+        """Turn the t bend through 180 degrees and fit it to the angled bar of SE."""
+        source = t.coordinates
+        for letter, sx in (("セ", 1), ("ｾ", 0.5)):
+            glyph = self.outlines[glyf_name(ord(letter))]
+            low, high, end, right = contour_points(glyph, 1)
+            diagonal = contour_points(glyph, 2)
+            slope = (end[1] - high[1]) / (end[0] - high[0])
+            thickness = high[1] - low[1] + slope * (low[0] - high[0])
+            depth = thickness / (source[15][1] - source[0][1])
+
+            # Fit the two axes independently. The outgoing stroke slopes left.
+            # Compensate for its angle so that the join keeps its stroke weight.
+            run = 0.85 * sx
+
+            def turn(x, y):
+                dx = (source[4][0] - x) * 1.125 * sx - run * y
+                return dx, slope * dx - depth * y
+
+            outside = [turn(x, y) for x, y in source[:5]]
+            inside = [turn(x, y) for x, y in source[11:16]]
+            x0 = right[0] - max(x for x, y in outside)
+            y0 = high[1] + (x0 - high[0]) * slope
+            outside = [(x0 + x, y0 + y) for x, y in outside]
+            inside = [(x0 + x, y0 + y) for x, y in inside]
+
+            def tangent(start, tip, control):
+                # Intersect the outgoing tangent with the original tip tangent.
+                a = run / (depth + slope * run)
+                b = (control[0] - tip[0]) / (control[1] - tip[1])
+                dy = (start[0] - tip[0] - a * (start[1] - tip[1])) / (b - a)
+                return tip[0] + b * dy, tip[1] + dy
+
+            outer = tangent(outside[-1], diagonal[-1], diagonal[-2])
+            inner = tangent(inside[0], diagonal[0], diagonal[1])
+            # One continuous contour replaces the two meeting at the old corner.
+            stroke = [low, high] + outside + [outer, diagonal[-1], diagonal[0], inner] + inside
+            flags = [1, 1] + list(t.flags[:5]) + [0, 1, 1, 0] + list(t.flags[11:16])
+            points = [(round(x), round(y)) for x, y in stroke]
+            splice_contours(glyph, 1, 2, points, flags, [len(points) - 1])
+
+    def fit_mo_bars(self):
+        """Use the widths and centre line of NI while keeping the t bend at full weight."""
+        for letter, guide in (("モ", "ニ"), ("ﾓ", "ﾆ")):
+            name, ref = glyf_name(ord(letter)), glyf_name(ord(guide))
+            glyph, ni = self.outlines[name], self.outlines[ref]
+            upper = x_span(contour_points(ni, 0))
+            middle = x_span(contour_points(ni, 1))
+            points = list(contour_points(glyph, 0))
+            dx = round((sum(middle) - points[5][0] - points[10][0]) / 2)
+            for i in range(16):
+                x, y = points[i]
+                points[i] = (x + dx, y)
+            points[6:10] = fit_span(points[6:10], *upper)
+            points[16:] = fit_span(points[16:], points[16][0] + dx, upper[1])
+            bar = fit_span(contour_points(glyph, 1), *middle)
+            glyph.coordinates = GlyphCoordinates(points + bar)
+            self.advances[name] = self.advances[ref]
+
     def fit_rightward_turns(self, t):
         """Use the lower left corner of t where an upright turns to the right."""
         # Inner tangent of each source stroke, with its width and height scales.
@@ -537,6 +634,8 @@ class KanaOutlines:
         source = j.coordinates[first:]
         self.fit_ka_feet(source, j.flags[first:])
         self.fit_rightward_turns(latin["t"])
+        self.fit_se_corner(latin["t"])
+        self.fit_mo_bars()
         stem = (source[6][0] + source[7][0]) / 2
         floor = source[0][1]
         for letter, index, sx, sy in (
@@ -574,6 +673,8 @@ class KanaOutlines:
             points.append(old[0])
             new_flags = list(g.flags[:11]) + list(flags[join:]) + [flags[0]]
             splice_contours(glyph, index, 1, points, new_flags, [len(points) - 1])
+
+        self.fit_hiragana_bars()
 
     def compose_kana(self):
         for letter, (left, bottom) in MARK_ORIGINS.items():
