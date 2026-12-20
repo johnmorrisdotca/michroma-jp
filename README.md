@@ -6,6 +6,8 @@ Microma JP は、船名や船体の表記、惑星名に使える横長のディ
 
 **Regular · 1.3.0** &nbsp; [TTF](fonts/MicromaJP-Regular.ttf) &nbsp; [WOFF2](fonts/MicromaJP-Regular.woff2) &nbsp; [Changelog / 変更履歴](CHANGELOG.md)
 
+**[Browse all 802 glyphs / 全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/main/docs/characters/README.md)** &nbsp; [Search 788 characters / 文字検索](https://github.com/johnmorrisdotca/michroma-jp/blob/main/docs/characters/index.csv)
+
 ![Microma JP showing HORIZON and ホライズン, spacecraft names, Latin letters, numerals and kana](docs/examples.png)
 
 ## Desktop / デスクトップ

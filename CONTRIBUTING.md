@@ -31,6 +31,14 @@ pnpm check
 - Keep both licence notices with the fonts. Record any changes to sources in
   [NOTICE.md](NOTICE.md). Report security problems [privately](SECURITY.md).
 
+## Character reference
+
+Run `python scripts/characters.py` after a font or version change. The script
+draws the [character sheets](https://github.com/johnmorrisdotca/michroma-jp/blob/main/docs/characters/README.md) from the built TTF
+and writes the searchable CSV. If coverage changes, update the sheet ranges,
+the index and the totals in both READMEs. `pnpm check` verifies the generated
+files against the font.
+
 ## Versions
 
 Use `MAJOR.MINOR.PATCH` in `package.json`. The build reads it for the font

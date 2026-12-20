@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Added a [character reference](https://github.com/johnmorrisdotca/michroma-jp/blob/main/docs/characters/README.md) and a searchable index of the font’s characters.
+- [全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/main/docs/characters/README.md)と検索用の文字リストを追加しました。
+
 ## [1.3.0] - 2026-12-20
 
 - Matched kana turns to the lowercase j, g and t in Michroma. Shortened the feet of け, か, カ and オ, including the related voiced and small forms.

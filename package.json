@@ -36,6 +36,6 @@
     "build": "python scripts/build_font.py --output fonts/MicromaJP-Regular.ttf && python -m fontTools.ttLib.woff2 compress -o fonts/MicromaJP-Regular.woff2 fonts/MicromaJP-Regular.ttf",
     "test": "python scripts/check_font.py",
     "test:package": "python scripts/check_package.py",
-    "check": "pnpm test && pnpm test:package"
+    "check": "pnpm test && pnpm test:package && python scripts/characters.py --check"
   }
 }
