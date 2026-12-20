@@ -42,7 +42,7 @@ def check_marks(font):
 
 
 def check_turns(font):
-    """Check the shape of both edges of each full-size bend relative to its start."""
+    """Compare both edges of each turn, allowing rounding only in scaled forms."""
     def segment(letter, contour, offset, count):
         coord, ends, flags = outline(font, font.getBestCmap()[ord(letter)])
         start = (ends[contour - 1] + 1 if contour else 0) + offset
@@ -60,23 +60,49 @@ def check_turns(font):
         points = segment(c, index, 0, count)
         return points[:6] + points[-4:]
 
-    ref = foot("j", 1)
-    for c in "けげかがカガヵオォ":
-        assert foot(c, int(c in "オォ")) == ref, c
-    for c, sx, sy in (("ゖ", 0.76, 0.76), ("ゕ", 0.76, 0.76),
-                       ("ｶ", 0.5, 0.94), ("ｵ", 0.5, 0.94)):
-        for (x, y, flag), (u, v, scaled_flag) in zip(ref, foot(c, int(c == "ｵ")), strict=True):
+    def compare(c, ref, actual):
+        if c in "ゕゖ":
+            sx, sy = 0.76, 0.76
+        elif c == "ㇶ":
+            sx, sy = 0.73, 0.73
+        elif 0xFF61 <= ord(c) <= 0xFF9F:
+            sx, sy = 0.5, 0.94
+        else:
+            assert actual == ref, c
+            return
+        for (x, y, flag), (u, v, scaled_flag) in zip(ref, actual, strict=True):
             assert abs(u - x * sx) <= 1 and abs(v - y * sy) <= 1 and flag == scaled_flag, c
+
+    for c in "けげかがカガヵオォせぜゕゖｶｵｫ":
+        compare(c, foot("j", 1), foot(c, int(c in "オォせぜｵｫ")))
+
+    for c in "せぜセゼヒビピモｾﾋﾓㇶ":
+        compare(c, segment("t", 0, 0, 5), segment(c, 0, 0, 5))
+        compare(c, segment("t", 0, 11, 5), segment(c, 0, 11 if c in "モﾓ" else 7, 5))
 
     for c, index in (("き", 1), ("こ", 0), ("に", 0), ("さ", 0), ("た", 2)):
         assert segment(c, index, 0, 11) == segment("g", 0, 0, 11), c
+
+
+def check_variants(font):
+    """Smaller forms must retain the contour structure of their full-size bases."""
+    cmap = font.getBestCmap()
+    pairs = {cp: unicodedata.normalize("NFKC", chr(cp)) for cp in range(0xFF61, 0xFF9E)}
+    pairs.update(enumerate("クシストヌハヒフヘホムラリルレロ", 0x31F0))
+    for cp, base in pairs.items():
+        assert outline(font, cmap[cp])[1:] == outline(font, cmap[ord(base)])[1:], chr(cp)
+    for c in "ホﾎㇹ":
+        coords, ends, _ = outline(font, cmap[ord(c)])
+        assert ends[0] == 3, c
+        a, b, p, q = coords[:4]
+        assert a[0] == b[0] and p[0] == q[0] and a[1] == q[1] and b[1] == p[1], c
 
 
 def compare_baseline(font, baseline):
     cmap = font.getBestCmap()
     assert cmap == baseline.getBestCmap()
     assert font.getGlyphOrder() == baseline.getGlyphOrder()
-    expected = set(MARKED) | set("ぃいかきけこさたにふりゕゖォオカホヵｵｶ\u3099\u309b\uff9e")
+    expected = set(MARKED) | set("ぃいかきけこさせたにふりゕゖォオカセヒホモヵㇶㇹｫｵｶｾﾋﾎﾓ\u3099\u309b\uff9e")
     changed = {
         chr(cp) for cp, name in cmap.items()
         if outline(font, name) != outline(baseline, name)
@@ -102,6 +128,7 @@ def main():
         assert outline(font, name) == outline(web, name), name
     check_marks(font)
     check_turns(font)
+    check_variants(font)
     if args.baseline:
         compare_baseline(font, TTFont(args.baseline))
     print("TTF and WOFF2 match. All 58 marked forms share their base and shape correctly.")

@@ -21,7 +21,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Microma JP"
 POSTSCRIPT = "MicromaJP-Regular"
-VERSION = "1.205"
+VERSION = "1.206"
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -270,6 +270,19 @@ def contour_points(glyph, index):
     return glyph.coordinates[start:glyph.endPtsOfContours[index] + 1]
 
 
+def join_terminal(points, flags, height):
+    """Meet a horizontal tangent and taper the height adjustment to the original tip."""
+    tail = list(points)
+    tip = next(i for i in range(1, len(tail)) if flags[i] & 1)
+    if not flags[0] & 1 or tip < 2:
+        raise ValueError("Expected a curve from the join to the terminal")
+    lift = height - tail[0][1]
+    for i in range(tip):
+        x, y = tail[i]
+        tail[i] = (x, y + round(lift * (tip - max(i, 1)) / (tip - 1)))
+    return tail
+
+
 class KanaOutlines:
     def __init__(self, donor):
         self.donor_cmap = donor.getBestCmap()
@@ -437,10 +450,14 @@ class KanaOutlines:
             glyph.endPtsOfContours = [end + 20 - stop for end in glyph.endPtsOfContours]
 
     def refine_katakana(self):
-        replace_contours(
-            self.outlines[glyf_name(ord("ホ"))], 0, 1,
-            "M1160 59 V1661 H1365 V59 Z",
-        )
+        # All sizes of HO end at the baseline with a straight vertical cut.
+        for letter in "ホﾎㇹ":
+            glyph = self.outlines[glyf_name(ord(letter))]
+            old = contour_points(glyph, 0)
+            bottom = min(y for x, y in old)
+            left, right = old[14], old[15]
+            points = [(left[0], bottom), left, right, (right[0], bottom)]
+            splice_contours(glyph, 0, 1, points, [1] * 4, [3])
 
     def fit_ka_feet(self, source, flags):
         """Connect each KA upper stroke to the complete lowercase j foot."""
@@ -478,6 +495,38 @@ class KanaOutlines:
             new_flags = list(flags[:6]) + top_flags + list(flags[8:])
             splice_contours(glyph, 0, 1, points, new_flags, [len(points) - 1])
 
+    def fit_rightward_turns(self, t):
+        """Use the lower left corner of t where an upright turns to the right."""
+        # Inner tangent of each source stroke, with its width and height scales.
+        for letter, join, sx, sy in (
+            ("せ", 13, 1, 1), ("セ", 13, 1, 1),
+            ("ヒ", 13, 1, 1), ("モ", 17, 1, 1),
+            ("ｾ", 13, 0.5, 0.94), ("ﾋ", 13, 0.5, 0.94),
+            ("ﾓ", 17, 0.5, 0.94), ("ㇶ", 13, 0.73, 0.73),
+        ):
+            glyph = self.outlines[glyf_name(ord(letter))]
+            old = contour_points(glyph, 0)
+            flags = glyph.flags[:len(old)]
+            bottom = old[0][1]
+            left = old[5][0]
+            # Copy the two curves verbatim in full size. Leave the crossbar
+            # and upper stem in place and keep the original rise at the tip.
+            corner = [
+                (left + round((x - t.coordinates[4][0]) * sx),
+                 bottom + round((y - t.coordinates[0][1]) * sy))
+                for x, y in t.coordinates[:16]
+            ]
+            # The crossbar of MO is part of this same contour.
+            top = list(old[6:join - 5])
+            if len(top) != (6 if letter in "モﾓ" else 2):
+                raise ValueError(f"Unexpected upper stroke in {letter}")
+            top[-1] = (corner[11][0], top[-1][1])
+            tail = join_terminal(old[join:], flags[join:], corner[15][1])
+            points = corner[:5] + top + corner[11:16] + tail + [old[0]]
+            new_flags = (list(t.flags[:5]) + list(flags[6:join - 5])
+                         + list(t.flags[11:16]) + list(flags[join:]) + [flags[0]])
+            splice_contours(glyph, 0, 1, points, new_flags, [len(points) - 1])
+
     def match_latin_turns(self, font):
         """Translate the quadratic descender curves from the pinned Latin outlines."""
         latin = font["glyf"]
@@ -487,11 +536,13 @@ class KanaOutlines:
         first = j.endPtsOfContours[0] + 1
         source = j.coordinates[first:]
         self.fit_ka_feet(source, j.flags[first:])
+        self.fit_rightward_turns(latin["t"])
         stem = (source[6][0] + source[7][0]) / 2
         floor = source[0][1]
         for letter, index, sx, sy in (
-            ("け", 0, 1, 1), ("ゖ", 0, 0.76, 0.76),
-            ("オ", 1, 1, 1), ("ォ", 1, 1, 1), ("ｵ", 1, 0.5, 0.94),
+            ("け", 0, 1, 1), ("ゖ", 0, 0.76, 0.76), ("せ", 1, 1, 1),
+            ("オ", 1, 1, 1), ("ォ", 1, 1, 1),
+            ("ｵ", 1, 0.5, 0.94), ("ｫ", 1, 0.5, 0.94),
         ):
             glyph = self.outlines[glyf_name(ord(letter))]
             old = contour_points(glyph, index)
@@ -519,14 +570,7 @@ class KanaOutlines:
             dx = old[left][0] - bend[5][0]
             dy = old[0][1] - bend[0][1]
             points = [(x + dx, y + dy) for x, y in bend]
-            # Keep the tangent horizontal at the join. Ease the difference
-            # in stroke weight out to zero at the unmodified right terminal.
-            tip = next(i for i in range(join + 1, len(flags)) if flags[i] & 1)
-            lift = points[-1][1] - old[join][1]
-            for k, (x, y) in enumerate(old[join:], join):
-                if k < tip:
-                    y += round(lift * (tip - max(k, join + 1)) / (tip - join - 1))
-                points.append((x, y))
+            points.extend(join_terminal(old[join:], flags[join:], points[-1][1]))
             points.append(old[0])
             new_flags = list(g.flags[:11]) + list(flags[join:]) + [flags[0]]
             splice_contours(glyph, index, 1, points, new_flags, [len(points) - 1])

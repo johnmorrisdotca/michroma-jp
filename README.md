@@ -2,7 +2,7 @@
 
 Microma JP is a wide display typeface for ship names, hull markings and planetary labels. It pairs Latin lettering with proportional hiragana and katakana.
 
-**Regular · 1.205** &nbsp; [TTF](fonts/MicromaJP-Regular.ttf) &nbsp; [WOFF2](fonts/MicromaJP-Regular.woff2)
+**Regular · 1.206** &nbsp; [TTF](fonts/MicromaJP-Regular.ttf) &nbsp; [WOFF2](fonts/MicromaJP-Regular.woff2)
 
 ![Microma JP showing HORIZON and ホライズン, spacecraft names, Latin letters, numerals and kana](docs/examples.png)
 
