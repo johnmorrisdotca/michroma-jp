@@ -21,7 +21,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Microma JP"
 POSTSCRIPT = "MicromaJP-Regular"
-VERSION = "1.203"
+VERSION = "1.204"
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -451,7 +451,7 @@ class KanaOutlines:
         """Translate the quadratic descender curves from the pinned Latin outlines."""
         latin = font["glyf"]
         # The second contour of j includes its stem and both sides of the bend.
-        # Anchor the stem on the kana centreline. Only け has a longer foot.
+        # Keep the complete foot of j and adapt only the stem height.
         j = latin["j"]
         first = j.endPtsOfContours[0] + 1
         source = j.coordinates[first:]
@@ -470,10 +470,6 @@ class KanaOutlines:
                       for x, y in source]
             for i in (6, 7):
                 points[i] = (points[i][0], top)
-            if letter in "けゖ":
-                left = min(x for x, y in old)
-                for i in (0, 1):
-                    points[i] = (left, points[i][1])
             splice_contours(glyph, index, 1, points, j.flags[first:], [len(points) - 1])
 
         # The first eleven points of g trace the outer and inner edges of

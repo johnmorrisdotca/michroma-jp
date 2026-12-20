@@ -52,10 +52,17 @@ def check_turns(font):
             for i in range(start, start + count)
         ]
 
-    for c, index in (("け", 0), ("オ", 1), ("ォ", 1)):
-        # The straight portions differ in length. Both curves are identical.
-        for start in (2, 8):
-            assert segment(c, index, start, 4) == segment("j", 1, start, 4), c
+    # Compare the whole foot, including the flat end and both curves.
+    # Only the top of the stem (points 6 and 7) varies with the letter.
+    ref = segment("j", 1, 0, 12)
+    for c, index in (("け", 0), ("げ", 0), ("オ", 1), ("ォ", 1)):
+        foot = segment(c, index, 0, 12)
+        assert foot[:6] + foot[8:] == ref[:6] + ref[8:], c
+    small = segment("ゖ", 0, 0, 12)
+    for i in (0, 1, 2, 3, 4, 5, 8, 9, 10, 11):
+        x, y, flag = ref[i]
+        sx, sy, sflag = small[i]
+        assert abs(sx - x * 0.76) <= 1 and abs(sy - y * 0.76) <= 1 and sflag == flag, "ゖ"
     for c, index in (("き", 1), ("こ", 0), ("に", 0), ("さ", 0), ("た", 2)):
         assert segment(c, index, 0, 11) == segment("g", 0, 0, 11), c
 
