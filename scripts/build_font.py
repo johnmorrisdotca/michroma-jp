@@ -145,7 +145,7 @@ MARK_ORIGINS = {
 }
 
 # The review proof moves existing points after spacing. The first number
-# in each run indexes the pinned 1.100 outline. Keep the original curves,
+# in each run indexes the pinned 1.1.0 outline. Keep the original curves,
 # contour order, crossings and advance widths.
 LOOP_POINTS = {
     "ぬ": [
@@ -356,7 +356,7 @@ class KanaOutlines:
             glyph.coordinates.translate((left - glyph.xMin, 0))
 
     def compact_dakuten(self):
-        # Keep the base and advance in their 1.100 positions. Anchor the
+        # Keep the base and advance in their 1.1.0 positions. Anchor the
         # ticks at their lower edge so their tops come closer to the letter.
         for name, glyph in self.outlines.items():
             if not name.startswith("uni"):
@@ -791,9 +791,9 @@ def main():
     parser.add_argument("--output", type=Path, default=Path(f"{POSTSCRIPT}.ttf"))
     revisions = parser.add_mutually_exclusive_group()
     revisions.add_argument("--original", action="store_true",
-                           help="Build the original 1.100 before loop and mark adjustments.")
+                           help="Reproduce the archived proof before loop and mark adjustments.")
     revisions.add_argument("--ticks-only", action="store_true",
-                           help="Build 1.110 with the loop proof and compact ticks.")
+                           help="Reproduce the archived proof with loop changes and compact ticks.")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
 

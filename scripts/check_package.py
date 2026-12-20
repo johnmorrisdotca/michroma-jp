@@ -1,6 +1,7 @@
 """Check release labels, the packed font files and their reproducibility."""
 from datetime import date
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -13,6 +14,9 @@ from build_font import FAMILY, POSTSCRIPT, ROOT, package_version
 
 
 def check_labels(version):
+    if os.environ.get("GITHUB_REF_TYPE") == "tag":
+        tag = os.environ["GITHUB_REF_NAME"]
+        assert tag == f"v{version}", (tag, version)
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     history = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     headings = [line for line in history.splitlines() if line.startswith("## ")]
@@ -28,6 +32,10 @@ def check_labels(version):
     assert dates == sorted(dates, reverse=True)
     assert headings[1].startswith(f"## [{version}] - ")
     assert f"Regular · {version}**" in readme
+    assert f"/michroma-jp/v{version}/fonts/{POSTSCRIPT}.ttf" in readme
+    for release in versions:
+        number = ".".join(map(str, release))
+        assert f"[{number}]: https://github.com/johnmorrisdotca/michroma-jp/tree/v{number}" in history
     for link in re.findall(r"\]\(([^)]+)\)", readme):
         if not link.startswith(("https://", "#")):
             assert (ROOT / link).exists(), link

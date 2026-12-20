@@ -45,5 +45,6 @@ Keep that field unchanged when correcting only a release label.
 
 Add user-visible changes under **Unreleased**. At release time, give the entry
 the same version as the manifest and its actual date, refresh the specimen,
-then rebuild and check both fonts. Keep published tags and font files at
-their original addresses. The maintainer controls release tags and publishing.
+then rebuild and check both fonts. The maintainer tags the verified commit as
+`vMAJOR.MINOR.PATCH`. The tag, manifest and embedded version strings in both
+fonts must agree. Attach the two fonts and both licence notices to the release.

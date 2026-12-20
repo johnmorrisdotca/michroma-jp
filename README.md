@@ -10,7 +10,7 @@ Microma JP は、船名や船体の表記、惑星名に使える横長のディ
 
 ## Desktop / デスクトップ
 
-Download **[MicromaJP-Regular.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/main/fonts/MicromaJP-Regular.ttf)**. Open the file, select **Install** and choose **Microma JP** in your application.
+Download **[MicromaJP-Regular.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.3.0/fonts/MicromaJP-Regular.ttf)**. Open the file, select **Install** and choose **Microma JP** in your application.
 
 上の TTF ファイルを開いてインストールし、アプリのフォント一覧で **Microma JP** を選んでください。
 

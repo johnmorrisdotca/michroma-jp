@@ -159,12 +159,12 @@ def compare_baseline(font, baseline):
         if font["hmtx"][name][0] != baseline["hmtx"][name][0]
     }
     assert widths == (set(MARKED) - set("ゞヾ")) | {"モ"}, widths
-    print(f"{len(changed)} changed outlines and {len(widths)} changed advances against 1.100.")
+    print(f"{len(changed)} changed outlines and {len(widths)} changed advances against 1.1.0.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--baseline", type=Path, help="Optional 1.100 reference TTF from commit 372b9c1")
+    parser.add_argument("--baseline", type=Path, help="Optional reference TTF from v1.1.0")
     args = parser.parse_args()
     font = TTFont(TTF, checkChecksums=2)
     web = TTFont(TTF.with_suffix(".woff2"), checkChecksums=2)
