@@ -6,6 +6,8 @@ import unicodedata
 from fontTools.ttLib import TTFont
 import uharfbuzz as hb
 
+from build_font import FONT_REVISION, POSTSCRIPT, package_version
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TTF = ROOT / "fonts" / "MicromaJP-Regular.ttf"
@@ -166,6 +168,12 @@ def main():
     args = parser.parse_args()
     font = TTFont(TTF, checkChecksums=2)
     web = TTFont(TTF.with_suffix(".woff2"), checkChecksums=2)
+    version = package_version()
+    for face in (font, web):
+        assert abs(face["head"].fontRevision - FONT_REVISION) < 1 / 65536
+        for index, label in ((3, f"{version};{POSTSCRIPT}"), (5, f"Version {version}")):
+            names = {n.toUnicode() for n in face["name"].names if n.nameID == index}
+            assert names == {label}, (index, names)
     assert font.getBestCmap() == web.getBestCmap()
     assert font["hmtx"].metrics == web["hmtx"].metrics
     for name in font.getGlyphOrder():

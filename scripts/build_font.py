@@ -3,7 +3,9 @@
 import argparse
 from copy import deepcopy
 from hashlib import sha256
+import json
 from pathlib import Path
+import re
 import unicodedata
 from urllib.request import urlopen
 
@@ -21,7 +23,10 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Microma JP"
 POSTSCRIPT = "MicromaJP-Regular"
-VERSION = "1.3"
+ROOT = Path(__file__).resolve().parents[1]
+# OpenType stores a numeric revision separately from the release string.
+# Preserve it when only the package label changes.
+FONT_REVISION = 1.300
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -749,6 +754,13 @@ def install_combining_support(font, mapping):
     classes.update({mapping[0x3099]: 3, mapping[0x309A]: 3, "ainuSmallPu": 2})
 
 
+def package_version():
+    version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
+        raise ValueError("Expected a MAJOR.MINOR.PATCH version in package.json")
+    return version
+
+
 def install_names(font, donor, version):
     names = font["name"]
     platforms = {(rec.platformID, rec.platEncID, rec.langID) for rec in names.names}
@@ -791,13 +803,14 @@ def main():
 
     outlines = KanaOutlines(donor)
     outlines.populate()
-    version = "1.100"
+    # The two archived proof modes reproduce the original files byte for byte.
+    version, revision = "1.100", 1.100
     if not args.original:
-        version = "1.110"
+        version, revision = "1.110", 1.110
         outlines.apply_loop_review()
         outlines.compact_dakuten()
         if not args.ticks_only:
-            version = VERSION
+            version, revision = package_version(), FONT_REVISION
             outlines.refine_hiragana()
             outlines.refine_katakana()
             outlines.match_latin_turns(font)
@@ -805,7 +818,7 @@ def main():
     mapping = outlines.install(font)
     install_combining_support(font, mapping)
     install_names(font, donor, version)
-    font["head"].fontRevision = float(version)
+    font["head"].fontRevision = revision
     font["OS/2"].recalcUnicodeRanges(font)
     font.save(args.output)
 

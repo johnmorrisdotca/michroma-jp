@@ -1,0 +1,80 @@
+"""Check release labels, the packed font files and their reproducibility."""
+from datetime import date
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+from tempfile import TemporaryDirectory
+
+from build_font import FAMILY, POSTSCRIPT, ROOT, package_version
+
+
+def check_labels(version):
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    history = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    headings = [line for line in history.splitlines() if line.startswith("## ")]
+    assert headings[0] == "## [Unreleased]"
+    versions = []
+    dates = []
+    for heading in headings[1:]:
+        entry = re.fullmatch(r"## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})", heading)
+        assert entry, heading
+        versions.append(tuple(map(int, entry[1].split("."))))
+        dates.append(date.fromisoformat(entry[2]))
+    assert versions == sorted(set(versions), reverse=True)
+    assert dates == sorted(dates, reverse=True)
+    assert headings[1].startswith(f"## [{version}] - ")
+    assert f"Regular · {version}**" in readme
+    for link in re.findall(r"\]\(([^)]+)\)", readme):
+        if not link.startswith(("https://", "#")):
+            assert (ROOT / link).exists(), link
+
+
+def check_archive(folder, version):
+    npm = shutil.which("npm")
+    if not npm:
+        raise RuntimeError("Install Node.js with npm to verify the packed files.")
+    subprocess.run([npm, "pack", "--ignore-scripts", "--silent", "--pack-destination", str(folder)],
+                   cwd=ROOT, check=True)
+    archive, = folder.glob("*.tgz")
+    with tarfile.open(archive) as tar:
+        files = {item.name.removeprefix("package/"): tar.extractfile(item).read()
+                 for item in tar if item.isfile()}
+    package = json.loads(files["package.json"])
+    assert package["version"] == version
+    for file in ("OFL-Michroma.txt", "OFL-M-PLUS-2.txt", "NOTICE.md", "index.css",
+                 "fonts/MicromaJP-Regular.woff2", "fonts/MicromaJP-Regular.ttf"):
+        assert files[file] == (ROOT / file).read_bytes(), file
+    assert set(files) == {"package.json", "README.md", *package["files"]}
+    assert package["license"] == "OFL-1.1"
+    assert package["style"] == package["exports"]["."] == "./index.css"
+    for target in package["exports"].values():
+        assert target.removeprefix("./") in files, target
+    css = files["index.css"].decode()
+    assert f'font-family: "{FAMILY}"' in css
+    assert f'url("./fonts/{POSTSCRIPT}.woff2")' in css
+    example = files["examples/ship.html"].decode()
+    assert 'href="../index.css"' in example and f'font-family: "{FAMILY}"' in example
+
+
+def check_build(folder):
+    desktop = folder / f"{POSTSCRIPT}.ttf"
+    web = desktop.with_suffix(".woff2")
+    subprocess.run([sys.executable, "scripts/build_font.py", "--output", desktop],
+                   cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "-m", "fontTools.ttLib.woff2", "compress", "-o", web, desktop],
+                   cwd=ROOT, check=True)
+    for file in (desktop, web):
+        assert file.read_bytes() == (ROOT / "fonts" / file.name).read_bytes(), file.name
+
+
+if __name__ == "__main__":
+    release = package_version()
+    check_labels(release)
+    with TemporaryDirectory() as temp:
+        check_archive(Path(temp), release)
+        check_build(Path(temp))
+    print(f"{FAMILY} {release} labels and archive verified. Both fonts rebuild byte for byte.")
