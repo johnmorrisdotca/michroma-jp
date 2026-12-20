@@ -6,6 +6,8 @@ import unicodedata
 from fontTools.ttLib import TTFont
 import uharfbuzz as hb
 
+from build_font import FONT_REVISION, POSTSCRIPT, package_version
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TTF = ROOT / "fonts" / "MicromaJP-Regular.ttf"
@@ -56,15 +58,21 @@ def compare_baseline(font, baseline):
         if font["hmtx"][name][0] != baseline["hmtx"][name][0]
     }
     assert widths == set(MARKED) - set("ゞヾ"), widths
-    print(f"{len(changed)} changed outlines and {len(widths)} changed advances against 1.100.")
+    print(f"{len(changed)} changed outlines and {len(widths)} changed advances against 1.1.0.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--baseline", type=Path, help="Optional 1.100 reference TTF from commit 372b9c1")
+    parser.add_argument("--baseline", type=Path, help="Optional reference TTF from v1.1.0")
     args = parser.parse_args()
     font = TTFont(TTF, checkChecksums=2)
     web = TTFont(TTF.with_suffix(".woff2"), checkChecksums=2)
+    version = package_version()
+    for face in (font, web):
+        assert abs(face["head"].fontRevision - FONT_REVISION) < 1 / 65536
+        for index, label in ((3, f"{version};{POSTSCRIPT}"), (5, f"Version {version}")):
+            names = {n.toUnicode() for n in face["name"].names if n.nameID == index}
+            assert names == {label}, (index, names)
     assert font.getBestCmap() == web.getBestCmap()
     assert font["hmtx"].metrics == web["hmtx"].metrics
     for name in font.getGlyphOrder():

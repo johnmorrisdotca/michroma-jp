@@ -1,0 +1,50 @@
+# Contributing
+
+Use Python 3.12 in a virtual environment. The font build uses only the two
+[pinned sources](NOTICE.md). The first build downloads them and verifies their
+digests. Later builds can run offline using the same `.font-sources` directory.
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/build_font.py --output fonts/MicromaJP-Regular.ttf
+python -m fontTools.ttLib.woff2 compress -o fonts/MicromaJP-Regular.woff2 fonts/MicromaJP-Regular.ttf
+python scripts/check_font.py
+```
+
+## Checking changes
+
+Use Node 24 and the pnpm version in `package.json` for the package checks.
+Run these from the same virtual environment.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+```
+
+- Edit the build script, then run `pnpm build`. Keep Latin drawings and spacing
+  intact. Include the desktop and web fonts in the same commit.
+- Check kana in words and at display size. Show before and after on the same
+  baseline at one scale. Check the related small, halfwidth and voiced forms.
+  A person reviews the proof before the drawing is accepted.
+- Keep both licence notices with the fonts. Record any changes to sources in
+  [NOTICE.md](NOTICE.md). Report security problems [privately](SECURITY.md).
+
+## Versions
+
+Use `MAJOR.MINOR.PATCH` in `package.json`. The build reads it for the font
+version strings. The numeric OpenType revision is a separate fixed-point field.
+Keep that field unchanged when correcting only a release label.
+
+- A patch fixes packaging, metadata or documentation.
+- A minor release adds coverage or revises drawings or spacing. List the
+  affected characters in the changelog.
+- A major release changes a supported file path or family name, or removes
+  character coverage.
+
+Add user-visible changes under **Unreleased**. At release time, give the entry
+the same version as the manifest and its actual date, refresh the specimen,
+then rebuild and check both fonts. The maintainer tags the verified commit as
+`vMAJOR.MINOR.PATCH`. The tag, manifest and embedded version strings in both
+fonts must agree. Attach the two fonts and both licence notices to the release.

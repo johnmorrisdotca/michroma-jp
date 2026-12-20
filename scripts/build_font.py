@@ -3,7 +3,9 @@
 import argparse
 from copy import deepcopy
 from hashlib import sha256
+import json
 from pathlib import Path
+import re
 import unicodedata
 from urllib.request import urlopen
 
@@ -21,7 +23,9 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Microma JP"
 POSTSCRIPT = "MicromaJP-Regular"
-VERSION = "1.202"
+ROOT = Path(__file__).resolve().parents[1]
+# OpenType stores a numeric revision separately from the release string.
+FONT_REVISION = 1.202
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -140,7 +144,7 @@ MARK_ORIGINS = {
 }
 
 # The review proof moves existing points after spacing. The first number
-# in each run indexes the pinned 1.100 outline. Keep the original curves,
+# in each run indexes the pinned 1.1.0 outline. Keep the original curves,
 # contour order, crossings and advance widths.
 LOOP_POINTS = {
     "ぬ": [
@@ -317,7 +321,7 @@ class KanaOutlines:
             glyph.coordinates.translate((left - glyph.xMin, 0))
 
     def compact_dakuten(self):
-        # Keep the base and advance in their 1.100 positions. Anchor the
+        # Keep the base and advance in their 1.1.0 positions. Anchor the
         # ticks at their lower edge so their tops come closer to the letter.
         for name, glyph in self.outlines.items():
             if not name.startswith("uni"):
@@ -539,6 +543,13 @@ def install_combining_support(font, mapping):
     classes.update({mapping[0x3099]: 3, mapping[0x309A]: 3, "ainuSmallPu": 2})
 
 
+def package_version():
+    version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
+        raise ValueError("Expected a MAJOR.MINOR.PATCH version in package.json")
+    return version
+
+
 def install_names(font, donor, version):
     names = font["name"]
     platforms = {(rec.platformID, rec.platEncID, rec.langID) for rec in names.names}
@@ -569,9 +580,9 @@ def main():
     parser.add_argument("--output", type=Path, default=Path(f"{POSTSCRIPT}.ttf"))
     revisions = parser.add_mutually_exclusive_group()
     revisions.add_argument("--original", action="store_true",
-                           help="Build the original 1.100 before loop and mark adjustments.")
+                           help="Reproduce the archived proof before loop and mark adjustments.")
     revisions.add_argument("--ticks-only", action="store_true",
-                           help="Build 1.110 with the loop proof and compact ticks.")
+                           help="Reproduce the archived proof with loop changes and compact ticks.")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
 
@@ -581,20 +592,20 @@ def main():
 
     outlines = KanaOutlines(donor)
     outlines.populate()
-    version = "1.100"
+    version, revision = "1.100", 1.100
     if not args.original:
-        version = "1.110"
+        version, revision = "1.110", 1.110
         outlines.apply_loop_review()
         outlines.compact_dakuten()
         if not args.ticks_only:
-            version = VERSION
+            version, revision = package_version(), FONT_REVISION
             outlines.refine_hiragana()
             outlines.refine_katakana()
             outlines.compose_kana()
     mapping = outlines.install(font)
     install_combining_support(font, mapping)
     install_names(font, donor, version)
-    font["head"].fontRevision = float(version)
+    font["head"].fontRevision = revision
     font["OS/2"].recalcUnicodeRanges(font)
     font.save(args.output)
 
