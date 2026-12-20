@@ -1,44 +1,52 @@
 # Microma JP
 
-Michroma, the wide geometric display face, with hiragana, katakana and Japanese punctuation that sit beside it. Version 1.100.
+Microma JP is a wide display typeface for ship names, hull markings and planetary labels. It pairs Michroma’s Latin letters with proportional hiragana and katakana.
 
-![Microma JP at several sizes: Japanese and Latin words, the numbers, and every kana](docs/examples.png)
+Microma JP は、船名や船体の表記、惑星名に使える横長のディスプレイ書体です。Michroma の欧文に、文字ごとに幅を調整したひらがなとカタカナを組み合わせています。
 
-## The font
+**Regular · 1.1.0** &nbsp; [TTF](fonts/MicromaJP-Regular.ttf) &nbsp; [WOFF2](fonts/MicromaJP-Regular.woff2) &nbsp; [Changelog / 変更履歴](CHANGELOG.md)
 
-- [fonts/MicromaJP-Regular.woff2](fonts/MicromaJP-Regular.woff2) for web pages (46 KB).
-- [fonts/MicromaJP-Regular.ttf](fonts/MicromaJP-Regular.ttf) for everything else (106 KB).
+![Microma JP showing HORIZON and ホライズン, spacecraft names, Latin letters, numerals and kana](docs/examples.png)
 
-The family name is `Microma JP`.
+## Desktop / デスクトップ
+
+Download **[MicromaJP-Regular.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.1.0/fonts/MicromaJP-Regular.ttf)**. Open the file, select **Install** and choose **Microma JP** in your application.
+
+上の TTF ファイルを開いてインストールし、アプリのフォント一覧で **Microma JP** を選んでください。
+
+## Web / ウェブ
+
+Copy [index.css](index.css) and the [fonts](fonts/) folder together. Link the stylesheet from your page and use the family name in your CSS. See the [working example](examples/ship.html).
+
+[index.css](index.css) と [fonts](fonts/) フォルダーを同じ階層に置きます。ページからスタイルシートを読み込み、CSS でフォント名を指定してください。[使用例](examples/ship.html)もあります。
+
+```html
+<link rel="stylesheet" href="./index.css">
+```
 
 ```css
-@font-face {
-  font-family: "Microma JP";
-  src: url("MicromaJP-Regular.woff2") format("woff2");
-  font-display: swap;
+.ship-name {
+  font-family: "Microma JP", sans-serif;
 }
 ```
 
-## What is in it
+## Character coverage / 収録文字
 
-- **Latin letters, numbers and signs:** Michroma's own, unchanged. Text set in Michroma looks the same in Microma JP.
-- **Hiragana and katakana:** adapted from M PLUS 2, widened and weighted to sit with Michroma's capitals, with voiced and small kana.
-- **Redrawn for this font:** ロ, コ, ヨ, ハ, エ and the middle dot, and the loops of ぬ and ね ([the loop proof](docs/review/seven-loops.pdf)).
-- **No kanji.** Give a second font for those.
+Latin letters, numerals, hiragana, katakana, small kana, voiced and semi-voiced forms, halfwidth katakana, Ainu phonetic extensions and Japanese punctuation. Use a Japanese fallback font for kanji.
 
-## Rebuild
+欧文、数字、ひらがな、カタカナ、小書き仮名、濁音・半濁音、半角カタカナ、アイヌ語用の仮名、和文約物を収録しています。漢字には別の日本語フォントを併用してください。
 
-In a Python virtual environment. The script downloads the two pinned source fonts on first use and checks their SHA-256 hashes; the result is the committed font, byte for byte.
+## Build / ビルド
 
-```sh
-python -m pip install -r requirements.txt
-python scripts/build_font.py --output fonts/MicromaJP-Regular.ttf
-python -m fontTools.ttLib.woff2 compress -o fonts/MicromaJP-Regular.woff2 fonts/MicromaJP-Regular.ttf
-```
+See [Contributing](CONTRIBUTING.md) for the Python 3.12 build, package checks and version policy.
 
-## Sources and licence
+Python 3.12 でのビルド方法、パッケージの検証手順、バージョン規則は [開発ガイド](CONTRIBUTING.md) をご覧ください。
 
-SIL Open Font License 1.1. Keep both notices with the font.
+## Licence / ライセンス
 
-- [Michroma](OFL-Michroma.txt), Copyright 2011 The Michroma Project Authors
-- [M PLUS 2](OFL-M-PLUS-2.txt), Copyright 2021 The M+ FONTS Project Authors
+Microma JP is distributed under the SIL Open Font License 1.1. Include both notices when redistributing the font. See [font sources](NOTICE.md).
+
+Microma JP のライセンスは SIL Open Font License 1.1 です。再配布時には、次の二つの文書を同梱してください。[フォントの出典](NOTICE.md)もご覧ください。
+
+- [Michroma](OFL-Michroma.txt) © 2011 The Michroma Project Authors
+- [M PLUS 2](OFL-M-PLUS-2.txt) © 2021 The M+ FONTS Project Authors

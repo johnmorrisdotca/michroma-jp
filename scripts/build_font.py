@@ -3,7 +3,9 @@
 import argparse
 from copy import deepcopy
 from hashlib import sha256
+import json
 from pathlib import Path
+import re
 import unicodedata
 from urllib.request import urlopen
 
@@ -20,7 +22,9 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Microma JP"
 POSTSCRIPT = "MicromaJP-Regular"
-VERSION = "1.100"
+ROOT = Path(__file__).resolve().parents[1]
+# OpenType stores a numeric revision separately from the release string.
+FONT_REVISION = 1.100
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -83,7 +87,7 @@ DISPLAY_GLYPHS = {
     "ヿ": "M 380 1460 H 1980 V 18 H 1788 V 1300 H 380 Z",
 }
 # The review proof moves existing points after spacing. The first number
-# in each run indexes the pinned 1.100 outline. Keep the original curves,
+# in each run indexes the pinned 1.1.0 outline. Keep the original curves,
 # contour order, crossings and advance widths.
 LOOP_POINTS = {
     "ぬ": [
@@ -364,7 +368,14 @@ def install_combining_support(font, mapping):
     classes.update({mapping[0x3099]: 3, mapping[0x309A]: 3, "ainuSmallPu": 2})
 
 
-def install_names(font, donor):
+def package_version():
+    version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
+        raise ValueError("Expected a MAJOR.MINOR.PATCH version in package.json")
+    return version
+
+
+def install_names(font, donor, version):
     names = font["name"]
     platforms = {(rec.platformID, rec.platEncID, rec.langID) for rec in names.names}
     copyright_notice = "\n".join([names.getDebugName(0), donor["name"].getDebugName(0)])
@@ -372,9 +383,9 @@ def install_names(font, donor):
         0: copyright_notice,
         1: FAMILY,
         2: "Regular",
-        3: f"{VERSION};{POSTSCRIPT}",
+        3: f"{version};{POSTSCRIPT}",
         4: f"{FAMILY} Regular",
-        5: f"Version {VERSION}",
+        5: f"Version {version}",
         6: POSTSCRIPT,
         10: "Based on Michroma by Vernon Adams and M PLUS 2 by the M+ FONTS Project.",
         16: FAMILY,
@@ -393,7 +404,7 @@ def main():
     parser.add_argument("--cache", type=Path, default=Path(".font-sources"))
     parser.add_argument("--output", type=Path, default=Path(f"{POSTSCRIPT}.ttf"))
     parser.add_argument("--original", action="store_true",
-                        help="Build 1.100 before the two loop adjustments.")
+                        help="Reproduce the archived proof before the two loop adjustments.")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
 
@@ -407,8 +418,8 @@ def main():
         outlines.apply_loop_review()
     mapping = outlines.install(font)
     install_combining_support(font, mapping)
-    install_names(font, donor)
-    font["head"].fontRevision = float(VERSION)
+    install_names(font, donor, "1.100" if args.original else package_version())
+    font["head"].fontRevision = FONT_REVISION
     font["OS/2"].recalcUnicodeRanges(font)
     font.save(args.output)
 

@@ -1,0 +1,41 @@
+{
+  "name": "@johnmorrisdotca/michroma-jp",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Microma JP, a wide Latin and kana display font for desktop and web",
+  "license": "OFL-1.1",
+  "author": "John Morris <john@johnmorris.ca>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johnmorrisdotca/michroma-jp.git"
+  },
+  "packageManager": "pnpm@10.34.10",
+  "style": "./index.css",
+  "exports": {
+    ".": "./index.css",
+    "./index.css": "./index.css",
+    "./fonts/MicromaJP-Regular.ttf": "./fonts/MicromaJP-Regular.ttf",
+    "./fonts/MicromaJP-Regular.woff2": "./fonts/MicromaJP-Regular.woff2",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.css",
+    "fonts/MicromaJP-Regular.ttf",
+    "fonts/MicromaJP-Regular.woff2",
+    "OFL-Michroma.txt",
+    "OFL-M-PLUS-2.txt",
+    "NOTICE.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
+    "examples/ship.html",
+    "docs/examples.png"
+  ],
+  "scripts": {
+    "build": "python scripts/build_font.py --output fonts/MicromaJP-Regular.ttf && python -m fontTools.ttLib.woff2 compress -o fonts/MicromaJP-Regular.woff2 fonts/MicromaJP-Regular.ttf",
+    "test": "python scripts/check_font.py",
+    "test:package": "python scripts/check_package.py",
+    "check": "pnpm test && pnpm test:package"
+  }
+}

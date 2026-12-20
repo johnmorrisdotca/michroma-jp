@@ -1,7 +1,10 @@
-# Changelog
+# Changelog / 変更履歴
 
-## 1.100
+## [Unreleased]
 
-- Microma JP: Michroma's Latin, unchanged, with hiragana, katakana and Japanese punctuation adapted from M PLUS 2.
-- ロ, コ, ヨ, ハ, エ and the middle dot are redrawn for this font, and the loops of ぬ and ね open like は's.
-- The font ships as TTF and WOFF2 in `fonts/`, with the script that builds it.
+## [1.1.0] - 2026-12-20
+
+- Added hiragana, katakana and Japanese punctuation to Michroma. Released the desktop and web fonts.
+- Michroma にひらがな、カタカナ、和文約物を追加しました。デスクトップ用とウェブ用のフォントを公開しました。
+
+[1.1.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.1.0
