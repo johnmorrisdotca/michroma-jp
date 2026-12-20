@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.202 · Review
+
+- Recover the shorter hooks and separated strokes from the later 1.201 drawings. Keep the curved lower strokes of the original 1.100.
+- Reuse the same base outlines in every voiced and semi-voiced form. The full-size bases and separate marks change 56 advance widths.
+- Use the clean endings for カ and ホ and the shorter turn for オ. Keep し and れ as drawn in 1.100.
+- [Compare the strokes, shared bases and mark positions](docs/review/recovered-kana.pdf). The Latin, numerals and seven loop forms stay unchanged.
+
 ## 1.110 · Review
 
 - Restore the compact dakuten on 51 glyphs. Preserve every advance width and the ぬ and ね outlines in the 1.100 loop proof.

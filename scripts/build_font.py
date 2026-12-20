@@ -16,11 +16,12 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.svgLib.path import parse_path
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Microma JP"
 POSTSCRIPT = "MicromaJP-Regular"
-VERSION = "1.110"
+VERSION = "1.202"
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -82,6 +83,62 @@ DISPLAY_GLYPHS = {
     ),
     "ヿ": "M 380 1460 H 1980 V 18 H 1788 V 1300 H 380 Z",
 }
+
+RI_STROKES = (
+    "M 232 1561 L 430 1550 Q 382 1323 382 1060 Q 382 834 415 645 H 215 Q 184 834 184 1061 Q 184 1328 232 1561 Z "
+    "M 1560 1518 L 1758 1561 Q 1851 1257 1851 975 Q 1851 545 1544 292 "
+    "Q 1232 56 620 33 L 587 183 Q 1131 207 1410 418 "
+    "Q 1645 610 1645 981 Q 1645 1238 1560 1518 Z"
+)
+
+# The centre of ふ starts under a detached top stroke. Coordinates follow
+# the spaced ふ glyph so the same drawing can serve the voiced forms.
+FU_STROKES = (
+    "M 698 1574 Q 1240 1537 1708 1430 L 1668 1294 "
+    "Q 1189 1397 670 1434 Z "
+    "M 1195 37 Q 1051 37 912.5 66 Q 774 95 660 151 L 732 286 "
+    "Q 840 235 963.5 208.5 Q 1087 182 1208 183 Q 1320 185 1401 207.5 "
+    "Q 1482 230 1526 271 Q 1570 312 1570 366 Q 1570 407 1545.5 443 "
+    "Q 1521 479 1467 522 Q 1413 565 1323 625 Q 1231 687 1166 745.5 "
+    "Q 1101 804 1066 864 Q 1031 924 1031 987 Q 1031 1120 1283 1240 "
+    "L 1416 1119 Q 1250 1036 1250 995 Q 1250 951 1278 907.5 "
+    "Q 1306 864 1363 816.5 Q 1420 769 1504 708 Q 1585 651 1649.5 595 "
+    "Q 1714 539 1751.5 481.5 Q 1789 424 1789 356 Q 1789 262 1714.5 189.5 "
+    "Q 1640 117 1506 77 Q 1372 37 1195 37 Z"
+)
+# For each lower stroke, keep the two on-curve points on either side of
+# the inward flick. The contour and point numbers refer to the pinned source.
+# The original sweep, right terminal and all other strokes remain intact.
+FLICKS = {
+    "き": (1, 4, 11), "こ": (0, 4, 11), "に": (0, 4, 10),
+    "さ": (0, 4, 11), "た": (2, 4, 11),
+}
+
+# Lower left corner of each accent in output units. All composed kana
+# reuse their full-size, unshifted base and the same two combining marks.
+MARK_ORIGINS = {
+    "が": (1780, 1640), "ぎ": (1690, 1620), "ぐ": (1400, 850),
+    "げ": (1810, 1600), "ご": (1450, 690), "ざ": (1710, 1570),
+    "じ": (1200, 1070), "ず": (1840, 690), "ぜ": (1870, 1740),
+    "ぞ": (1710, 1690), "だ": (1780, 1510), "ぢ": (1790, 1610),
+    "づ": (1780, 1490), "で": (1710, 670), "ど": (1530, 1520),
+    "ば": (1875, 1520), "ぱ": (1890, 1520), "び": (1840, 1420),
+    "ぴ": (1780, 1430), "ぶ": (1950, 1390), "ぷ": (1840, 1480),
+    "べ": (1660, 1050), "ぺ": (1580, 1120), "ぼ": (1720, 1700),
+    "ぽ": (1700, 1700), "ゔ": (1640, 1510), "ゞ": (1420, 1090),
+    "ガ": (1690, 1510), "ギ": (1800, 1520), "グ": (1790, 1590),
+    "ゲ": (1770, 1500), "ゴ": (1640, 1660), "ザ": (1850, 1760),
+    "ジ": (1770, 1490), "ズ": (1530, 1640), "ゼ": (1830, 1520),
+    "ゾ": (1720, 1680), "ダ": (1790, 1600), "ヂ": (1800, 1740),
+    "ヅ": (1720, 1680), "デ": (1730, 1690), "ド": (1140, 1090),
+    "バ": (1740, 1300), "パ": (1660, 1360), "ビ": (1490, 1550),
+    "ピ": (1430, 1460), "ブ": (1680, 1620), "プ": (1560, 1620),
+    "ベ": (1660, 1050), "ペ": (1580, 1120), "ボ": (1810, 1540),
+    "ポ": (1680, 1540), "ヴ": (1580, 1500), "ヷ": (1590, 1630),
+    "ヸ": (2080, 570), "ヹ": (1780, 1630), "ヺ": (1690, 1640),
+    "ヾ": (1400, 1140),
+}
+
 # The review proof moves existing points after spacing. The first number
 # in each run indexes the pinned 1.100 outline. Keep the original curves,
 # contour order, crossings and advance widths.
@@ -181,6 +238,26 @@ def transformed(pen, transform):
 
 def glyf_name(code_point):
     return f"uni{code_point:04X}"
+
+
+def replace_contours(glyph, index, count, drawing):
+    pen = TTGlyphPen(None)
+    parse_path(drawing, pen)
+    replacement = pen.glyph()
+    start = glyph.endPtsOfContours[index - 1] + 1 if index else 0
+    end = glyph.endPtsOfContours[index + count - 1] + 1
+    shift = len(replacement.coordinates) - (end - start)
+    glyph.coordinates = GlyphCoordinates(
+        list(glyph.coordinates[:start]) + list(replacement.coordinates)
+        + list(glyph.coordinates[end:])
+    )
+    glyph.flags = glyph.flags[:start] + replacement.flags + glyph.flags[end:]
+    glyph.endPtsOfContours = (
+        glyph.endPtsOfContours[:index]
+        + [start + offset for offset in replacement.endPtsOfContours]
+        + [shift + offset for offset in glyph.endPtsOfContours[index + count:]]
+    )
+    glyph.numberOfContours = len(glyph.endPtsOfContours)
 
 
 class KanaOutlines:
@@ -334,6 +411,76 @@ class KanaOutlines:
                 for i, point in enumerate(points, start):
                     glyph.coordinates[i] = point
 
+    def refine_hiragana(self):
+        replace_contours(self.outlines[glyf_name(ord("り"))], 0, 1, RI_STROKES)
+        replace_contours(self.outlines[glyf_name(ord("ふ"))], 0, 1, FU_STROKES)
+        for letter, (contour, outer, inner) in FLICKS.items():
+            glyph = self.outlines[glyf_name(ord(letter))]
+            start = glyph.endPtsOfContours[contour - 1] + 1 if contour else 0
+            a, b = start + outer, start + inner
+            if not (glyph.flags[a] & glyph.flags[b] & 1):
+                raise ValueError(f"Unexpected terminal points in {letter}")
+            # A clean horizontal cut across the entry, with no angled spur.
+            x1, y1 = glyph.coordinates[a]
+            x2, y2 = glyph.coordinates[b]
+            y = (y1 + y2) // 2
+            glyph.coordinates[a] = x1, y
+            glyph.coordinates[b] = x2, y
+            glyph.coordinates = GlyphCoordinates(
+                list(glyph.coordinates[:a+1]) + list(glyph.coordinates[b:])
+            )
+            del glyph.flags[a+1:b]
+            for i in range(contour, glyph.numberOfContours):
+                glyph.endPtsOfContours[i] -= b - a - 1
+
+        # Keep the curves from the first point to the inner tangent.
+        # Closing here removes only the part that turns back up.
+        for letter in "いぃ":
+            glyph = self.outlines[glyf_name(ord(letter))]
+            stop = glyph.endPtsOfContours[0] + 1
+            glyph.coordinates = GlyphCoordinates(
+                list(glyph.coordinates[:20]) + list(glyph.coordinates[stop:])
+            )
+            del glyph.flags[20:stop]
+            glyph.endPtsOfContours = [end + 20 - stop for end in glyph.endPtsOfContours]
+
+    def refine_katakana(self):
+        # Use the clean stops on カ and ホ from the ending proof.
+        replace_contours(
+            self.outlines[glyf_name(ord("カ"))], 0, 1,
+            "M164 1202 V1347 H2111 Q2111 585 2040 80 L1841 106 Q1905 590 1910 1202 Z",
+        )
+        replace_contours(
+            self.outlines[glyf_name(ord("ホ"))], 0, 1,
+            "M1160 59 V1661 H1365 V59 Z",
+        )
+
+        # Keep the short return on オ. Drop the middle eight points of
+        # the foot, preserving the original stem and both other strokes.
+        glyph = self.outlines[glyf_name(ord("オ"))]
+        start = glyph.endPtsOfContours[0] + 2
+        glyph.coordinates = GlyphCoordinates(
+            list(glyph.coordinates[:start]) + list(glyph.coordinates[start + 8:])
+        )
+        del glyph.flags[start:start + 8]
+        for i in range(1, glyph.numberOfContours):
+            glyph.endPtsOfContours[i] -= 8
+
+    def compose_kana(self):
+        for letter, (left, bottom) in MARK_ORIGINS.items():
+            base, mark = unicodedata.normalize("NFD", letter)
+            base_name, mark_name = (glyf_name(ord(c)) for c in (base, mark))
+            accent = self.outlines[mark_name]
+            accent.recalcBounds({})
+            pen = TTGlyphPen(self.outlines)
+            pen.addComponent(base_name, Transform())
+            pen.addComponent(mark_name, Transform(dx=left - accent.xMin, dy=bottom - accent.yMin))
+            name = glyf_name(ord(letter))
+            self.outlines[name] = pen.glyph()
+            self.advances[name] = max(
+                self.advances[base_name], left + accent.xMax - accent.xMin + 140
+            )
+
     def install(self, font):
         original_order = list(font.getGlyphOrder())
         if set(original_order) & self.outlines.keys():
@@ -342,6 +489,7 @@ class KanaOutlines:
         glyf = font["glyf"]
         for name, glyph in self.outlines.items():
             glyf[name] = glyph
+        for name, glyph in self.outlines.items():
             glyph.recalcBounds(glyf)
             font["hmtx"][name] = (self.advances[name], getattr(glyph, "xMin", 0))
 
@@ -419,8 +567,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=Path(".font-sources"))
     parser.add_argument("--output", type=Path, default=Path(f"{POSTSCRIPT}.ttf"))
-    parser.add_argument("--original", action="store_true",
-                        help="Build the original 1.100 before loop and mark adjustments.")
+    revisions = parser.add_mutually_exclusive_group()
+    revisions.add_argument("--original", action="store_true",
+                           help="Build the original 1.100 before loop and mark adjustments.")
+    revisions.add_argument("--ticks-only", action="store_true",
+                           help="Build 1.110 with the loop proof and compact ticks.")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
 
@@ -430,12 +581,18 @@ def main():
 
     outlines = KanaOutlines(donor)
     outlines.populate()
+    version = "1.100"
     if not args.original:
+        version = "1.110"
         outlines.apply_loop_review()
         outlines.compact_dakuten()
+        if not args.ticks_only:
+            version = VERSION
+            outlines.refine_hiragana()
+            outlines.refine_katakana()
+            outlines.compose_kana()
     mapping = outlines.install(font)
     install_combining_support(font, mapping)
-    version = "1.100" if args.original else VERSION
     install_names(font, donor, version)
     font["head"].fontRevision = float(version)
     font["OS/2"].recalcUnicodeRanges(font)
