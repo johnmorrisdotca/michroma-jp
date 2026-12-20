@@ -21,7 +21,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Microma JP"
 POSTSCRIPT = "MicromaJP-Regular"
-VERSION = "1.202"
+VERSION = "1.203"
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -106,12 +106,12 @@ FU_STROKES = (
     "Q 1714 539 1751.5 481.5 Q 1789 424 1789 356 Q 1789 262 1714.5 189.5 "
     "Q 1640 117 1506 77 Q 1372 37 1195 37 Z"
 )
-# For each lower stroke, keep the two on-curve points on either side of
-# the inward flick. The contour and point numbers refer to the pinned source.
-# The original sweep, right terminal and all other strokes remain intact.
-FLICKS = {
-    "き": (1, 4, 11), "こ": (0, 4, 11), "に": (0, 4, 10),
-    "さ": (0, 4, 11), "た": (2, 4, 11),
+
+# Lower stroke contour, outer left point and start of the rising inner edge
+# in the pinned, spaced kana. The original right terminals stay in place.
+LOWER_TURNS = {
+    "き": (1, 4, 15), "こ": (0, 4, 15), "に": (0, 4, 14),
+    "さ": (0, 4, 15), "た": (2, 4, 15),
 }
 
 # Lower left corner of each accent in output units. All composed kana
@@ -244,20 +244,30 @@ def replace_contours(glyph, index, count, drawing):
     pen = TTGlyphPen(None)
     parse_path(drawing, pen)
     replacement = pen.glyph()
+    splice_contours(glyph, index, count, replacement.coordinates,
+                    replacement.flags, replacement.endPtsOfContours)
+
+
+def splice_contours(glyph, index, count, points, flags, ends):
     start = glyph.endPtsOfContours[index - 1] + 1 if index else 0
     end = glyph.endPtsOfContours[index + count - 1] + 1
-    shift = len(replacement.coordinates) - (end - start)
+    shift = len(points) - (end - start)
     glyph.coordinates = GlyphCoordinates(
-        list(glyph.coordinates[:start]) + list(replacement.coordinates)
+        list(glyph.coordinates[:start]) + list(points)
         + list(glyph.coordinates[end:])
     )
-    glyph.flags = glyph.flags[:start] + replacement.flags + glyph.flags[end:]
+    glyph.flags[start:end] = type(glyph.flags)("B", flags)
     glyph.endPtsOfContours = (
         glyph.endPtsOfContours[:index]
-        + [start + offset for offset in replacement.endPtsOfContours]
+        + [start + offset for offset in ends]
         + [shift + offset for offset in glyph.endPtsOfContours[index + count:]]
     )
     glyph.numberOfContours = len(glyph.endPtsOfContours)
+
+
+def contour_points(glyph, index):
+    start = glyph.endPtsOfContours[index - 1] + 1 if index else 0
+    return glyph.coordinates[start:glyph.endPtsOfContours[index] + 1]
 
 
 class KanaOutlines:
@@ -414,24 +424,6 @@ class KanaOutlines:
     def refine_hiragana(self):
         replace_contours(self.outlines[glyf_name(ord("り"))], 0, 1, RI_STROKES)
         replace_contours(self.outlines[glyf_name(ord("ふ"))], 0, 1, FU_STROKES)
-        for letter, (contour, outer, inner) in FLICKS.items():
-            glyph = self.outlines[glyf_name(ord(letter))]
-            start = glyph.endPtsOfContours[contour - 1] + 1 if contour else 0
-            a, b = start + outer, start + inner
-            if not (glyph.flags[a] & glyph.flags[b] & 1):
-                raise ValueError(f"Unexpected terminal points in {letter}")
-            # A clean horizontal cut across the entry, with no angled spur.
-            x1, y1 = glyph.coordinates[a]
-            x2, y2 = glyph.coordinates[b]
-            y = (y1 + y2) // 2
-            glyph.coordinates[a] = x1, y
-            glyph.coordinates[b] = x2, y
-            glyph.coordinates = GlyphCoordinates(
-                list(glyph.coordinates[:a+1]) + list(glyph.coordinates[b:])
-            )
-            del glyph.flags[a+1:b]
-            for i in range(contour, glyph.numberOfContours):
-                glyph.endPtsOfContours[i] -= b - a - 1
 
         # Keep the curves from the first point to the inner tangent.
         # Closing here removes only the part that turns back up.
@@ -455,16 +447,61 @@ class KanaOutlines:
             "M1160 59 V1661 H1365 V59 Z",
         )
 
-        # Keep the short return on オ. Drop the middle eight points of
-        # the foot, preserving the original stem and both other strokes.
-        glyph = self.outlines[glyf_name(ord("オ"))]
-        start = glyph.endPtsOfContours[0] + 2
-        glyph.coordinates = GlyphCoordinates(
-            list(glyph.coordinates[:start]) + list(glyph.coordinates[start + 8:])
-        )
-        del glyph.flags[start:start + 8]
-        for i in range(1, glyph.numberOfContours):
-            glyph.endPtsOfContours[i] -= 8
+    def match_latin_turns(self, font):
+        """Translate the quadratic descender curves from the pinned Latin outlines."""
+        latin = font["glyf"]
+        # The second contour of j includes its stem and both sides of the bend.
+        # Anchor the stem on the kana centreline. Only け has a longer foot.
+        j = latin["j"]
+        first = j.endPtsOfContours[0] + 1
+        source = j.coordinates[first:]
+        stem = (source[6][0] + source[7][0]) / 2
+        floor = source[0][1]
+        for letter, index, sx, sy in (
+            ("け", 0, 1, 1), ("ゖ", 0, 0.76, 0.76),
+            ("オ", 1, 1, 1), ("ォ", 1, 1, 1), ("ｵ", 1, 0.5, 0.94),
+        ):
+            glyph = self.outlines[glyf_name(ord(letter))]
+            old = contour_points(glyph, index)
+            top = max(y for x, y in old)
+            bottom = min(y for x, y in old)
+            centre = round(sum(x for x, y in old if y == top) / 2)
+            points = [(centre + round((x - stem) * sx), bottom + round((y - floor) * sy))
+                      for x, y in source]
+            for i in (6, 7):
+                points[i] = (points[i][0], top)
+            if letter in "けゖ":
+                left = min(x for x, y in old)
+                for i in (0, 1):
+                    points[i] = (left, points[i][1])
+            splice_contours(glyph, index, 1, points, j.flags[first:], [len(points) - 1])
+
+        # The first eleven points of g trace the outer and inner edges of
+        # its lower left bend. Extend their horizontal tangents into the
+        # existing upturn, keeping each kana's original end angle.
+        g = latin["g"]
+        bend = g.coordinates[:11]
+        for letter, (index, left, join) in LOWER_TURNS.items():
+            glyph = self.outlines[glyf_name(ord(letter))]
+            old = contour_points(glyph, index)
+            start = glyph.endPtsOfContours[index - 1] + 1 if index else 0
+            flags = glyph.flags[start:glyph.endPtsOfContours[index] + 1]
+            if not (flags[0] & flags[left] & flags[join] & 1):
+                raise ValueError(f"Unexpected lower stroke in {letter}")
+            dx = old[left][0] - bend[5][0]
+            dy = old[0][1] - bend[0][1]
+            points = [(x + dx, y + dy) for x, y in bend]
+            # Keep the tangent horizontal at the join. Ease the difference
+            # in stroke weight out to zero at the unmodified right terminal.
+            tip = next(i for i in range(join + 1, len(flags)) if flags[i] & 1)
+            lift = points[-1][1] - old[join][1]
+            for k, (x, y) in enumerate(old[join:], join):
+                if k < tip:
+                    y += round(lift * (tip - max(k, join + 1)) / (tip - join - 1))
+                points.append((x, y))
+            points.append(old[0])
+            new_flags = list(g.flags[:11]) + list(flags[join:]) + [flags[0]]
+            splice_contours(glyph, index, 1, points, new_flags, [len(points) - 1])
 
     def compose_kana(self):
         for letter, (left, bottom) in MARK_ORIGINS.items():
@@ -590,6 +627,7 @@ def main():
             version = VERSION
             outlines.refine_hiragana()
             outlines.refine_katakana()
+            outlines.match_latin_turns(font)
             outlines.compose_kana()
     mapping = outlines.install(font)
     install_combining_support(font, mapping)

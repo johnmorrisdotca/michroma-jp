@@ -41,11 +41,30 @@ def check_marks(font):
     assert (ticks.xMax - ticks.xMin, ticks.yMax - ticks.yMin) == (523, 354)
 
 
+def check_turns(font):
+    """Check the shape of both edges of each full-size bend relative to its start."""
+    def segment(letter, contour, offset, count):
+        coord, ends, flags = outline(font, font.getBestCmap()[ord(letter)])
+        start = (ends[contour - 1] + 1 if contour else 0) + offset
+        x0, y0 = coord[start]
+        return [
+            (coord[i][0] - x0, coord[i][1] - y0, flags[i] & 1)
+            for i in range(start, start + count)
+        ]
+
+    for c, index in (("け", 0), ("オ", 1), ("ォ", 1)):
+        # The straight portions differ in length. Both curves are identical.
+        for start in (2, 8):
+            assert segment(c, index, start, 4) == segment("j", 1, start, 4), c
+    for c, index in (("き", 1), ("こ", 0), ("に", 0), ("さ", 0), ("た", 2)):
+        assert segment(c, index, 0, 11) == segment("g", 0, 0, 11), c
+
+
 def compare_baseline(font, baseline):
     cmap = font.getBestCmap()
     assert cmap == baseline.getBestCmap()
     assert font.getGlyphOrder() == baseline.getGlyphOrder()
-    expected = set(MARKED) | set("ぃいきこさたにふりオカホ\u3099\u309b\uff9e")
+    expected = set(MARKED) | set("ぃいきけこさたにふりゖォオカホｵ\u3099\u309b\uff9e")
     changed = {
         chr(cp) for cp, name in cmap.items()
         if outline(font, name) != outline(baseline, name)
@@ -70,6 +89,7 @@ def main():
     for name in font.getGlyphOrder():
         assert outline(font, name) == outline(web, name), name
     check_marks(font)
+    check_turns(font)
     if args.baseline:
         compare_baseline(font, TTFont(args.baseline))
     print("TTF and WOFF2 match. All 58 marked forms share their base and shape correctly.")
