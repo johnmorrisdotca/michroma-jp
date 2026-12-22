@@ -70,6 +70,15 @@ def check_archive(folder, version):
     assert f'font-family: "{FAMILY}"' in css
     assert f'url("./fonts/{POSTSCRIPT}.woff2")' in css
     assert 'url("./fonts/MicromaJP-Bold.woff2")' in css and "font-weight: 700;" in css
+    single = [files[f"{weight}.css"].decode() for weight in (400, 700)]
+    assert "\n".join(single) == css
+    for weight, sheet in zip((400, 700), single, strict=True):
+        assert f"font-weight: {weight};" in sheet
+        assert package["exports"][f"./{weight}.css"] == f"./{weight}.css"
+    tester = files["examples/index.html"].decode()
+    for path in ("../index.css", "specimen.css", "specimen.js"):
+        assert f'"{path}"' in tester
+    assert package["main"] == package["style"]
     example = files["examples/ship.html"].decode()
     assert 'href="../index.css"' in example and f'font-family: "{FAMILY}"' in example
 
