@@ -1,5 +1,9 @@
 # Microma JP
 
+[![Latest GitHub release](https://img.shields.io/github/v/release/johnmorrisdotca/michroma-jp?label=release)](https://github.com/johnmorrisdotca/michroma-jp/releases/latest)
+[![Build checks](https://github.com/johnmorrisdotca/michroma-jp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/johnmorrisdotca/michroma-jp/actions/workflows/ci.yml)
+[![SIL Open Font License 1.1](https://img.shields.io/badge/license-OFL--1.1-176555)](NOTICE.md)
+
 Microma JP is a wide display typeface for ship names, hull markings and planetary labels. It pairs Michroma’s Latin letters with proportional hiragana and katakana.
 
 Microma JP は、船名や船体の表記、惑星名に使える横長のディスプレイ書体です。Michroma の欧文に、文字ごとに幅を調整したひらがなとカタカナを組み合わせています。
@@ -8,13 +12,24 @@ Microma JP は、船名や船体の表記、惑星名に使える横長のディ
 
 **[Download both weights / 両ウェイトをダウンロード](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.5.0/Microma-JP-1.5.0.zip)**
 
-**Regular · 1.5.0** &nbsp; [TTF](fonts/MicromaJP-Regular.ttf) &nbsp; [WOFF2](fonts/MicromaJP-Regular.woff2) &nbsp; [Changelog / 変更履歴](CHANGELOG.md)
-
-**Bold · 700** &nbsp; [TTF](fonts/MicromaJP-Bold.ttf) &nbsp; [WOFF2](fonts/MicromaJP-Bold.woff2) &nbsp; [All Bold glyphs / 太字の全字形](docs/characters/bold/README.md) &nbsp; [Compare weights / 太さの比較](studies/bold/README.md)
+**Regular · 1.5.0** &nbsp; **Bold · 1.5.0** &nbsp; [Bold glyphs / 太字の全字形](docs/characters/bold/README.md)
 
 **[Browse all 802 glyphs / 全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.5.0/docs/characters/README.md)** &nbsp; [Search 788 characters / 文字検索](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.5.0/docs/characters/index.csv)
 
-![Microma JP showing HORIZON and ホライズン, spacecraft names, Latin letters, numerals and kana](docs/examples.png)
+[![Type tester with AKATSUKI and あかつき in Bold and Regular](docs/specimen.png)](examples/README.md)
+
+## Try it / 試し書き
+
+Open `examples/index.html` in the extracted ZIP. Type your own text, compare the two weights, and try light or dark backgrounds. [See the examples and code](examples/README.md) for a boarding pass, a Tokyo clock and a ship marking.
+
+ZIP を展開し、`examples/index.html` を開いてください。お好きな文字を入力し、太さ・字間・背景色を変えて比較できます。[使用例とコード](examples/README.md)には搭乗券、東京の時計、船名の表示例があります。
+
+| Style | CSS weight | Web | Desktop |
+| --- | --- | --- | --- |
+| Regular | 400 | [WOFF2](fonts/MicromaJP-Regular.woff2) | [TTF](fonts/MicromaJP-Regular.ttf) |
+| Bold | 700 | [WOFF2](fonts/MicromaJP-Bold.woff2) | [TTF](fonts/MicromaJP-Bold.ttf) |
+
+[Full specimen / 書体見本](docs/examples.png) · [Compare weights / 太さの比較](studies/bold/README.md) · [Changelog / 変更履歴](CHANGELOG.md)
 
 ## Desktop / デスクトップ
 
@@ -37,6 +52,20 @@ Copy [index.css](index.css) and the [fonts](fonts/) folder together. Link the st
   font-family: "Microma JP", sans-serif;
   font-weight: 700;
 }
+```
+
+## npm and bundlers / パッケージで使う
+
+Install the package from the GitHub release, then import the stylesheet once in your app. [React, individual weight imports and Japanese fallback examples](examples/README.md).
+
+GitHub リリースからインストールし、アプリのエントリーファイルでスタイルシートを一度読み込んでください。[React、太さごとの読み込み、漢字用フォントの例](examples/README.md)もあります。
+
+```sh
+npm install https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.5.0/johnmorrisdotca-michroma-jp-1.5.0.tgz
+```
+
+```js
+import "@johnmorrisdotca/michroma-jp";
 ```
 
 ## Character coverage / 収録文字

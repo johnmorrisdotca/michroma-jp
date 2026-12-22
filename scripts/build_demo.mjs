@@ -67,9 +67,10 @@ if (problems.length) throw new Error(problems.join("\n"));
 
 mkdirSync(output, { recursive: true });
 for (const file of [
-  "index.css", "examples/ship.html", "OFL-Michroma.txt", "OFL-M-PLUS-2.txt",
+  "index.css", "400.css", "700.css", "OFL-Michroma.txt", "OFL-M-PLUS-2.txt",
   "fonts/MicromaJP-Regular.ttf", "fonts/MicromaJP-Bold.ttf",
   "fonts/MicromaJP-Regular.woff2", "fonts/MicromaJP-Bold.woff2",
+  "examples/index.html", "examples/specimen.css", "examples/specimen.js", "examples/ship.html",
   "demo/style.css", "demo/main.mjs",
 ]) {
   const target = join(output, file.replace(/^demo\//, ""));

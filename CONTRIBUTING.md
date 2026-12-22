@@ -50,14 +50,16 @@ files against the font.
 
 Run `pnpm build:demo` to build the static site in `dist/demo/` using the
 committed fonts and character index. The output includes its font downloads,
-licence notices and the ship example. The build uses the family frame from
+licence notices, the single-weight stylesheets and the pages in `examples/`.
+The demo links to those examples and does not repeat them. The build uses the family frame from
 the shared package. `pnpm check:demo` builds the site and compares the
 character grid with the generated Regular and Bold CSV indexes.
 
 ## デモ
 
 `pnpm build:demo` を実行すると、収録済みのフォントと文字一覧から
-`dist/demo/` にデモページを生成します。フォント、ライセンス文書、船名の使用例も出力します。
+`dist/demo/` にデモページを生成します。フォント、ライセンス文書、太さごとのスタイルシート、
+`examples/` のページも出力します。使用例はデモに書き写さず、リンクで開きます。
 ページの枠組みには共通パッケージを使っています。`pnpm check:demo` ではデモを生成し、
 ページの文字一覧を Regular と Bold の CSV と照合します。
 

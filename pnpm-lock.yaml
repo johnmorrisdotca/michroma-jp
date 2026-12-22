@@ -9,13 +9,13 @@ importers:
   .:
     devDependencies:
       '@johnmorrisdotca/kazoku-ui':
-        specifier: 1.3.3
-        version: 1.3.3
+        specifier: 1.9.0
+        version: 1.9.0
 
 packages:
 
-  '@johnmorrisdotca/kazoku-ui@1.3.3':
-    resolution: {integrity: sha512-nm/vsY5VTveaJS22noiSyaBuYiAdQ4sKHiwcE51B+1NC/vWc40+yGyyNtWCWHqX3VbKcQH4+WbXzRdCiNCDomQ==}
+  '@johnmorrisdotca/kazoku-ui@1.9.0':
+    resolution: {integrity: sha512-Q8Ee066wvrc521uUKaQZO2li/I1c2Ql0kr2t3NvzL++9F26bqrHuojvlgBlGNGFiInHy6thgyW9WRzAlUL+qNA==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -38,4 +38,4 @@ packages:
 
 snapshots:
 
-  '@johnmorrisdotca/kazoku-ui@1.3.3': {}
+  '@johnmorrisdotca/kazoku-ui@1.9.0': {}
