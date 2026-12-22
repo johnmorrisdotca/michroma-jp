@@ -26,7 +26,7 @@ POSTSCRIPT = "MicromaJP-Regular"
 ROOT = Path(__file__).resolve().parents[1]
 # OpenType stores a numeric revision separately from the release string.
 # Preserve it when only the package label changes.
-FONT_REVISION = 1.400
+FONT_REVISION = 1.500
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90
@@ -127,22 +127,26 @@ MARK_ORIGINS = {
     "じ": (1200, 1070), "ず": (1840, 690), "ぜ": (1870, 1740),
     "ぞ": (1710, 1690), "だ": (1780, 1510), "ぢ": (1790, 1610),
     "づ": (1780, 1490), "で": (1710, 670), "ど": (1530, 1520),
-    "ば": (1875, 1520), "ぱ": (1890, 1520), "び": (1840, 1420),
-    "ぴ": (1780, 1430), "ぶ": (1950, 1390), "ぷ": (1840, 1480),
-    "べ": (1660, 1050), "ぺ": (1580, 1120), "ぼ": (1720, 1700),
-    "ぽ": (1700, 1700), "ゔ": (1640, 1510), "ゞ": (1420, 1090),
+    "ば": (1875, 1520), "び": (1840, 1420), "ぶ": (1950, 1390),
+    "べ": (1660, 1050), "ぼ": (1720, 1700),
+    "ゔ": (1640, 1510), "ゞ": (1420, 1090),
     "ガ": (1690, 1510), "ギ": (1800, 1520), "グ": (1790, 1590),
     "ゲ": (1770, 1500), "ゴ": (1640, 1660), "ザ": (1850, 1760),
     "ジ": (1770, 1490), "ズ": (1530, 1640), "ゼ": (1830, 1520),
     "ゾ": (1720, 1680), "ダ": (1790, 1600), "ヂ": (1800, 1740),
     "ヅ": (1720, 1680), "デ": (1730, 1690), "ド": (1140, 1090),
-    "バ": (1740, 1300), "パ": (1660, 1360), "ビ": (1490, 1550),
-    "ピ": (1430, 1460), "ブ": (1680, 1620), "プ": (1560, 1620),
-    "ベ": (1660, 1050), "ペ": (1580, 1120), "ボ": (1810, 1540),
-    "ポ": (1680, 1540), "ヴ": (1580, 1500), "ヷ": (1590, 1630),
+    "バ": (1740, 1300), "ビ": (1490, 1550), "ブ": (1680, 1620),
+    "ベ": (1660, 1050), "ボ": (1810, 1540),
+    "ヴ": (1580, 1500), "ヷ": (1590, 1630),
     "ヸ": (2080, 570), "ヹ": (1780, 1630), "ヺ": (1690, 1640),
     "ヾ": (1400, 1140),
 }
+
+# Use the same anchor for both marks on each base.
+MARK_ORIGINS.update({
+    circle: MARK_ORIGINS[ticks]
+    for ticks, circle in zip("ばびぶべぼバビブベボ", "ぱぴぷぺぽパピプペポ", strict=True)
+})
 
 # The review proof moves existing points after spacing. The first number
 # in each run indexes the pinned 1.1.0 outline. Keep the original curves,
@@ -681,19 +685,71 @@ class KanaOutlines:
 
         self.fit_hiragana_bars()
 
-    def compose_kana(self):
+    def fit_handakuten(self, thickness):
+        """Centre a round handakuten in the dakuten box at the same height."""
+        ticks = self.outlines[glyf_name(0x3099)]
+        ticks.recalcBounds({})
+        diameter = ticks.yMax - ticks.yMin
+        left = (ticks.xMin + ticks.xMax - diameter) // 2
+
+        def draw(pen):
+            # Eight quadratic arcs per edge with opposite winding for the opening.
+            for inset, direction in ((0, 1), (thickness, -1)):
+                radius = diameter/2 - inset
+                cx, cy = left + diameter/2, ticks.yMin + diameter/2
+                diagonal = radius / 2**0.5
+                tangent = radius * (2**0.5 - 1)
+                x, y = radius, 0
+                pen.moveTo((cx + x, cy))
+                for _ in range(4):
+                    def point(u, v):
+                        return cx + (x*u + y*v)/radius, cy + direction*(y*u - x*v)/radius
+                    pen.qCurveTo(point(radius, tangent), point(diagonal, diagonal))
+                    pen.qCurveTo(point(tangent, radius), point(0, radius))
+                    x, y = y, -x
+                pen.closePath()
+
+        self.add("\u309a", draw, advance=0)
+        ring = self.outlines[glyf_name(0x309A)]
+        ring.recalcBounds({})
+
+        # Spacing and halfwidth marks inherit the same two contours.
+        for c, reference in (("゜", "゛"), ("ﾟ", "ﾞ")):
+            ref = self.outlines[glyf_name(ord(reference))]
+            ref.recalcBounds({})
+            offset = Transform(dx=ref.xMin-ticks.xMin, dy=ref.yMin-ticks.yMin)
+            name = glyf_name(ord(c))
+            self.add(c, lambda pen: self.existing_shape(pen, "\u309a", offset),
+                     self.advances[name])
+
+        # Preserve the small Ainu base and the centre of its original mark.
+        pu = self.outlines["ainuSmallPu"]
+        first = pu.numberOfContours - 2
+        old = pu.coordinates[pu.endPtsOfContours[first-1]+1:]
+        mid = sum(x_span(old)) / 2
+        floor = min(y for _, y in old)
+        cx = (ring.xMin + ring.xMax) / 2
+        points = [(round(mid + .75*(x-cx)), round(floor + .75*(y-ring.yMin)))
+                  for x, y in ring.coordinates]
+        splice_contours(pu, first, 2, points, ring.flags, ring.endPtsOfContours)
+
+    def compose_kana(self, *, ha_lift=0):
+        ticks = self.outlines[glyf_name(0x3099)]
+        mark_width = ticks.xMax - ticks.xMin
         for letter, (left, bottom) in MARK_ORIGINS.items():
             base, mark = unicodedata.normalize("NFD", letter)
+            if base == "は":
+                bottom += ha_lift
             base_name, mark_name = (glyf_name(ord(c)) for c in (base, mark))
             accent = self.outlines[mark_name]
             accent.recalcBounds({})
             pen = TTGlyphPen(self.outlines)
             pen.addComponent(base_name, Transform())
-            pen.addComponent(mark_name, Transform(dx=left - accent.xMin, dy=bottom - accent.yMin))
+            pen.addComponent(mark_name, Transform(dx=left - ticks.xMin, dy=bottom - ticks.yMin))
             name = glyf_name(ord(letter))
             self.outlines[name] = pen.glyph()
             self.advances[name] = max(
-                self.advances[base_name], left + accent.xMax - accent.xMin + 140
+                self.advances[base_name], left + mark_width + 140
             )
 
     def install(self, font):
@@ -893,6 +949,7 @@ def main():
             outlines.refine_hiragana()
             outlines.refine_katakana()
             outlines.match_latin_turns(font)
+            outlines.fit_handakuten(thickness=76)
             outlines.compose_kana()
             capital_sharp_s(font)
             double_graves(font)

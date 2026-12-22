@@ -71,8 +71,37 @@ def check_marks(font, path=TTF):
     for letter, count in (("り", 2), ("ふ", 4)):
         assert font["glyf"][cmap[ord(letter)]].numberOfContours == count, letter
     ticks = font["glyf"][cmap[0x3099]]
-    size = (647, 403) if font["OS/2"].usWeightClass == 700 else (523, 354)
+    bold = font["OS/2"].usWeightClass == 700
+    size = (647, 403) if bold else (523, 354)
     assert (ticks.xMax - ticks.xMin, ticks.yMax - ticks.yMin) == size
+    diameter = size[1]
+    thickness = 117 if bold else 76
+    for cp in (0x3099, 0x309B, 0xFF9E):
+        ticks, ring = (font["glyf"][cmap[n]] for n in (cp, cp + 1))
+        assert (ticks.yMin, ticks.yMax) == (ring.yMin, ring.yMax)
+        assert abs(ticks.xMin + ticks.xMax - ring.xMin - ring.xMax) <= 1
+        assert ring.xMax - ring.xMin == ring.yMax - ring.yMin == diameter
+        assert ring.numberOfContours == 2
+        inner = ring.coordinates[ring.endPtsOfContours[0] + 1:]
+        for axis, lo, hi in ((0, ring.xMin, ring.xMax), (1, ring.yMin, ring.yMax)):
+            values = [pt[axis] for pt in inner]
+            assert min(values) - lo == hi - max(values) == thickness
+
+    for voiced, semi in zip("ばびぶべぼバビブベボ", "ぱぴぷぺぽパピプペポ", strict=True):
+        a, b = cmap[ord(voiced)], cmap[ord(semi)]
+        first, second = (font["glyf"][name].components[1] for name in (a, b))
+        assert (first.x, first.y) == (second.x, second.y), semi
+        assert font["hmtx"][a][0] == font["hmtx"][b][0], semi
+
+    buf = hb.Buffer()
+    buf.add_str("ㇷ゚")
+    buf.guess_segment_properties()
+    hb.shape(shaper, buf)
+    assert [g.codepoint for g in buf.glyph_infos] == [font.getGlyphID("ainuSmallPu")]
+    coords, ends, _ = outline(font, "ainuSmallPu")
+    outer = coords[ends[-3] + 1:ends[-2] + 1]
+    for axis in zip(*outer):
+        assert abs(max(axis) - min(axis) - diameter * 0.75) <= 1
 
 
 def check_turns(font):
@@ -180,7 +209,7 @@ def compare_baseline(font, baseline):
     cmap = font.getBestCmap()
     assert cmap == baseline.getBestCmap()
     assert font.getGlyphOrder() == baseline.getGlyphOrder()
-    expected = set(MARKED) | set("ぃいかきけこさせたにふりゕゖォオカセヒホモヵㇶㇹｫｵｶｾﾋﾎﾓ\u3099\u309b\uff9e")
+    expected = set(MARKED) | set("ぃいかきけこさせたにふりゕゖォオカセヒホモヵㇶㇹｫｵｶｾﾋﾎﾓ\u3099\u309a\u309b\u309c\uff9e\uff9f")
     expected.update(DOUBLE_GRAVES + "ẞ")
     changed = {
         chr(cp) for cp, name in cmap.items()

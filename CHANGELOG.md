@@ -2,8 +2,13 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-22
+
 - Added Microma JP Bold (700) for all 788 characters and 802 glyphs in Regular, with desktop and web fonts, CSS and character sheets.
 - Regular と同じ 788 文字・802 字形を収録した Microma JP Bold（700）を追加しました。デスクトップ用・ウェブ用フォント、CSS、全字形一覧を用意しました。
+
+- Made the handakuten round in both weights. It now matches the height and centre of the dakuten on ぱぴぷぺぽ and パピプペポ. Updated the combining, spacing, halfwidth and Ainu forms too.
+- 両ウェイトの半濁点を正円にし、ぱぴぷぺぽ・パピプペポで濁点と高さと中心を揃えました。結合文字、単独の記号、半角カナ、アイヌ語用の小書きカナにも反映しました。
 
 ## [1.4.0] - 2026-12-20
 
@@ -31,6 +36,7 @@
 - Added hiragana, katakana and Japanese punctuation to Michroma. Released the desktop and web fonts.
 - Michroma にひらがな、カタカナ、和文約物を追加しました。デスクトップ用とウェブ用のフォントを公開しました。
 
+[1.5.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.5.0
 [1.4.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.4.0
 [1.3.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.3.0
 [1.2.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.2.0

@@ -375,7 +375,9 @@ def japanese(font, cache):
     for i in (10, 11, 12):
         x, y = mo.coordinates[i]
         mo.coordinates[i] = x-1, y
-    kana.compose_kana()
+    kana.fit_handakuten(thickness=117)
+    # Clear the wider upright of は with either mark.
+    kana.compose_kana(ha_lift=88)
     for name, g in shapes.items():
         latin_glyphs[name] = g
     for name, g in shapes.items():

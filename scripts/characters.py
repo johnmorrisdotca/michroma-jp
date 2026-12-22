@@ -156,7 +156,7 @@ def main():
         guide = (dest / "README.md").read_text(encoding="utf-8")
         home = (ROOT / "README.md").read_text(encoding="utf-8")
         version = package_version()
-        for suffix in (() if args.bold else (".pdf", "-PNG.zip")):
+        for suffix in (".pdf", "-PNG.zip"):
             asset = f"/releases/download/v{version}/Microma-JP-{version}-characters{suffix}"
             if asset not in guide:
                 raise SystemExit(f"Update the character reference download link for {asset}.")

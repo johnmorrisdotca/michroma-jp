@@ -4,17 +4,19 @@ Microma JP is a wide display typeface for ship names, hull markings and planetar
 
 Microma JP は、船名や船体の表記、惑星名に使える横長のディスプレイ書体です。Michroma の欧文に、文字ごとに幅を調整したひらがなとカタカナを組み合わせています。
 
-**Regular · 1.4.0** &nbsp; [TTF](fonts/MicromaJP-Regular.ttf) &nbsp; [WOFF2](fonts/MicromaJP-Regular.woff2) &nbsp; [Changelog / 変更履歴](CHANGELOG.md)
+**[Download both weights / 両ウェイトをダウンロード](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.5.0/Microma-JP-1.5.0.zip)**
+
+**Regular · 1.5.0** &nbsp; [TTF](fonts/MicromaJP-Regular.ttf) &nbsp; [WOFF2](fonts/MicromaJP-Regular.woff2) &nbsp; [Changelog / 変更履歴](CHANGELOG.md)
 
 **Bold · 700** &nbsp; [TTF](fonts/MicromaJP-Bold.ttf) &nbsp; [WOFF2](fonts/MicromaJP-Bold.woff2) &nbsp; [All Bold glyphs / 太字の全字形](docs/characters/bold/README.md) &nbsp; [Compare weights / 太さの比較](studies/bold/README.md)
 
-**[Browse all 802 glyphs / 全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.4.0/docs/characters/README.md)** &nbsp; [Search 788 characters / 文字検索](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.4.0/docs/characters/index.csv)
+**[Browse all 802 glyphs / 全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.5.0/docs/characters/README.md)** &nbsp; [Search 788 characters / 文字検索](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.5.0/docs/characters/index.csv)
 
 ![Microma JP showing HORIZON and ホライズン, spacecraft names, Latin letters, numerals and kana](docs/examples.png)
 
 ## Desktop / デスクトップ
 
-Download **[MicromaJP-Regular.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.4.0/fonts/MicromaJP-Regular.ttf)**. Install [MicromaJP-Bold.ttf](fonts/MicromaJP-Bold.ttf) alongside Regular to use both weights under **Microma JP**.
+Download **[MicromaJP-Regular.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.5.0/fonts/MicromaJP-Regular.ttf)**. Install [MicromaJP-Bold.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.5.0/fonts/MicromaJP-Bold.ttf) alongside Regular to use both weights under **Microma JP**.
 
 両方の TTF ファイルをインストールし、アプリのフォント一覧で **Microma JP** の Regular または Bold を選んでください。
 
