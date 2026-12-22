@@ -23,7 +23,7 @@ def outline(font, name):
     return font["glyf"][name].getCoordinates(font["glyf"])
 
 
-def check_latin(font):
+def check_latin(font, path=TTF):
     cmap, glyf = font.getBestCmap(), font["glyf"]
     sharp = cmap[ord("ẞ")]
     cap = glyf[sharp]
@@ -31,7 +31,7 @@ def check_latin(font):
     assert font["hmtx"][sharp] == font["hmtx"]["B"]
     assert outline(font, sharp) != outline(font, ".notdef")
 
-    shaper = hb.Font(hb.Face(TTF.read_bytes()))
+    shaper = hb.Font(hb.Face(path.read_bytes()))
     for letter in DOUBLE_GRAVES:
         name = cmap[ord(letter)]
         decomposed = unicodedata.normalize("NFD", letter)
@@ -53,8 +53,8 @@ def check_latin(font):
             assert [g.codepoint for g in buf.glyph_infos] == [font.getGlyphID(name)], text
 
 
-def check_marks(font):
-    shaper = hb.Font(hb.Face(TTF.read_bytes()))
+def check_marks(font, path=TTF):
+    shaper = hb.Font(hb.Face(path.read_bytes()))
     cmap = font.getBestCmap()
     assert len(MARKED) == 58
     for letter, pair in MARKED.items():
@@ -71,7 +71,8 @@ def check_marks(font):
     for letter, count in (("り", 2), ("ふ", 4)):
         assert font["glyf"][cmap[ord(letter)]].numberOfContours == count, letter
     ticks = font["glyf"][cmap[0x3099]]
-    assert (ticks.xMax - ticks.xMin, ticks.yMax - ticks.yMin) == (523, 354)
+    size = (647, 403) if font["OS/2"].usWeightClass == 700 else (523, 354)
+    assert (ticks.xMax - ticks.xMin, ticks.yMax - ticks.yMin) == size
 
 
 def check_turns(font):
@@ -194,6 +195,59 @@ def compare_baseline(font, baseline):
     print(f"{len(changed)} changed outlines and {len(widths)} changed advances against 1.1.0.")
 
 
+def check_bold(regular):
+    from fontTools.pens.areaPen import AreaPen
+
+    path = TTF.with_name("MicromaJP-Bold.ttf")
+    bold = TTFont(path, checkChecksums=2)
+    web = TTFont(path.with_suffix(".woff2"), checkChecksums=2)
+    for face in (bold, web):
+        assert face.getBestCmap() == regular.getBestCmap()
+        assert face.getGlyphOrder() == regular.getGlyphOrder()
+        assert face["name"].getDebugName(1) == regular["name"].getDebugName(1)
+        assert face["name"].getDebugName(2) == "Bold"
+        assert face["name"].getDebugName(5) == "Version " + package_version()
+        assert face["name"].getDebugName(6) == "MicromaJP-Bold"
+        assert face["OS/2"].usWeightClass == 700 and face["head"].macStyle & 1
+        assert face["OS/2"].fsSelection & 96 == 32
+        assert face["head"].unitsPerEm == regular["head"].unitsPerEm
+        assert face["hmtx"].metrics == bold["hmtx"].metrics
+    regular_set, bold_set = regular.getGlyphSet(), bold.getGlyphSet()
+    for name in bold.getGlyphOrder():
+        assert outline(bold, name) == outline(web, name), name
+        # Zero-width combining marks must stay zero-width. Include unencoded
+        # alternatives and ligatures when checking the increase in ink.
+        assert bool(bold["hmtx"][name][0]) == bool(regular["hmtx"][name][0]), name
+        if regular["glyf"][name].numberOfContours:
+            light, heavy = AreaPen(regular_set), AreaPen(bold_set)
+            regular_set[name].draw(light)
+            bold_set[name].draw(heavy)
+            assert abs(heavy.value) > abs(light.value), name
+
+    check_latin(bold, path)
+    check_marks(bold, path)
+    check_variants(bold)
+    check_turns(bold)
+    check_bars(bold)
+    for c in "HIWNO":
+        old, new = regular["glyf"][c], bold["glyf"][c]
+        assert (old.yMin, old.yMax) == (new.yMin, new.yMax), c
+    # A matching g curve alone is insufficient if the inner lip flattens.
+    bend = bold["glyf"]["g"].coordinates
+    assert bend[5][1] - bend[10][1] >= 140
+    assert bend[6][1] == bend[5][1]
+    assert bold["glyf"]["y"].numberOfContours == 1
+    shaper = hb.Font(hb.Face(path.read_bytes()))
+    buf = hb.Buffer()
+    buf.add_str("ya")
+    buf.guess_segment_properties()
+    hb.shape(shaper, buf)
+    advance = buf.glyph_positions[0].x_advance
+    assert advance < bold["hmtx"]["y"][0]
+    assert advance + bold["glyf"]["a"].xMin > bold["glyf"]["y"].xMax
+    print("Bold matches Regular coverage. Both formats preserve the shared turns and marks.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path, help="Optional reference TTF from v1.1.0")
@@ -215,6 +269,7 @@ def main():
     check_turns(font)
     check_variants(font)
     check_bars(font)
+    check_bold(font)
     if args.baseline:
         compare_baseline(font, TTFont(args.baseline))
     print("TTF and WOFF2 match. All 58 marked forms share their base and shape correctly.")

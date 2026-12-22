@@ -54,16 +54,22 @@ def check_archive(folder, version):
     package = json.loads(files["package.json"])
     assert package["version"] == version
     for file in ("OFL-Michroma.txt", "OFL-M-PLUS-2.txt", "NOTICE.md", "index.css",
+                 "fonts/MicromaJP-Bold.woff2", "fonts/MicromaJP-Bold.ttf",
                  "fonts/MicromaJP-Regular.woff2", "fonts/MicromaJP-Regular.ttf"):
         assert files[file] == (ROOT / file).read_bytes(), file
     assert set(files) == {"package.json", "README.md", *package["files"]}
     assert package["license"] == "OFL-1.1"
     assert package["style"] == package["exports"]["."] == "./index.css"
+    for style in ("Regular", "Bold"):
+        for suffix in ("ttf", "woff2"):
+            path = f"./fonts/MicromaJP-{style}.{suffix}"
+            assert package["exports"][path] == path
     for target in package["exports"].values():
         assert target.removeprefix("./") in files, target
     css = files["index.css"].decode()
     assert f'font-family: "{FAMILY}"' in css
     assert f'url("./fonts/{POSTSCRIPT}.woff2")' in css
+    assert 'url("./fonts/MicromaJP-Bold.woff2")' in css and "font-weight: 700;" in css
     example = files["examples/ship.html"].decode()
     assert 'href="../index.css"' in example and f'font-family: "{FAMILY}"' in example
 
@@ -75,7 +81,10 @@ def check_build(folder):
                    cwd=ROOT, check=True)
     subprocess.run([sys.executable, "-m", "fontTools.ttLib.woff2", "compress", "-o", web, desktop],
                    cwd=ROOT, check=True)
-    for file in (desktop, web):
+    bold = folder / "MicromaJP-Bold.ttf"
+    subprocess.run([sys.executable, "scripts/build_bold.py", "--output", bold],
+                   cwd=ROOT, check=True)
+    for file in (desktop, web, bold, bold.with_suffix(".woff2")):
         assert file.read_bytes() == (ROOT / "fonts" / file.name).read_bytes(), file.name
 
 
@@ -85,4 +94,4 @@ if __name__ == "__main__":
     with TemporaryDirectory() as temp:
         check_archive(Path(temp), release)
         check_build(Path(temp))
-    print(f"{FAMILY} {release} labels and archive verified. Both fonts rebuild byte for byte.")
+    print(f"{FAMILY} {release} labels and archive verified. All four files rebuild byte for byte.")

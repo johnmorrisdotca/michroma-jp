@@ -4,6 +4,8 @@
 
 [PDF · 11 pages / 全11ページ](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.4.0/Microma-JP-1.4.0-characters.pdf) · [PNG · ZIP / 画像一式](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.4.0/Microma-JP-1.4.0-characters-PNG.zip)
 
+[Bold · 700 / 太字](bold/README.md)
+
 ## Index
 
 **788 Unicode characters · 802 glyphs**

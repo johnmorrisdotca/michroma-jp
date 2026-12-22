@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Added Microma JP Bold (700) for all 788 characters and 802 glyphs in Regular, with desktop and web fonts, CSS and character sheets.
+- Regular と同じ 788 文字・802 字形を収録した Microma JP Bold（700）を追加しました。デスクトップ用・ウェブ用フォント、CSS、全字形一覧を用意しました。
+
 ## [1.4.0] - 2026-12-20
 
 - Added a capital ẞ and restored the double grave accents on Ȁ ȁ Ȅ ȅ Ȉ ȉ Ȍ ȍ Ȑ ȑ Ȕ ȕ. Adjusted the spacing of ẞ, Ȉ and ȉ.

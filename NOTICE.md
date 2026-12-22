@@ -14,6 +14,6 @@ TTF・WOFF2 ファイルを再配布する際は、以下の二つのライセ�
 
 2. [M PLUS 2](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mplus2) · Copyright 2021 The M+ FONTS Project Authors · [OFL-M-PLUS-2.txt](OFL-M-PLUS-2.txt)
 
-   The build adapts kana and Japanese punctuation from weight 425. It changes proportions, stroke endings, spacing and the placement of voicing marks.
+   The build adapts kana and Japanese punctuation from weight 425 for Regular and 725 for Bold. It changes proportions, stroke endings, spacing and the placement of voicing marks.
 
-   ウェイト425の仮名と和文約物をもとに、縦横の比率、画の終わり、字間、濁点・半濁点の位置を調整しています。
+   Regular にはウェイト425、Bold にはウェイト725の仮名と和文約物をもとに、縦横の比率、画の終わり、字間、濁点・半濁点の位置を調整しています。

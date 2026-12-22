@@ -91,13 +91,14 @@ def sheet(font, number, title, entries):
     height = end + 40
     count = f'{len(entries)} {"characters" if encoded else "glyphs"}'
     rules = "".join(f"M{MARGIN} {y}h{WIDTH-2*MARGIN}" for y in range(HEADER, end + 1, ROW))
+    style = font["name"].getDebugName(2).upper()
     return "\n".join([
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
         f'viewBox="0 0 {WIDTH} {height}" fill="{INK}" font-family="monospace" text-anchor="middle">',
         f'<title>{FAMILY} · {title} · {count}</title>',
         f'<rect width="{WIDTH}" height="{height}" fill="{PAPER}"/>',
         f'<rect width="{WIDTH}" height="{HEADER - 16}"/>',
-        heading(font, f"MICROMA JP   /   REGULAR {package_version()}", 20, 51, ORANGE),
+        heading(font, f"MICROMA JP   /   {style} {package_version()}", 20, 51, ORANGE),
         heading(font, title, 50, 121, PAPER),
         f'<text x="1040" y="52" fill="{ORANGE}" font-size="21" text-anchor="end">'
         f'{number:02} / {len(SHEETS):02}</text>',
@@ -142,17 +143,20 @@ def generate(font):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check the committed reference.")
+    parser.add_argument("--bold", action="store_true", help="Use the Bold companion")
     args = parser.parse_args()
-    font = TTFont(ROOT / "fonts" / f"{POSTSCRIPT}.ttf")
+    dest = DEST / "bold" if args.bold else DEST
+    postscript = "MicromaJP-Bold" if args.bold else POSTSCRIPT
+    font = TTFont(ROOT / "fonts" / f"{postscript}.ttf")
     pages = dict(generate(font))
     if args.check:
-        existing = {file.name for file in DEST.glob("*.svg")}
+        existing = {file.name for file in dest.glob("*.svg")}
         if existing != pages.keys() - {"index.csv"}:
             raise SystemExit("Check for missing or obsolete character sheets.")
-        guide = (DEST / "README.md").read_text(encoding="utf-8")
+        guide = (dest / "README.md").read_text(encoding="utf-8")
         home = (ROOT / "README.md").read_text(encoding="utf-8")
         version = package_version()
-        for suffix in (".pdf", "-PNG.zip"):
+        for suffix in (() if args.bold else (".pdf", "-PNG.zip")):
             asset = f"/releases/download/v{version}/Microma-JP-{version}-characters{suffix}"
             if asset not in guide:
                 raise SystemExit(f"Update the character reference download link for {asset}.")
@@ -164,12 +168,12 @@ def main():
             if f"{total} glyphs" not in text or str(mapped) not in text:
                 raise SystemExit("Update the character and glyph counts in both READMEs.")
         for name, content in pages.items():
-            if (DEST / name).read_text(encoding="utf-8") != content or f"({name})" not in guide:
+            if (dest / name).read_text(encoding="utf-8") != content or f"({name})" not in guide:
                 raise SystemExit(f"Update docs/characters/{name} and its reference link.")
     else:
-        DEST.mkdir(parents=True, exist_ok=True)
+        dest.mkdir(parents=True, exist_ok=True)
         for name, content in pages.items():
-            (DEST / name).write_text(content, encoding="utf-8")
+            (dest / name).write_text(content, encoding="utf-8")
     print(f"{len(font.getBestCmap())} characters and {len(font.getGlyphOrder())} glyphs covered.")
 
 

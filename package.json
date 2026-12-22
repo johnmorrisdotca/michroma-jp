@@ -16,12 +16,16 @@
     "./index.css": "./index.css",
     "./fonts/MicromaJP-Regular.ttf": "./fonts/MicromaJP-Regular.ttf",
     "./fonts/MicromaJP-Regular.woff2": "./fonts/MicromaJP-Regular.woff2",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./fonts/MicromaJP-Bold.ttf": "./fonts/MicromaJP-Bold.ttf",
+    "./fonts/MicromaJP-Bold.woff2": "./fonts/MicromaJP-Bold.woff2"
   },
   "files": [
     "index.css",
     "fonts/MicromaJP-Regular.ttf",
     "fonts/MicromaJP-Regular.woff2",
+    "fonts/MicromaJP-Bold.ttf",
+    "fonts/MicromaJP-Bold.woff2",
     "OFL-Michroma.txt",
     "OFL-M-PLUS-2.txt",
     "NOTICE.md",
@@ -33,9 +37,9 @@
     "docs/examples.png"
   ],
   "scripts": {
-    "build": "python scripts/build_font.py --output fonts/MicromaJP-Regular.ttf && python -m fontTools.ttLib.woff2 compress -o fonts/MicromaJP-Regular.woff2 fonts/MicromaJP-Regular.ttf",
+    "build": "python scripts/build_font.py --output fonts/MicromaJP-Regular.ttf && python -m fontTools.ttLib.woff2 compress -o fonts/MicromaJP-Regular.woff2 fonts/MicromaJP-Regular.ttf && python scripts/build_bold.py",
     "test": "python scripts/check_font.py",
     "test:package": "python scripts/check_package.py",
-    "check": "pnpm test && pnpm test:package && python scripts/characters.py --check"
+    "check": "pnpm test && pnpm test:package && python scripts/characters.py --check && python scripts/characters.py --bold --check"
   }
 }

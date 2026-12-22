@@ -10,8 +10,14 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 python scripts/build_font.py --output fonts/MicromaJP-Regular.ttf
 python -m fontTools.ttLib.woff2 compress -o fonts/MicromaJP-Regular.woff2 fonts/MicromaJP-Regular.ttf
+python scripts/build_bold.py
 python scripts/check_font.py
 ```
+
+Bold uses the built Regular font, the pinned M PLUS 2 variable font and the
+drawings in `scripts/bold_drawings.py`. Run `python scripts/characters.py --bold`
+to update its character sheets. To refresh the PNG proofs, install Inkscape
+and run `python studies/bold/build.py` from the repository root.
 
 ## Checking changes
 
