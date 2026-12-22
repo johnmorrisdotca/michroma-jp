@@ -4,6 +4,8 @@ Microma JP is a wide display typeface for ship names, hull markings and planetar
 
 Microma JP は、船名や船体の表記、惑星名に使える横長のディスプレイ書体です。Michroma の欧文に、文字ごとに幅を調整したひらがなとカタカナを組み合わせています。
 
+**[Try Microma JP in the demo / デモで Microma JP を試す](https://johnmorrisdotca.github.io/michroma-jp/)**
+
 **[Download both weights / 両ウェイトをダウンロード](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.5.0/Microma-JP-1.5.0.zip)**
 
 **Regular · 1.5.0** &nbsp; [TTF](fonts/MicromaJP-Regular.ttf) &nbsp; [WOFF2](fonts/MicromaJP-Regular.woff2) &nbsp; [Changelog / 変更履歴](CHANGELOG.md)

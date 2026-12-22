@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Added a bilingual demo with a type tester, a searchable character grid and font downloads.
+- 書体を試したり、収録文字を検索したり、フォントをダウンロードしたりできる英語と日本語のデモを追加しました。
+
 ## [1.5.0] - 2026-12-22
 
 - Added Microma JP Bold (700) for all 788 characters and 802 glyphs in Regular, with desktop and web fonts, CSS and character sheets.

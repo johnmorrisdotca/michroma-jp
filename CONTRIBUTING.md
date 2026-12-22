@@ -46,6 +46,21 @@ and writes the searchable CSV. If coverage changes, update the sheet ranges,
 the index and the totals in both READMEs. `pnpm check` verifies the generated
 files against the font.
 
+## Demo
+
+Run `pnpm build:demo` to build the static site in `dist/demo/` using the
+committed fonts and character index. The output includes its font downloads,
+licence notices and the ship example. The build uses the family frame from
+the shared package. `pnpm check:demo` builds the site and compares the
+character grid with the generated Regular and Bold CSV indexes.
+
+## デモ
+
+`pnpm build:demo` を実行すると、収録済みのフォントと文字一覧から
+`dist/demo/` にデモページを生成します。フォント、ライセンス文書、船名の使用例も出力します。
+ページの枠組みには共通パッケージを使っています。`pnpm check:demo` ではデモを生成し、
+ページの文字一覧を Regular と Bold の CSV と照合します。
+
 ## Versions
 
 Use `MAJOR.MINOR.PATCH` in `package.json`. The build reads it for the font

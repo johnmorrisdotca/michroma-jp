@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!--family:head-->
+  <link rel="stylesheet" href="family.css">
+  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.mjs"></script>
+</head>
+<body>
+  <header class="top page-width">
+    <!--frame:header-->
+    <kazoku-language-picker languages="en ja" address storage="michroma-jp.page.lang"></kazoku-language-picker>
+  </header>
+
+  <main>
+    <section aria-labelledby="title">
+      <div class="intro-copy">
+        <h1 id="title">Microma JP</h1>
+        <p data-say="intro"></p>
+        <div class="choices">
+          <a href="#use" class="fam-button" data-primary="true" data-say="download"></a>
+          <a href="#characters" class="fam-button" data-say="browse"></a>
+        </div>
+      </div>
+
+      <div class="tester">
+        <label for="specimen" data-say="try"></label>
+        <textarea id="specimen" spellcheck="false" rows="2">HORIZON
+ホライズン</textarea>
+        <div class="tester-controls">
+          <div class="choices" role="group" data-label="samples">
+            <button type="button" class="fam-button" data-sample="ship" data-say="ship" aria-pressed="true"></button>
+            <button type="button" class="fam-button" data-sample="planet" data-say="planet" aria-pressed="false"></button>
+            <button type="button" class="fam-button" data-sample="hiragana" data-say="hiragana" aria-pressed="false"></button>
+            <button type="button" class="fam-button" data-sample="katakana" data-say="katakana" aria-pressed="false"></button>
+            <button type="button" class="fam-button" data-sample="numbers" data-say="numbers" aria-pressed="false"></button>
+          </div>
+          <div class="settings">
+            <div class="fam-row">
+              <span id="size-label" data-say="size"></span>
+              <div class="choices" role="group" aria-labelledby="size-label">
+                <button type="button" class="fam-button" data-size="24" aria-pressed="false">24 px</button>
+                <button type="button" class="fam-button" data-size="40" aria-pressed="true">40 px</button>
+                <button type="button" class="fam-button" data-size="56" aria-pressed="false">56 px</button>
+                <button type="button" class="fam-button" data-size="80" aria-pressed="false">80 px</button>
+              </div>
+            </div>
+            <div class="fam-row">
+              <span id="weight-label" data-say="weight"></span>
+              <div class="choices" role="group" aria-labelledby="weight-label">
+                <button type="button" class="fam-button" data-weight="400" aria-pressed="true">Regular</button>
+                <button type="button" class="fam-button" data-weight="700" aria-pressed="false">Bold</button>
+              </div>
+            </div>
+            <kazoku-theme-switch modes="light dark" address storage="johnmorrisdotca.theme"></kazoku-theme-switch>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="use" aria-labelledby="use-title">
+      <h2 id="use-title" data-say="use"></h2>
+      <div class="usage">
+        <div class="usage-panel">
+          <h3 data-say="desktop"></h3>
+          <p data-say="desktopSteps"></p>
+          <div class="choices">
+            <a class="fam-button" href="fonts/MicromaJP-Regular.ttf" download>Regular · TTF</a>
+            <a class="fam-button" href="fonts/MicromaJP-Bold.ttf" download>Bold · TTF</a>
+          </div>
+        </div>
+        <div class="usage-panel">
+          <h3 data-say="web"></h3>
+          <p><a href="index.css" download>index.css</a> <span data-say="webSteps"></span></p>
+          <div class="choices">
+            <a class="fam-button" href="fonts/MicromaJP-Regular.woff2" download>Regular · WOFF2</a>
+            <a class="fam-button" href="fonts/MicromaJP-Bold.woff2" download>Bold · WOFF2</a>
+          </div>
+          <pre><code>&lt;link rel="stylesheet" href="./index.css"&gt;</code></pre>
+          <pre><code>.ship-name {
+  font-family: "Microma JP", sans-serif;
+  font-weight: 700;
+}</code></pre>
+          <a href="examples/ship.html" data-say="example"></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="characters" aria-labelledby="characters-title">
+      <div class="characters-heading">
+        <div>
+          <h2 id="characters-title" data-say="characters"></h2>
+          <p><a href="<!--sheets-->" data-say="allGlyphs"></a></p>
+        </div>
+        <div class="search">
+          <label for="character-search" data-say="search"></label>
+          <input id="character-search" class="fam-field" type="search" autocomplete="off" spellcheck="false" aria-controls="character-grid">
+        </div>
+      </div>
+      <p id="character-count" role="status"><!--count--></p>
+      <ul id="character-grid" class="character-grid">
+        <!--characters-->
+      </ul>
+    </section>
+
+    <!--frame:credits-->
+    <!--family:footer-->
+  </main>
+</body>
+</html>
