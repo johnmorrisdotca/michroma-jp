@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Published the package on npm as `@johnmorrisdotca/michroma-jp`. Later versions are published by the release workflow when a version tag is pushed.
+- npm で `@johnmorrisdotca/michroma-jp` として公開しました。今後のバージョンは、バージョンのタグを push するとリリース用のワークフローが公開します。
+
 ## [1.6.1] - 2026-12-22
 
 - Corrected the fleet example with the original Kaminari model from Uchusen Rockets. Rotate the ship, inspect tank 01 or compare the two weights on Jupiter, Mars and Neptune. Added light and dark README previews. Font shapes and spacing are unchanged.

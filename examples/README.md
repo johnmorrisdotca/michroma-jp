@@ -32,10 +32,10 @@ Copy `index.css` and `fonts/` next to your page. Put the link in the document he
 
 ## Vite and React / アプリで使う
 
-Install the packaged release directly from GitHub. This works with npm without a registry listing.
+Install the package from npm.
 
 ```sh
-npm install https://codeload.github.com/johnmorrisdotca/michroma-jp/tar.gz/refs/tags/v1.6.1
+npm install @johnmorrisdotca/michroma-jp
 ```
 
 Import the CSS once in your application entry point.

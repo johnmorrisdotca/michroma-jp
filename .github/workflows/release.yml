@@ -1,0 +1,64 @@
+name: Release
+# Pushing a version tag (vX.Y.Z, the same as package.json's version) checks the package and publishes it to npm
+# with provenance. The GitHub release and its font downloads are made separately.
+#
+# npm publishing uses trusted publishing (OIDC from GitHub Actions): no token and no secret. The package's trusted
+# publisher on npmjs.com names this repository and this workflow file, so the file keeps its name.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  npm:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - name: Compare the tag with package.json
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error title=Version mismatch::The tag $GITHUB_REF_NAME is not package.json's version, $VERSION."
+            exit 1
+          fi
+      - run: python -m pip install -r requirements.txt
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Publish, unless this version is already on npm
+        run: |
+          NAME="$(node -p "require('./package.json').name")"
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$(npm view "$NAME@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "::notice title=Already on npm::$NAME@$VERSION is already on npm, so it is not published again."
+            exit 0
+          fi
+          case "$VERSION" in *-*|*+*)
+            echo "::error title=Not a plain version::$VERSION has a pre-release part; release a plain x.y.z version."
+            exit 1 ;;
+          esac
+          if ! npm publish --provenance --access public --ignore-scripts 2> publish.log; then
+            cat publish.log
+            if grep -qiE "cannot publish over (the )?previously (published|staged)" publish.log; then
+              echo "::notice title=Already on npm::$NAME@$VERSION was already published, so it is not published again."
+              exit 0
+            fi
+            exit 1
+          fi
