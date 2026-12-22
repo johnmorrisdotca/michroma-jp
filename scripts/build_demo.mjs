@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FAMILY, FAMILY_GROUPS, FAMILY_WORDS, familyFooter, familyRepo } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { escapeHtml, pageCreditsHtml, pageHeadHtml, pageHeaderHtml, pageProblems } from "@johnmorrisdotca/kazoku-ui/page-frame";
+import { rollup } from "rollup";
 import { words } from "../demo/words.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -57,6 +58,7 @@ const html = read("demo/index.html")
   .replace("<!--frame:credits-->", () => credits)
   .replace("<!--family:footer-->", () => footer)
   .replace("<!--sheets-->", () => sheets)
+  .replace("<!--archive-->", () => sheets.replace("-characters.pdf", ".zip"))
   .replace("<!--count-->", () => `${characters.length} ${words.en.count}`)
   .replace("<!--characters-->", () => characters.join("\n        "))
   .replace(/(data-say="(\w+)">)[^<]*(?=<\/)/g, (_match, attr, key) => attr + escapeHtml(labels.en[key]))
@@ -67,10 +69,10 @@ if (problems.length) throw new Error(problems.join("\n"));
 
 mkdirSync(output, { recursive: true });
 for (const file of [
-  "index.css", "400.css", "700.css", "OFL-Michroma.txt", "OFL-M-PLUS-2.txt",
+  "index.css", "400.css", "700.css", "metadata.json", "unicode.json", "OFL-Michroma.txt", "OFL-M-PLUS-2.txt",
   "fonts/MicromaJP-Regular.ttf", "fonts/MicromaJP-Bold.ttf",
   "fonts/MicromaJP-Regular.woff2", "fonts/MicromaJP-Bold.woff2",
-  "examples/index.html", "examples/specimen.css", "examples/specimen.js", "examples/ship.html",
+  "examples/index.html", "examples/specimen.css", "examples/specimen.js", "examples/ship.html", "examples/fleet.html",
   "demo/style.css", "demo/main.mjs",
 ]) {
   const target = join(output, file.replace(/^demo\//, ""));
@@ -91,5 +93,9 @@ for (const dir of ["page-frame", "language-picker", "theme-switch", "address-sta
 copyFileSync(join(familyDist, "../LICENSE"), join(familyOut, "LICENSE"));
 
 write("words.mjs", `export const words = ${JSON.stringify(labels, null, 2)};\n`);
+// A classic script also works when the unzipped page is opened from disk.
+const bundle = await rollup({ input: join(output, "main.mjs") });
+await bundle.write({ file: join(output, "demo.js"), format: "iife" });
+await bundle.close();
 write("index.html", html);
 console.log(`Built the demo with ${characters.length} characters.`);

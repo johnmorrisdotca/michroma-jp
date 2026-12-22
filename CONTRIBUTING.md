@@ -63,6 +63,14 @@ character grid with the generated Regular and Bold CSV indexes.
 ページの枠組みには共通パッケージを使っています。`pnpm check:demo` ではデモを生成し、
 ページの文字一覧を Regular と Bold の CSV と照合します。
 
+## Package data and demo
+
+`pnpm build` generates metadata.json and unicode.json after building all four font files.
+`pnpm check` compares both files with the release fonts, tests stylesheet imports in a
+clean TypeScript consumer, and checks the demo against the two character indexes.
+Open `dist/demo/index.html` after `pnpm build:demo` to test the offline build.
+Try mixed text, the 16 px kana marks, both languages and the CSS copy button.
+
 ## Versions
 
 Use `MAJOR.MINOR.PATCH` in `package.json`. The build reads it for the font
@@ -70,7 +78,7 @@ version strings. The numeric OpenType revision is a separate fixed-point field.
 Keep that field unchanged when correcting only a release label.
 
 - A patch fixes packaging, metadata or documentation.
-- A minor release adds coverage or revises drawings or spacing. List the
+- A minor release adds public features or coverage, or revises drawings or spacing. List the
   affected characters in the changelog.
 - A major release changes a supported file path or family name, or removes
   character coverage.

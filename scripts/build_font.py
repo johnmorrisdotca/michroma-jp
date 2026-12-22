@@ -26,7 +26,7 @@ POSTSCRIPT = "MicromaJP-Regular"
 ROOT = Path(__file__).resolve().parents[1]
 # OpenType stores a numeric revision separately from the release string.
 # Preserve it when only the package label changes.
-FONT_REVISION = 1.500
+FONT_REVISION = 1.600
 ADVANCE = 2400
 WIDTH = 2.4
 HEIGHT = 1.90

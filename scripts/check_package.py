@@ -53,19 +53,34 @@ def check_archive(folder, version):
                  for item in tar if item.isfile()}
     package = json.loads(files["package.json"])
     assert package["version"] == version
+    assert package["publishConfig"]["access"] == "public" and not package.get("private")
+    assert not package.get("dependencies")
+    assert not any(name.endswith(".png") for name in files)
+    assert archive.stat().st_size < 300_000
+    for name in ("metadata.json", "unicode.json"):
+        assert files[name] == (ROOT / name).read_bytes()
     for file in ("OFL-Michroma.txt", "OFL-M-PLUS-2.txt", "NOTICE.md", "index.css",
                  "fonts/MicromaJP-Bold.woff2", "fonts/MicromaJP-Bold.ttf",
                  "fonts/MicromaJP-Regular.woff2", "fonts/MicromaJP-Regular.ttf"):
         assert files[file] == (ROOT / file).read_bytes(), file
     assert set(files) == {"package.json", "README.md", *package["files"]}
     assert package["license"] == "OFL-1.1"
-    assert package["style"] == package["exports"]["."] == "./index.css"
+    assert package["style"] == "./index.css"
+    types = package["types"]
+    assert types == "./styles.d.ts" and b"export {};" in files["styles.d.ts"]
+    for key in (".", "./index.css", "./400.css", "./700.css"):
+        entry = package["exports"][key]
+        assert list(entry) == ["types", "default"]
+        assert entry["types"] == types
+        assert entry["default"] == ("./index.css" if key == "." else key)
     for style in ("Regular", "Bold"):
         for suffix in ("ttf", "woff2"):
             path = f"./fonts/MicromaJP-{style}.{suffix}"
             assert package["exports"][path] == path
     for target in package["exports"].values():
-        assert target.removeprefix("./") in files, target
+        paths = target.values() if isinstance(target, dict) else (target,)
+        for path in paths:
+            assert path.removeprefix("./") in files, path
     css = files["index.css"].decode()
     assert f'font-family: "{FAMILY}"' in css
     assert f'url("./fonts/{POSTSCRIPT}.woff2")' in css
@@ -74,11 +89,24 @@ def check_archive(folder, version):
     assert "\n".join(single) == css
     for weight, sheet in zip((400, 700), single, strict=True):
         assert f"font-weight: {weight};" in sheet
-        assert package["exports"][f"./{weight}.css"] == f"./{weight}.css"
     tester = files["examples/index.html"].decode()
     for path in ("../index.css", "specimen.css", "specimen.js"):
         assert f'"{path}"' in tester
     assert package["main"] == package["style"]
+    # Compile against the packed export map in a fresh consumer with no wildcard CSS types.
+    consumer = folder / "consumer"
+    install = consumer / "node_modules" / package["name"]
+    for name, data in files.items():
+        dest = install / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+    entry = consumer / "styles.ts"
+    entry.write_text("".join(f'import "{package["name"]}{suffix}";\n'
+                             for suffix in ("", "/index.css", "/400.css", "/700.css")),
+                     encoding="utf-8")
+    subprocess.run(["node", ROOT / "node_modules/typescript/bin/tsc", "--noEmit",
+                    "--module", "esnext", "--moduleResolution", "bundler",
+                    "--noUncheckedSideEffectImports", entry], cwd=consumer, check=True)
     example = files["examples/ship.html"].decode()
     assert 'href="../index.css"' in example and f'font-family: "{FAMILY}"' in example
 

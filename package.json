@@ -1,7 +1,6 @@
 {
   "name": "@johnmorrisdotca/michroma-jp",
-  "version": "1.5.0",
-  "private": true,
+  "version": "1.6.0",
   "description": "Self-host Microma JP, a wide display typeface for Latin, hiragana and katakana. Regular and Bold in WOFF2 and TTF.",
   "license": "OFL-1.1",
   "author": "John Morris <john@johnmorris.ca>",
@@ -12,15 +11,29 @@
   "packageManager": "pnpm@10.34.10",
   "style": "./index.css",
   "exports": {
-    ".": "./index.css",
-    "./index.css": "./index.css",
+    ".": {
+      "types": "./styles.d.ts",
+      "default": "./index.css"
+    },
+    "./index.css": {
+      "types": "./styles.d.ts",
+      "default": "./index.css"
+    },
     "./fonts/MicromaJP-Regular.ttf": "./fonts/MicromaJP-Regular.ttf",
     "./fonts/MicromaJP-Regular.woff2": "./fonts/MicromaJP-Regular.woff2",
     "./package.json": "./package.json",
     "./fonts/MicromaJP-Bold.ttf": "./fonts/MicromaJP-Bold.ttf",
     "./fonts/MicromaJP-Bold.woff2": "./fonts/MicromaJP-Bold.woff2",
-    "./400.css": "./400.css",
-    "./700.css": "./700.css"
+    "./400.css": {
+      "types": "./styles.d.ts",
+      "default": "./400.css"
+    },
+    "./700.css": {
+      "types": "./styles.d.ts",
+      "default": "./700.css"
+    },
+    "./metadata.json": "./metadata.json",
+    "./unicode.json": "./unicode.json"
   },
   "files": [
     "index.css",
@@ -36,25 +49,29 @@
     "SECURITY.md",
     "CODE_OF_CONDUCT.md",
     "examples/ship.html",
-    "docs/examples.png",
     "400.css",
     "700.css",
     "examples/index.html",
     "examples/specimen.js",
     "examples/specimen.css",
     "examples/README.md",
-    "docs/specimen.png"
+    "styles.d.ts",
+    "metadata.json",
+    "unicode.json",
+    "examples/fleet.html"
   ],
   "scripts": {
-    "build": "python scripts/build_font.py --output fonts/MicromaJP-Regular.ttf && python -m fontTools.ttLib.woff2 compress -o fonts/MicromaJP-Regular.woff2 fonts/MicromaJP-Regular.ttf && python scripts/build_bold.py",
+    "build": "python scripts/build_font.py --output fonts/MicromaJP-Regular.ttf && python -m fontTools.ttLib.woff2 compress -o fonts/MicromaJP-Regular.woff2 fonts/MicromaJP-Regular.ttf && python scripts/build_bold.py && python scripts/metadata.py",
     "build:demo": "node scripts/build_demo.mjs",
     "test": "python scripts/check_font.py",
     "test:package": "python scripts/check_package.py",
     "check:demo": "pnpm build:demo && python scripts/check_demo.py",
-    "check": "pnpm test && pnpm test:package && python scripts/characters.py --check && python scripts/characters.py --bold --check && pnpm check:demo"
+    "check": "pnpm test && pnpm test:package && python scripts/characters.py --check && python scripts/characters.py --bold --check && pnpm check:demo && python scripts/metadata.py --check"
   },
   "devDependencies": {
-    "@johnmorrisdotca/kazoku-ui": "1.9.0"
+    "@johnmorrisdotca/kazoku-ui": "1.9.0",
+    "rollup": "4.59.0",
+    "typescript": "5.9.3"
   },
   "keywords": [
     "microma-jp",
@@ -73,12 +90,16 @@
     "ttf",
     "css"
   ],
-  "homepage": "https://johnmorrisdotca.github.io/michroma-jp/",
+  "homepage": "https://github.com/johnmorrisdotca/michroma-jp#readme",
   "bugs": {
     "url": "https://github.com/johnmorrisdotca/michroma-jp/issues"
   },
   "main": "./index.css",
   "sideEffects": [
     "*.css"
-  ]
+  ],
+  "types": "./styles.d.ts",
+  "publishConfig": {
+    "access": "public"
+  }
 }

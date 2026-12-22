@@ -2,8 +2,19 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-22
+
 - Added a bilingual demo with a type tester, a searchable character grid and font downloads.
 - 書体を試したり、収録文字を検索したり、フォントをダウンロードしたりできる英語と日本語のデモを追加しました。
+
+- Added an interactive hull lettering example using the SPX fleet names and registries from Uchusen Rockets.
+- Uchusen Rockets の船名と登録番号を使い、SPX の船体で太さを比較できる使用例を追加しました。
+
+- Added fallback warnings, kana mark samples, letter spacing and CSS copying to the offline demo. Added Next.js, Tailwind CSS and preloading examples.
+- オフラインのデモに代替フォントの表示、濁点・半濁点の見本、字間の調整、CSS のコピーを追加しました。Next.js、Tailwind CSS、先読みの使用例も追加しました。
+
+- Added TypeScript declarations for all four stylesheet imports, plus metadata.json and unicode.json for both weights. Moved large sample images out of the npm archive. The 1.5.0 outlines, spacing and character coverage are unchanged.
+- CSS の型定義と両ウェイトのフォント情報・Unicode 範囲を追加し、npm パッケージから見本画像を除いて軽量化しました。字形、字幅、収録文字は 1.5.0 と同じです。
 
 ## [1.5.0] - 2026-12-22
 
@@ -39,6 +50,7 @@
 - Added hiragana, katakana and Japanese punctuation to Michroma. Released the desktop and web fonts.
 - Michroma にひらがな、カタカナ、和文約物を追加しました。デスクトップ用とウェブ用のフォントを公開しました。
 
+[1.6.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.0
 [1.5.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.5.0
 [1.4.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.4.0
 [1.3.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.3.0

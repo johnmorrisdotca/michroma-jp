@@ -1,5 +1,5 @@
 :root {
-  --specimen-font: "Microma JP", system-ui, sans-serif;
+  --specimen-font: "Microma JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
   --type-weight: 400;
   --type-size: 40px;
 }
@@ -70,7 +70,8 @@ main > section + section { margin-top: 48px; }
   width: calc(100% - 40px);
   margin: 12px 20px 0;
   padding: 16px 0;
-  min-height: 5em;
+  min-height: max(120px, 3.75em);
+  font-synthesis: none;
   resize: vertical;
   border: 0;
   border-block: 1px solid var(--rule);
@@ -195,3 +196,14 @@ kazoku-page-credits {
   .usage { grid-template-columns: 1fr; }
   .top { padding-bottom: 12px; }
 }
+
+.coverage-panel { padding: 10px 20px 0; font-size: .9rem; }
+#fallback { margin-top: .4rem; line-height: 2; overflow-wrap: anywhere; }
+#fallback mark { display: inline-block; margin: 0 .5em .25em 0; padding: 0 .5em; border-radius: 4px; color: #351b0c; background: #ffcca9; }
+.tracking { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.tracking label { padding: 0; font-weight: inherit; }
+.tracking input { max-width: 9rem; accent-color: var(--felt); }
+.tracking output { min-width: 4em; font-variant-numeric: tabular-nums; }
+#css-details, .usage-panel { min-width: 0; }
+#css-details summary { cursor: pointer; }
+#css-details pre { white-space: pre-wrap; overflow-wrap: anywhere; }

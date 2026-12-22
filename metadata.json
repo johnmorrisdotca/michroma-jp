@@ -1,0 +1,38 @@
+{
+  "family": "Microma JP",
+  "version": "1.6.0",
+  "category": "display",
+  "license": "OFL-1.1",
+  "weights": [
+    400,
+    700
+  ],
+  "styles": [
+    "normal"
+  ],
+  "variable": false,
+  "characters": 788,
+  "glyphs": 802,
+  "files": {
+    "400": {
+      "woff2": {
+        "path": "fonts/MicromaJP-Regular.woff2",
+        "bytes": 43572
+      },
+      "ttf": {
+        "path": "fonts/MicromaJP-Regular.ttf",
+        "bytes": 96852
+      }
+    },
+    "700": {
+      "woff2": {
+        "path": "fonts/MicromaJP-Bold.woff2",
+        "bytes": 36444
+      },
+      "ttf": {
+        "path": "fonts/MicromaJP-Bold.ttf",
+        "bytes": 75232
+      }
+    }
+  }
+}

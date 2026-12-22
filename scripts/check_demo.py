@@ -1,5 +1,6 @@
 """Check the built grid against both generated font character indexes."""
 import csv
+import json
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -50,3 +51,15 @@ for path in ("docs/characters/index.csv", "docs/characters/bold/index.csv"):
     if not expected or grid.rows != expected:
         raise SystemExit(f"The demo character grid differs from {path}.")
 print(f"The demo grid matches both indexes for all {len(grid.rows)} characters.")
+
+demo = ROOT / "dist/demo"
+for asset in ("demo.js", "style.css", "metadata.json", "unicode.json", "family/LICENSE"):
+    assert (demo / asset).stat().st_size, asset
+metadata = json.loads((demo / "metadata.json").read_text())
+assert metadata["characters"] == len(grid.rows)
+ranges = json.loads((demo / "unicode.json").read_text())["all"].split(",")
+points = []
+for span in ranges:
+    bounds = [int(value, 16) for value in span.removeprefix("U+").split("-")]
+    points.extend(range(bounds[0], bounds[-1] + 1))
+assert points == sorted(int(row[0][2:], 16) for row in grid.rows)

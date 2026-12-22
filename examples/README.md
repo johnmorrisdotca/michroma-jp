@@ -1,14 +1,15 @@
 # Microma JP examples / 使用例
 
-[![Akatsuki and あかつき in Microma JP Bold and Regular](../docs/specimen.png)](index.html)
+[![Akatsuki and あかつき in Microma JP Bold and Regular](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.0/docs/specimen.png)](index.html)
 
-[Download the examples with both weights](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.5.0/Microma-JP-1.5.0.zip). Extract the ZIP and open `examples/index.html` in a browser. The demo runs offline. Use the arrows to change missions, type a name into the tester or compare the marks in ばぱ and バパ. The boarding pass uses Bold for airport codes, and the live Tokyo clock uses Regular for digits.
+[Download the examples with both weights](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.0/Microma-JP-1.6.0.zip). Extract the ZIP and open `examples/index.html` in a browser. The demo runs offline. Use the arrows to change missions, type a name into the tester or compare the marks in ばぱ and バパ. The boarding pass uses Bold for airport codes, and the live Tokyo clock uses Regular for digits.
 
 ZIP を展開し、`examples/index.html` をブラウザーで開いてください。オフラインで使えます。矢印で探査機の名前を切り替えたり、好きな文字を入力して太さや字間を比べたりできます。搭乗券と東京の時計も収録しています。
 
 - [Type tester, boarding pass and clock](index.html) · [Styles](specimen.css) · [Controls](specimen.js)
+- [SPX hull markings / 船体の文字](fleet.html) · Switch between ISV Kaminari (SPX-207), ISV Miyamoto (SPX-452) and ISV Ariake (SPX-186). Names and registries follow [Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets/blob/4a199a3a1908e0ecd648f4ba72e12168a4ac89cb/src/model/fleet/markingSets.ts). The kana are readings of each ship name. All three use the same illustrated hull to compare weights.
 - [Minimal ship marking](ship.html) · A single HTML page with two lines of type
-- [All 802 glyphs](https://github.com/johnmorrisdotca/michroma-jp/tree/v1.5.0/docs/characters) · [Bold](https://github.com/johnmorrisdotca/michroma-jp/tree/v1.5.0/docs/characters/bold)
+- [All 802 glyphs](https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.0/docs/characters) · [Bold](https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.0/docs/characters/bold)
 
 The orbit and planet are SVG illustrations. The type itself comes entirely from the two local font files, with system fallback for characters outside the family.
 
@@ -33,7 +34,7 @@ Copy `index.css` and `fonts/` next to your page. Put the link in the document he
 Install the packaged release directly from GitHub. This works with npm without a registry listing.
 
 ```sh
-npm install https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.5.0/johnmorrisdotca-michroma-jp-1.5.0.tgz
+npm install https://codeload.github.com/johnmorrisdotca/michroma-jp/tar.gz/refs/tags/v1.6.0
 ```
 
 Import the CSS once in your application entry point.
@@ -78,6 +79,48 @@ Microma JP covers kana and Japanese punctuation. For mixed text, specify a font 
 
 ```html
 <p class="departure" lang="ja">東京から さっぽろへ</p>
+```
+
+## Next.js App Router
+
+In `app/layout.tsx`, import the stylesheet once. Use the family name in a CSS module or global stylesheet. This example uses Bold only.
+
+```tsx
+import "@johnmorrisdotca/michroma-jp/700.css";
+import type { ReactNode } from "react";
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return <html lang="ja"><body>{children}</body></html>;
+}
+```
+
+## Tailwind CSS v4
+
+Register the family in your CSS entry point.
+
+```css
+@import "tailwindcss";
+@import "@johnmorrisdotca/michroma-jp/index.css";
+
+@theme {
+  --font-microma: "Microma JP", "Yu Gothic", sans-serif;
+}
+```
+
+```html
+<h1 class="font-microma font-bold">HORIZON</h1>
+<p class="font-microma font-normal" lang="ja">ホライズン</p>
+```
+
+## Loading the first heading / 見出しの先読み
+
+The Regular WOFF2 is 43,572 bytes. Bold is 36,444 bytes. Browsers load the faces used on the page. If the first visible heading uses Bold, you can preload that file in the document head. Match the URL in the CSS, including any asset path added by your bundler.
+
+最初の見出しが太字なら Bold のみを先読みできます。CSS と同じ URL を指定してください。本文で漢字を使う場合は日本語フォントも指定します。
+
+```html
+<link rel="preload" href="./fonts/MicromaJP-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./index.css">
 ```
 
 ## Distribution / 再配布

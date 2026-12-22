@@ -5,7 +5,7 @@
   <link rel="stylesheet" href="family.css">
   <link rel="stylesheet" href="index.css">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="main.mjs"></script>
+  <script defer src="demo.js"></script>
 </head>
 <body>
   <header class="top page-width">
@@ -26,11 +26,17 @@
 
       <div class="tester">
         <label for="specimen" data-say="try"></label>
-        <textarea id="specimen" spellcheck="false" rows="2">HORIZON
+        <textarea id="specimen" spellcheck="false" rows="2" maxlength="2000" aria-describedby="coverage">HORIZON
 ホライズン</textarea>
+        <div class="coverage-panel">
+          <p id="coverage" role="status"></p>
+          <p id="fallback" hidden></p>
+        </div>
         <div class="tester-controls">
           <div class="choices" role="group" data-label="samples">
             <button type="button" class="fam-button" data-sample="ship" data-say="ship" aria-pressed="true"></button>
+            <button type="button" class="fam-button" data-sample="mixed" data-say="mixed" aria-pressed="false"></button>
+            <button type="button" class="fam-button" data-sample="marks" data-say="marks" aria-pressed="false"></button>
             <button type="button" class="fam-button" data-sample="planet" data-say="planet" aria-pressed="false"></button>
             <button type="button" class="fam-button" data-sample="hiragana" data-say="hiragana" aria-pressed="false"></button>
             <button type="button" class="fam-button" data-sample="katakana" data-say="katakana" aria-pressed="false"></button>
@@ -40,6 +46,7 @@
             <div class="fam-row">
               <span id="size-label" data-say="size"></span>
               <div class="choices" role="group" aria-labelledby="size-label">
+                <button type="button" class="fam-button" data-size="16" aria-pressed="false">16 px</button>
                 <button type="button" class="fam-button" data-size="24" aria-pressed="false">24 px</button>
                 <button type="button" class="fam-button" data-size="40" aria-pressed="true">40 px</button>
                 <button type="button" class="fam-button" data-size="56" aria-pressed="false">56 px</button>
@@ -53,8 +60,22 @@
                 <button type="button" class="fam-button" data-weight="700" aria-pressed="false">Bold</button>
               </div>
             </div>
+            <div class="tracking">
+              <label for="tracking" data-say="spacing"></label>
+              <input type="range" min="-3" max="16" value="0" id="tracking">
+              <output for="tracking">0em</output>
+            </div>
             <kazoku-theme-switch modes="light dark" address storage="johnmorrisdotca.theme"></kazoku-theme-switch>
           </div>
+          <div class="choices">
+            <button type="button" class="fam-button" data-primary="true" id="copy" data-say="copy"></button>
+            <button type="button" class="fam-button" id="reset" data-say="reset"></button>
+            <span role="status" id="copy-status"></span>
+          </div>
+          <details id="css-details">
+            <summary data-say="showCSS"></summary>
+            <pre><code id="css"></code></pre>
+          </details>
         </div>
       </div>
     </section>
@@ -65,6 +86,7 @@
         <div class="usage-panel">
           <h3 data-say="desktop"></h3>
           <p data-say="desktopSteps"></p>
+          <a class="fam-button" data-primary="true" href="<!--archive-->" data-say="zip"></a>
           <div class="choices">
             <a class="fam-button" href="fonts/MicromaJP-Regular.ttf" download>Regular · TTF</a>
             <a class="fam-button" href="fonts/MicromaJP-Bold.ttf" download>Bold · TTF</a>
@@ -87,7 +109,10 @@
   font-family: "Microma JP", sans-serif;
   font-weight: 700;
 }</code></pre>
+          <a href="metadata.json" download>metadata.json</a>
+          <a href="unicode.json" download>unicode.json</a>
           <a href="examples/index.html" data-say="examples"></a>
+          <a href="examples/fleet.html" data-say="fleet"></a>
           <a href="examples/ship.html" data-say="example"></a>
         </div>
       </div>
