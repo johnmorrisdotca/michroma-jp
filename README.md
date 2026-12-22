@@ -1,28 +1,39 @@
-# Microma JP
+<p align="center"><a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.1/Microma-JP-1.6.1.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/images/thumbnail-dark.png"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/images/thumbnail.png" alt="Microma JP in Latin letters and kana" width="1200"></picture></a></p>
 
-[![Latest GitHub release](https://img.shields.io/github/v/release/johnmorrisdotca/michroma-jp?label=release)](https://github.com/johnmorrisdotca/michroma-jp/releases/latest)
-[![Build checks](https://github.com/johnmorrisdotca/michroma-jp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/johnmorrisdotca/michroma-jp/actions/workflows/ci.yml)
-[![SIL Open Font License 1.1](https://img.shields.io/badge/license-OFL--1.1-176555)](NOTICE.md)
+<h1 align="center">Microma JP <sub>ミクロマ</sub></h1>
 
-Microma JP is a wide display typeface for ship names, hull markings and planetary labels. It pairs Michroma’s Latin letters with proportional hiragana and katakana.
+<p align="center"><strong>A wide display face for ship names, planetary labels and flight numbers in Latin and kana.</strong><br>
+船名、惑星名、便名に使える横長の欧文・かな書体です。</p>
 
-Microma JP は、船名や船体の表記、惑星名に使える横長のディスプレイ書体です。Michroma の欧文に、文字ごとに幅を調整したひらがなとカタカナを組み合わせています。
+<p align="center">A typeface for <strong>Space Program X (SPX)</strong> · <a href="https://github.com/johnmorrisdotca/wakusei-planets">Wakusei Planets</a> · <a href="https://github.com/johnmorrisdotca/hoshi-stars">Hoshi Stars</a> · <a href="https://github.com/johnmorrisdotca/chikyu-earth">Chikyu Earth</a> · <a href="https://github.com/johnmorrisdotca/uchusen-rockets">Uchusen Rockets</a></p>
 
-**[Bilingual demo and downloads / デモとダウンロード](https://github.com/johnmorrisdotca/michroma-jp/releases/tag/v1.6.0)**
+<p align="center">
+  <a href="https://github.com/johnmorrisdotca/michroma-jp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/johnmorrisdotca/michroma-jp/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="./NOTICE.md"><img alt="SIL Open Font License 1.1" src="https://img.shields.io/badge/licence-OFL_1.1-2f5d4a"></a>
+  <img alt="TTF and WOFF2" src="https://img.shields.io/badge/fonts-TTF_%2B_WOFF2-3178c6">
+</p>
 
-**[Download both weights / 両ウェイトをダウンロード](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.0/Microma-JP-1.6.0.zip)**
+<p align="center"><a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.1/Microma-JP-1.6.1.zip"><strong>Download the demo →</strong></a> · <a href="./examples/README.md">Examples</a> · <a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.1/Microma-JP-1.6.1-characters.pdf">Character book</a> · <a href="./CHANGELOG.md">Changes</a></p>
 
-**Regular · 1.6.0** &nbsp; **Bold · 1.6.0** &nbsp; [Bold glyphs / 太字の全字形](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.6.0/docs/characters/bold/README.md)
+Extract the ZIP and open `index.html` in English or Japanese. Type a name, change the weight, or search for a character. Open `examples/fleet.html` to rotate the original ISV Kaminari and compare the lettering on its fuel tank. Everything runs locally.
 
-**[Browse all 802 glyphs / 全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.6.0/docs/characters/README.md)** &nbsp; [Search 788 characters / 文字検索](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.6.0/docs/characters/index.csv)
+ZIP を展開し、`index.html` で試し書きや文字検索ができます。`examples/fleet.html` では初期設計の加美鳴を回転させて、燃料タンクの文字を比較できます。
 
-[![Type tester with AKATSUKI and あかつき in Bold and Regular](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.0/docs/specimen.png)](examples/README.md)
+<p align="center"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/fleet.png" alt="ISV Kaminari, SPX-207, on the original ship’s No. 1 tank" width="625"> <img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/images/planet.png" alt="Jupiter and もくせい painted around a rotating globe" width="420"></p>
+
+## Who it is for
+
+- **Designers** can install both weights and compare the open counters and short stroke endings on the [character sheets](docs/characters/README.md).
+- **Web developers** can load a single weight from a local WOFF2 file. The stylesheets have no runtime dependencies.
+- **Japanese learners** can compare ば and ぱ, or check which characters in a sentence need a fallback font.
 
 ## Try it / 試し書き
 
-[![Microma JP on the hull of ISV Kaminari, SPX-207](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.0/docs/fleet.png)](examples/fleet.html)
+**Regular · 1.6.1** &nbsp; **Bold · 1.6.1** &nbsp; [Bold glyphs / 太字の全字形](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.6.1/docs/characters/bold/README.md)
 
-Try `examples/fleet.html` to switch ships and compare the two weights on a hull. 船体に表示する船名と太さを切り替えられます。
+**[Browse all 802 glyphs / 全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.6.1/docs/characters/README.md)** &nbsp; [Search 788 characters / 文字検索](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.6.1/docs/characters/index.csv)
+
+[![Type tester with AKATSUKI and あかつき in Bold and Regular](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/specimen.png)](examples/README.md)
 
 Open `index.html` in the extracted ZIP for the English and Japanese type tester. Try **Mixed Japanese** to see which characters use a fallback font. Set the size, weight and letter spacing, then select **Copy CSS**. Use `examples/index.html` for a side-by-side comparison. Type your own text, compare the two weights, and try light or dark backgrounds. [See the examples and code](examples/README.md) for a boarding pass, a Tokyo clock and a ship marking.
 
@@ -33,11 +44,11 @@ ZIP を展開し、`index.html` を開いてください。「漢字とかな」
 | Regular | 400 | [WOFF2](fonts/MicromaJP-Regular.woff2) | [TTF](fonts/MicromaJP-Regular.ttf) |
 | Bold | 700 | [WOFF2](fonts/MicromaJP-Bold.woff2) | [TTF](fonts/MicromaJP-Bold.ttf) |
 
-[Full specimen / 書体見本](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.0/docs/examples.png) · [Compare weights / 太さの比較](studies/bold/README.md) · [Changelog / 変更履歴](CHANGELOG.md)
+[Full specimen / 書体見本](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/examples.png) · [Compare weights / 太さの比較](studies/bold/README.md) · [Changelog / 変更履歴](CHANGELOG.md)
 
 ## Desktop / デスクトップ
 
-Download **[MicromaJP-Regular.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.0/fonts/MicromaJP-Regular.ttf)**. Install [MicromaJP-Bold.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.0/fonts/MicromaJP-Bold.ttf) alongside Regular to use both weights under **Microma JP**.
+Download **[MicromaJP-Regular.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/fonts/MicromaJP-Regular.ttf)**. Install [MicromaJP-Bold.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/fonts/MicromaJP-Bold.ttf) alongside Regular to use both weights under **Microma JP**.
 
 両方の TTF ファイルをインストールし、アプリのフォント一覧で **Microma JP** の Regular または Bold を選んでください。
 
@@ -65,7 +76,7 @@ Install the package from the GitHub tag, then import the stylesheet once in your
 GitHub リリースからインストールし、アプリのエントリーファイルでスタイルシートを一度読み込んでください。[React、太さごとの読み込み、漢字用フォントの例](examples/README.md)もあります。
 
 ```sh
-npm install https://codeload.github.com/johnmorrisdotca/michroma-jp/tar.gz/refs/tags/v1.6.0
+npm install https://codeload.github.com/johnmorrisdotca/michroma-jp/tar.gz/refs/tags/v1.6.1
 ```
 
 ```js
@@ -111,3 +122,11 @@ Microma JP のライセンスは SIL Open Font License 1.1 です。再配布時
 
 - [Michroma](OFL-Michroma.txt) © 2011 The Michroma Project Authors
 - [M PLUS 2](OFL-M-PLUS-2.txt) © 2021 The M+ FONTS Project Authors
+
+## Accessibility
+
+The 3D example needs WebGL. Drag to turn the view or use the arrow keys with the scene focused. Space pauses motion. The demo respects reduced motion and pauses when the tab is hidden. The type tester and the printable character book work without WebGL.
+
+## The family
+
+[Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets) uses Microma JP for fleet markings. [Wakusei Planets](https://github.com/johnmorrisdotca/wakusei-planets) and [Chikyu Earth](https://github.com/johnmorrisdotca/chikyu-earth) use it for globe labels. [Hoshi Stars](https://github.com/johnmorrisdotca/hoshi-stars) uses it for sky labels. The demo shares its controls with [Kazoku UI](https://github.com/johnmorrisdotca/kazoku-ui).

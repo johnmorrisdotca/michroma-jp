@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-22
+
+- Corrected the fleet example with the original Kaminari model from Uchusen Rockets. Rotate the ship, inspect tank 01 or compare the two weights on Jupiter, Mars and Neptune. Added light and dark README previews. Font shapes and spacing are unchanged.
+- 船体の使用例を Uchusen Rockets の加美鳴の初期設計に修正しました。船体や燃料タンク、木星・火星・海王星を回転させ、二つの太さを比較できます。README に明暗両方の見本を追加しました。字形と字幅に変更はありません。
+
 ## [1.6.0] - 2026-12-22
 
 - Added a bilingual demo with a type tester, a searchable character grid and font downloads.
@@ -50,6 +55,7 @@
 - Added hiragana, katakana and Japanese punctuation to Michroma. Released the desktop and web fonts.
 - Michroma にひらがな、カタカナ、和文約物を追加しました。デスクトップ用とウェブ用のフォントを公開しました。
 
+[1.6.1]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.1
 [1.6.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.0
 [1.5.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.5.0
 [1.4.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.4.0

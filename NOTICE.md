@@ -17,3 +17,7 @@ TTF・WOFF2 ファイルを再配布する際は、以下の二つのライセ�
    The build adapts kana and Japanese punctuation from weight 425 for Regular and 725 for Bold. It changes proportions, stroke endings, spacing and the placement of voicing marks.
 
    Regular にはウェイト425、Bold にはウェイト725の仮名と和文約物をもとに、縦横の比率、画の終わり、字間、濁点・半濁点の位置を調整しています。
+
+## 3D example
+
+The ship geometry in `examples/kaminari.js` comes from [Uchusen Rockets 0.43.0](https://www.npmjs.com/package/@johnmorrisdotca/uchusen-rockets/v/0.43.0), copyright 2026 John Morris. The data file includes the MIT licence. The tank is from the original Kaminari. The ship overview omits small details. The planet textures are illustrations.

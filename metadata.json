@@ -1,6 +1,6 @@
 {
   "family": "Microma JP",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "category": "display",
   "license": "OFL-1.1",
   "weights": [
@@ -17,7 +17,7 @@
     "400": {
       "woff2": {
         "path": "fonts/MicromaJP-Regular.woff2",
-        "bytes": 43572
+        "bytes": 43480
       },
       "ttf": {
         "path": "fonts/MicromaJP-Regular.ttf",
@@ -27,7 +27,7 @@
     "700": {
       "woff2": {
         "path": "fonts/MicromaJP-Bold.woff2",
-        "bytes": 36444
+        "bytes": 36540
       },
       "ttf": {
         "path": "fonts/MicromaJP-Bold.ttf",

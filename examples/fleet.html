@@ -3,203 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SPX · Fleet lettering in Microma JP</title>
+<title>Microma JP · Hull and planet lettering</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../index.css">
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; background:#081420; color:#f7f4ea; font:16px/1.5 system-ui,sans-serif; }
-  .type, svg text { font-family:"Microma JP",sans-serif; font-synthesis:none; }
-  header, footer, .controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px; }
-  main { max-width:1600px; padding:0 5%; margin:auto; }
-  header { padding:28px 0 22px; border-bottom:1px solid #354350; }
-  h1 { margin:0; font-size:clamp(16px,2vw,27px); font-weight:400; }
-  .tag { font:13px ui-monospace,monospace; letter-spacing:.1em; color:#ff986f; }
-  fieldset { display:flex; flex-wrap:wrap; padding:0; border:0; gap:8px; margin:0; min-width:0; }
-  button { color:inherit; background:none; padding:10px 16px; border:1px solid #526274; border-radius:4px; font:inherit; font-size:14px; cursor:pointer; }
-  button[aria-pressed=true],button:hover { color:#101e2b; background:#f5f2e8; border-color:#f5f2e8; }
-  :focus-visible { outline:3px solid #ff8958; outline-offset:3px; }
-  button span { margin-left:6px; }
-  .controls { padding:24px 0 16px; }
-  .viewport { overflow:hidden; }
-  svg { display:block; width:100%; }
-  #paint { font-weight:700; }
-  footer { padding:20px 0 30px; color:#b7c7d2; font-size:14px; border-top:1px solid #354350; margin-top:16px; }
-  footer p { margin:0; max-width:64ch; }
-  a { color:inherit; text-underline-offset:4px; }
-  @media(max-width:700px) {
-    svg { width:150%; margin-left:-25%; }
-    .controls,header { gap:12px; padding-block:16px; }
-    button { padding:8px 10px; font-size:13px; }
-    fieldset:first-child button span { display:block; margin:0; }
-  }
+* {box-sizing:border-box}
+body {margin:0;background:#07111c;color:#f6f3e9;font:15px/1.55 system-ui,sans-serif}
+main {max-width:1540px;width:92%;margin:auto}
+header,footer,.bar,fieldset {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header {padding:24px 0;border-bottom:1px solid #344657}
+h1 {font:400 clamp(19px,2.3vw,32px) "Microma JP",sans-serif;margin:0}
+fieldset {border:0;padding:0;margin:0;gap:6px;justify-content:start;min-width:0}
+button {background:transparent;color:inherit;border:1px solid #486075;border-radius:5px;padding:10px 16px;font:inherit;cursor:pointer;min-height:44px}
+button:hover {border-color:#ffa377}
+button[aria-pressed=true] {color:#07111c;background:#f4f0e6;border-color:#f4f0e6}
+button span {margin-left:6px}
+:focus-visible {outline:3px solid #ff8856;outline-offset:3px}
+.bar {padding:18px 0}
+figure {position:relative;margin:0}
+canvas {width:100%;display:block;aspect-ratio:2.26;touch-action:pan-y;cursor:grab;background:radial-gradient(ellipse at 70% 120%,#255170,#091826 52%,#020711 89%)}
+canvas:active {cursor:grabbing}
+figcaption {background:#05111edb;padding:5px 8px;position:absolute;left:3%;top:5%;font:13px ui-monospace,monospace;letter-spacing:.1em;color:#ffab83;pointer-events:none}
+#caption {font:400 clamp(13px,1.45vw,21px) "Microma JP",sans-serif}
+#motion {min-width:95px}
+footer {padding:16px 0 32px;color:#afc3d3;font-size:14px;border-top:1px solid #344657}
+footer p {margin:0;max-width:75ch}
+a {color:inherit;text-underline-offset:4px}
+@media(max-width:760px) {
+  canvas {aspect-ratio:1.12}
+  button {font-size:13px;padding:7px 10px}
+  header,.bar {padding:13px 0;gap:10px}
+  .bar fieldset {flex-grow:1}
+  .bar button {flex:1}
+  #objects span {display:block;margin:0}
+  figcaption {font-size:11px}
+  footer {font-size:13px}
+}
+@media(max-width:510px) {
+  header fieldset, #caption {width:100%}
+  header button {flex:1}
+  #objects {width:100%}
+  #objects button {padding-inline:3px}
+}
 </style>
 </head>
 <body>
 <main>
-<header><h1 class="type">Microma JP</h1><div class="tag">SPX &nbsp; / &nbsp; FLEET LETTERING</div></header>
-<div class="controls">
-  <fieldset aria-label="Ship">
-    <button data-ship="0" aria-pressed="true">Kaminari <span lang="ja">加美鳴</span></button>
-    <button data-ship="1" aria-pressed="false">Miyamoto <span lang="ja">宮本</span></button>
-    <button data-ship="2" aria-pressed="false">Ariake <span lang="ja">有明</span></button>
+<header>
+  <h1>Microma JP</h1>
+  <fieldset aria-label="Scene">
+    <button data-scene="ship" aria-pressed="true">Fleet <span lang="ja">宇宙船</span></button>
+    <button data-scene="planet" aria-pressed="false">Planets <span lang="ja">惑星</span></button>
   </fieldset>
-  <fieldset aria-label="Font weight">
+</header>
+<div class="bar">
+  <fieldset id="objects" aria-label="Subject"></fieldset>
+  <fieldset aria-label="Weight">
     <button data-weight="400" aria-pressed="false">Regular 400</button>
     <button data-weight="700" aria-pressed="true">Bold 700</button>
   </fieldset>
 </div>
-<div class="viewport">
-<svg viewBox="0 0 1440 690" role="img" aria-labelledby="description" xmlns="http://www.w3.org/2000/svg">
-  <title id="description">ISV KAMINARI · SPX-207 · カミナリ</title>
-  <defs>
-    <linearGradient id="skin" x2="0" y2="1">
-      <stop stop-color="#879da9"/><stop offset=".04" stop-color="#d6e2e4"/><stop offset=".16" stop-color="#fffef3"/>
-      <stop offset=".42" stop-color="#eeeade"/><stop offset=".67" stop-color="#b5bfc2"/><stop offset=".85" stop-color="#71889b"/>
-      <stop offset=".97" stop-color="#283f55"/><stop offset="1" stop-color="#7691a8"/>
-    </linearGradient>
-    <linearGradient id="steel" x2="0" y2="1">
-      <stop stop-color="#344858"/><stop offset=".08" stop-color="#b4c1c8"/><stop offset=".12" stop-color="#566d7f"/>
-      <stop offset=".38" stop-color="#2a3947"/><stop offset=".72" stop-color="#091420"/><stop offset="1" stop-color="#425667"/>
-    </linearGradient>
-    <linearGradient id="pipe" x2="0" y2="1">
-      <stop stop-color="#344553"/><stop offset=".22" stop-color="#c4cbd1"/><stop offset=".55" stop-color="#596978"/><stop offset=".88" stop-color="#121e2a"/>
-    </linearGradient>
-    <linearGradient id="orange" x2="0" y2="1">
-      <stop stop-color="#893411"/><stop offset=".14" stop-color="#ff8754"/><stop offset=".55" stop-color="#e44b1d"/>
-      <stop offset=".95" stop-color="#592f29"/><stop offset="1" stop-color="#873d2c"/>
-    </linearGradient>
-    <radialGradient id="planet" cx="50%" cy="50%" r="50%">
-      <stop offset=".73" stop-color="#0a1627"/><stop offset=".95" stop-color="#266191"/>
-      <stop offset=".982" stop-color="#60b8de"/><stop offset=".992" stop-color="#ddffff"/><stop offset=".995" stop-color="#325d9b"/><stop offset="1" stop-color="#203257" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="strut" width="108" height="64" patternUnits="userSpaceOnUse">
-      <path d="M-2 1 54 64 110 1" stroke="#25313c" stroke-width="14" fill="none"/>
-      <path d="M-2 0 54 60 110 0" stroke="#82919e" stroke-width="6" fill="none"/>
-      <path d="M0 0H108" stroke="#8c9ba6" stroke-width="8"/>
-    </pattern>
-    <pattern id="seam" width="165" height="50" patternUnits="userSpaceOnUse">
-      <path d="M1 0V50" stroke="#15283a" stroke-width="2"/>
-      <path d="M3 0V50" stroke="white" stroke-width="2"/>
-      <circle cx="9" cy="15" r="2" fill="#112637"/><circle cx="9" cy="35" r="2" fill="#112637"/>
-    </pattern>
-    <pattern id="grate" width="9" height="5" patternUnits="userSpaceOnUse">
-      <rect width="9" height="5" fill="#16232c"/><path d="M0 0H9" stroke="#869298" stroke-width="2"/>
-    </pattern>
-    <pattern id="band" width="18" height="24" patternUnits="userSpaceOnUse">
-      <path d="M-9 24 9 0M9 24 27 0" stroke="#ff844a" stroke-width="9"/>
-    </pattern>
-    <filter id="texture"><feTurbulence type="fractalNoise" baseFrequency=".53" numOctaves="3" stitchTiles="stitch"/></filter>
-    <g id="joint">
-      <path d="M-42 -205H42V205H-42Z" fill="url(#steel)"/>
-      <rect x="-30" y="-211" width="13" height="422" fill="url(#skin)"/>
-      <rect x="17" y="-211" width="13" height="422" fill="url(#skin)"/>
-      <rect x="-14" y="-197" width="28" height="394" fill="url(#grate)"/>
-      <g fill="url(#pipe)" stroke="#1a3141" stroke-width="2">
-        <rect x="-37" y="-143" width="74" height="18" rx="4"/>
-        <rect x="-37" y="125" width="74" height="18" rx="4"/>
-        <rect x="-37" y="-10" width="74" height="20" rx="4"/>
-      </g>
-    </g>
-    <g id="access">
-      <rect width="116" height="58" rx="7" fill="none" stroke="#1a2a36" stroke-width="2"/>
-      <rect x="10" y="8" width="67" height="41" rx="2" fill="url(#grate)"/>
-      <rect x="89" y="11" width="17" height="6" fill="#da4a24"/>
-      <path d="M89 25h17m-17 5h17m-17 5h12" stroke="#29404f" stroke-width="2"/>
-    </g>
-  </defs>
-  <rect width="1440" height="690" fill="#050d19"/>
-  <g id="sky"></g>
-  <circle cx="1128" cy="2204" r="1736" fill="url(#planet)"/>
-  <g transform="translate(720 350) rotate(-11)">
-    <rect x="-810" y="-128" width="1620" height="256" fill="url(#strut)"/>
-    <rect x="-810" y="-71" width="1620" height="142" fill="url(#steel)"/>
-    <rect x="-810" y="-49" width="1620" height="22" fill="url(#pipe)"/>
-    <rect x="-810" y="-17" width="1620" height="31" fill="url(#pipe)"/>
-    <path d="M-720 -83 -581 -190H581L720 -83V83L581 190H-581L-720 83Z" fill="url(#steel)" stroke="#536877" stroke-width="3"/>
-    <g fill="url(#skin)">
-      <path d="M-740 -90 -600 -177H600L740 -90V90L600 177H-600L-740 90Z"/>
-      <rect x="-576" y="-192" width="1152" height="384"/>
-    </g>
-    <rect x="-574" y="-192" width="1148" height="384" fill="url(#seam)" opacity=".18"/>
-    <path d="M-568 -131H568M-568 127H568M-568 168H568M-568 -170H568" stroke="#162736" opacity=".4" stroke-width="1.5"/>
-    <rect x="-550" y="-192" width="65" height="384" fill="url(#orange)"/>
-    <rect x="-474" y="-192" width="12" height="384" fill="url(#orange)"/>
-    <rect x="490" y="-192" width="36" height="384" fill="url(#steel)"/>
-    <rect x="498" y="-192" width="14" height="384" fill="url(#band)"/>
-    <use href="#joint" x="-590"/><use href="#joint" x="590"/>
-    <use href="#access" transform="translate(305 -123) scale(.78 .62)"/>
-    <use href="#access" transform="translate(-398 134) scale(.84 .48)"/>
-    <g stroke="#1e3342" opacity=".66" fill="none" stroke-width="2">
-      <path d="M-404 -105h70m-70 6h33m493 247h158m-158 7h77"/>
-      <path d="M420 -51h-15v-12m0 92v-12h15m-850 -68h15v-12m0 92v-12h-15"/>
-    </g>
-    <g id="paint" text-anchor="middle" fill="#102332">
-      <text id="name" y="9" font-size="69">ISV KAMINARI</text>
-      <text id="registry" x="-164" y="91" font-size="47">SPX-207</text>
-      <text lang="ja" id="kana" x="202" y="93" font-size="47">カミナリ</text>
-    </g>
-    <path d="M47 51V97" stroke="#b44529" stroke-width="5"/>
-    <rect x="-610" y="-190" width="1220" height="380" filter="url(#texture)" opacity=".12" style="mix-blend-mode:multiply"/>
-    <g fill="url(#pipe)">
-      <rect x="-514" y="-201" width="998" height="10" rx="4"/>
-      <rect x="-514" y="188" width="998" height="15" rx="4"/>
-      <rect x="-314" y="201" width="708" height="9" rx="3"/>
-    </g>
-    <g id="brackets"></g>
-  </g>
-</svg>
+<figure>
+  <canvas tabindex="0" aria-describedby="instructions" aria-label="Rotating lettering">Microma JP · ISV KAMINARI · SPX-207 · カミナリ</canvas>
+  <figcaption id="mode"></figcaption>
+</figure>
+<div class="bar">
+  <output id="caption"></output>
+  <fieldset aria-label="View">
+    <button id="motion">Pause</button>
+    <button id="zoom">Closer</button>
+    <button id="reset">Reset</button>
+  </fieldset>
 </div>
 <footer>
-  <p>Ship names and registries from <a href="https://github.com/johnmorrisdotca/uchusen-rockets/blob/4a199a3a1908e0ecd648f4ba72e12168a4ac89cb/src/model/fleet/markingSets.ts">Uchusen Rockets</a>. This illustration uses one hull to compare the lettering. The kana show how to read each name.</p>
+  <p id="instructions">Drag horizontally or focus the scene and use the arrow keys to rotate. Press Space to pause. <span lang="ja">左右にドラッグして回転、スペースキーで一時停止。</span></p>
   <a href="index.html">More examples / 使用例</a>
+  <p>Original ISV Kaminari, tank No. 1 and simplified ship geometry from <a href="https://github.com/johnmorrisdotca/uchusen-rockets/blob/4a199a3a1908e0ecd648f4ba72e12168a4ac89cb/docs/fleet/ship-02.md">Uchusen Rockets</a>. The illustrated globes use the painted label idea from <a href="https://github.com/johnmorrisdotca/wakusei-planets/blob/cbbc7479bf4d60a44bacac1d962d29b479a33541/docs/guides/name-on-the-body.md">Wakusei Planets</a>.</p>
 </footer>
+<noscript>Enable JavaScript to rotate the ship and planets.</noscript>
 </main>
-<script>
-const ns = "http://www.w3.org/2000/svg";
-const el = id => document.getElementById(id);
-let seed = 42;
-function random() {
-  seed = 16807 * seed % 2147483647;
-  return seed / 2147483647;
-}
-for (let i = 0; i < 530; i++) {
-  const star = document.createElementNS(ns, "circle");
-  star.setAttribute("cx", random()*1440);
-  star.setAttribute("cy", random()*690);
-  star.setAttribute("r", .35 + random()**4 * 1.4);
-  star.setAttribute("fill", "#e2f7ff");
-  star.setAttribute("opacity", .18 + random()*.74);
-  el("sky").append(star);
-}
-for (let x=-440; x<480; x+=110) {
-  for (const y of [-203,186]) {
-    const clip = document.createElementNS(ns,"rect");
-    clip.setAttribute("x", x);
-    clip.setAttribute("y", y);
-    clip.setAttribute("width", 12);
-    clip.setAttribute("height", 22);
-    clip.setAttribute("fill","url(#steel)");
-    el("brackets").append(clip);
-  }
-}
-const fleet = [
-  ["ISV KAMINARI","SPX-207","カミナリ"],
-  ["ISV MIYAMOTO","SPX-452","ミヤモト"],
-  ["ISV ARIAKE","SPX-186","アリアケ"]
-];
-function choose(key, select) {
-  const buttons = document.querySelectorAll("[data-" + key + "]");
-  for(const button of buttons) button.onclick = () => {
-    select(button.dataset[key]);
-    for(const other of buttons) other.setAttribute("aria-pressed",String(other === button));
-  };
-}
-choose("ship", index => {
-  ["name","registry","kana"].forEach((id,i)=>el(id).textContent = fleet[index][i]);
-  el("description").textContent = fleet[index].join(" · ");
-});
-choose("weight", weight => el("paint").style.fontWeight = weight);
-</script>
+<script src="kaminari.js"></script>
+<script src="fleet.js"></script>
 </body>
 </html>

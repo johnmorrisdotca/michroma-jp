@@ -89,6 +89,9 @@ def check_archive(folder, version):
     assert "\n".join(single) == css
     for weight, sheet in zip((400, 700), single, strict=True):
         assert f"font-weight: {weight};" in sheet
+    assert b"Uchusen Rockets 0.43.0" in files["examples/kaminari.js"]
+    for example in ("fleet.html", "fleet.js", "kaminari.js"):
+        assert files["examples/" + example] == (ROOT / "examples" / example).read_bytes()
     tester = files["examples/index.html"].decode()
     for path in ("../index.css", "specimen.css", "specimen.js"):
         assert f'"{path}"' in tester

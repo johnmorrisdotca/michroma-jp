@@ -1,17 +1,18 @@
 # Microma JP examples / 使用例
 
-[![Akatsuki and あかつき in Microma JP Bold and Regular](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.0/docs/specimen.png)](index.html)
+[![Akatsuki and あかつき in Microma JP Bold and Regular](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/specimen.png)](index.html)
 
-[Download the examples with both weights](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.0/Microma-JP-1.6.0.zip). Extract the ZIP and open `examples/index.html` in a browser. The demo runs offline. Use the arrows to change missions, type a name into the tester or compare the marks in ばぱ and バパ. The boarding pass uses Bold for airport codes, and the live Tokyo clock uses Regular for digits.
+[Download the examples with both weights](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.1/Microma-JP-1.6.1.zip). Extract the ZIP and open `examples/index.html` in a browser. The demo runs offline. Use the arrows to change missions, type a name into the tester or compare the marks in ばぱ and バパ. The boarding pass uses Bold for airport codes, and the live Tokyo clock uses Regular for digits.
 
 ZIP を展開し、`examples/index.html` をブラウザーで開いてください。オフラインで使えます。矢印で探査機の名前を切り替えたり、好きな文字を入力して太さや字間を比べたりできます。搭乗券と東京の時計も収録しています。
 
 - [Type tester, boarding pass and clock](index.html) · [Styles](specimen.css) · [Controls](specimen.js)
-- [SPX hull markings / 船体の文字](fleet.html) · Switch between ISV Kaminari (SPX-207), ISV Miyamoto (SPX-452) and ISV Ariake (SPX-186). Names and registries follow [Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets/blob/4a199a3a1908e0ecd648f4ba72e12168a4ac89cb/src/model/fleet/markingSets.ts). The kana are readings of each ship name. All three use the same illustrated hull to compare weights.
+- [3D lettering / 立体表示](fleet.html) · Rotate the original ISV Kaminari (SPX-207), isolate tank 01 or inspect its lettering. Compare Regular and Bold on three illustrated planets. Drag or use the arrow keys, then press Space to pause.
+- [Original ship design](https://github.com/johnmorrisdotca/uchusen-rockets/blob/4a199a3a1908e0ecd648f4ba72e12168a4ac89cb/docs/fleet/ship-02.md) · The tank uses the complete geometry of the original design. The wide view leaves out small fittings. The name and kana are set in the local font. The newer Quiver design uses a different tank arrangement.
 - [Minimal ship marking](ship.html) · A single HTML page with two lines of type
-- [All 802 glyphs](https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.0/docs/characters) · [Bold](https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.0/docs/characters/bold)
+- [All 802 glyphs](https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.1/docs/characters) · [Bold](https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.1/docs/characters/bold)
 
-The orbit and planet are SVG illustrations. The type itself comes entirely from the two local font files, with system fallback for characters outside the family.
+The type tester uses SVG illustrations. The 3D example uses WebGL and generates its own planet textures offline. The type itself comes entirely from the two local font files, with system fallback for characters outside the family.
 
 ## Plain HTML / HTML で使う
 
@@ -34,7 +35,7 @@ Copy `index.css` and `fonts/` next to your page. Put the link in the document he
 Install the packaged release directly from GitHub. This works with npm without a registry listing.
 
 ```sh
-npm install https://codeload.github.com/johnmorrisdotca/michroma-jp/tar.gz/refs/tags/v1.6.0
+npm install https://codeload.github.com/johnmorrisdotca/michroma-jp/tar.gz/refs/tags/v1.6.1
 ```
 
 Import the CSS once in your application entry point.
