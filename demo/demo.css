@@ -1,0 +1,58 @@
+/* What is Microma JP's own on the family's pages. */
+h1 { font-family: "Microma JP", var(--font); font-weight: 700; font-size: clamp(1.4rem, 5.5vw, 2.4rem); letter-spacing: 0; }
+main h2, main h3, .chosen-pair, .chars .grid button { font-synthesis: none; }
+.stage { margin-top: 12px; }
+/* The two lines share one fixed height, so showing one weight moves nothing below. */
+.type { --box: clamp(116px, 19vh, 200px); --label: 1.25rem; display: flex; flex-direction: column; gap: 8px; height: calc(2 * (var(--box) + var(--label)) + 8px); --size: 64px; --spacing: 0em; }
+.type-line { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.type-line[hidden] { display: none; }
+.type-line > label { height: var(--label); line-height: var(--label); }
+.type .big { display: block; flex: 1; min-height: 0; width: 100%; box-sizing: border-box; resize: none; border: 1px solid var(--rule); border-radius: 12px; padding: 10px 14px; background: #fffdf5; color: #101d29; font-family: "Microma JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: var(--size); line-height: 1.35; letter-spacing: var(--spacing); font-synthesis: none; overflow: auto; }
+.type .big[data-weight="700"] { font-weight: 700; }
+.type .big[data-weight="400"] { font-weight: 400; }
+.type[data-paper="dark"] .big { background: #101d29; color: #fffdf5; border-color: #3a4a58; }
+.coverage { height: 4.2em; overflow: auto; font-size: .85rem; }
+.coverage p { margin: 0; }
+.coverage mark { display: inline-block; margin: 2px 8px 2px 0; padding: 0 8px; border-radius: 4px; color: #351b0c; background: #ffcca9; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; }
+.range input { width: min(200px, 36vw); min-height: var(--control-height); accent-color: var(--primary); }
+.range output { display: inline-block; min-width: 5rem; font-variant-numeric: tabular-nums; }
+.css-out { display: grid; gap: 6px; }
+.css-out pre { margin: 0; height: 11em; overflow: auto; padding: 8px 12px; border: 1px solid var(--rule); border-radius: var(--control-radius); background: var(--page); font: 13px/1.45 var(--mono); white-space: pre-wrap; }
+
+.chars { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.chars-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+#search { width: 14rem; }
+#count { min-width: 6rem; font-variant-numeric: tabular-nums; }
+.grid-box { height: 420px; overflow: auto; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 6px; }
+.chars .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; }
+.chars .grid button { height: 52px; padding: 0; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: var(--ink); font: 400 1.4rem/1 "Microma JP", sans-serif; overflow: hidden; }
+.chars .grid button[hidden] { display: none; }
+.chars .grid button[aria-pressed="true"] { border-color: var(--on); border-width: 3px; }
+.chosen-pair { display: grid; grid-template-columns: 1fr 1fr; align-items: center; text-align: center; font-family: "Microma JP", sans-serif; font-size: 5.5rem; line-height: 1.5; height: 9rem; overflow: hidden; }
+.chosen-pair span:last-child { font-weight: 700; }
+.chosen-name, .chosen-unicode { margin: 0; text-align: center; }
+.more .chosen-name, .more .chosen-unicode { margin: 0; }
+.chosen-unicode { height: 2.8em; overflow: auto; }
+#copied, #css-copied { min-width: 6rem; }
+
+.files a { text-decoration: none; }
+.more h3 { margin: 16px 0 8px; font-size: 1rem; }
+.more a:not(.fam-button) { text-underline-offset: 2px; }
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
+@media (min-width: 620px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cards > div { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; }
+.cards dt { font-weight: 700; }
+.cards dt a { display: inline-flex; align-items: center; min-height: var(--control-height); }
+.cards dd { margin: 0; color: var(--muted); font-size: .9rem; }
+
+.embed-options { display: grid; gap: 8px; }
+.embed-options textarea { flex: 1 1 12rem; font-family: "Microma JP", var(--font); }
+
+@media (max-width: 760px) {
+  .chars { grid-template-columns: minmax(0, 1fr); }
+  .chosen { order: -1; }
+  .chosen-pair { font-size: 4rem; height: 6.5rem; }
+  .grid-box { height: 340px; }
+}

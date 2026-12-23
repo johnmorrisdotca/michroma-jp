@@ -9,3 +9,6 @@ playwright-report/
 __pycache__/
 .venv/
 .font-sources/
+site/
+.usage/
+docs/bundle-size.json

@@ -1,0 +1,8 @@
+:root { color-scheme: light dark; --ink: #101d29; }
+@media (prefers-color-scheme: dark) { :root { --ink: #f3efe4; } }
+html, body { margin: 0; min-height: 100%; background: transparent; }
+body { display: flex; flex-direction: column; min-height: 100vh; font-family: system-ui, sans-serif; color: var(--ink); }
+main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px; }
+#words { margin: 0; font-family: "Microma JP", sans-serif; font-synthesis: none; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.35; }
+kazoku-page-credits { display: block; padding: 0 8px 6px; text-align: center; font-size: .75rem; --kazoku-muted: var(--ink); --kazoku-ink: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

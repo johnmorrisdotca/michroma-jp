@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--family:head-->
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="index.css" />
+    <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <link rel="stylesheet" href="builder.css" />
+  </head>
+  <body>
+    <main>
+      <!--family:header--><!--frame:header-->
+      <h2 class="fam-sr" data-say="pageBuilder"></h2>
+      <div class="bld fam-panels">
+        <section class="fam-panel bld-words" aria-labelledby="words-h">
+          <h2 id="words-h" data-say="bldWords"></h2>
+          <textarea class="fam-field" id="text" rows="3" maxlength="300" spellcheck="false" data-say-label="bldWords"></textarea>
+          <div class="fam-row">
+            <span class="fam-label" data-say="weight"></span>
+            <div class="fam-seg" role="group" data-say-label="weight" data-choice="weight">
+              <button type="button" data-value="400" data-say="regular"></button>
+              <button type="button" data-value="700" data-say="bold"></button>
+            </div>
+          </div>
+        </section>
+        <section class="fam-panel bld-preview" aria-labelledby="preview-h">
+          <h2 id="preview-h" data-say="bldPreview"></h2>
+          <div id="box" tabindex="0" data-say-label="bldPreview" data-testid="preview"></div>
+          <p id="missing" role="status" data-testid="missing"></p>
+        </section>
+        <section class="fam-panel bld-controls" aria-labelledby="letters-h">
+          <h2 id="letters-h" data-say="bldLetters"></h2>
+          <label class="fam-row range"><span class="fam-label" data-say="size"></span><input type="range" id="size" min="16" max="400" step="1" /><output id="size-out"></output></label>
+          <label class="fam-row range"><span class="fam-label" data-say="spacing"></span><input type="range" id="spacing" min="-50" max="500" step="5" /><output id="spacing-out"></output></label>
+          <label class="fam-row range"><span class="fam-label" data-say="bldWordSpacing"></span><input type="range" id="words-gap" min="-200" max="1000" step="10" /><output id="words-gap-out"></output></label>
+          <label class="fam-row range"><span class="fam-label" data-say="bldLineSpacing"></span><input type="range" id="lines" min="90" max="250" step="5" /><output id="lines-out"></output></label>
+          <div class="fam-row">
+            <span class="fam-label" data-say="bldKerning"></span>
+            <div class="fam-seg" role="group" data-say-label="bldKerning" data-choice="kerning">
+              <button type="button" data-value="on" data-say="bldOn"></button>
+              <button type="button" data-value="off" data-say="bldOff"></button>
+            </div>
+          </div>
+          <div class="fam-row">
+            <span class="fam-label" data-say="bldAlign"></span>
+            <div class="fam-seg" role="group" data-say-label="bldAlign" data-choice="align">
+              <button type="button" data-value="left" data-say="bldLeft"></button>
+              <button type="button" data-value="center" data-say="bldCentre"></button>
+              <button type="button" data-value="right" data-say="bldRight"></button>
+            </div>
+          </div>
+          <h2 data-say="bldColours"></h2>
+          <div class="fam-row">
+            <span class="fam-label" data-say="bldInk"></span>
+            <div class="fam-seg" role="group" data-say-label="bldInk" data-choice="color">
+              <button type="button" data-value="101d29" data-say="inkNavy"></button>
+              <button type="button" data-value="b64019" data-say="inkRed"></button>
+              <button type="button" data-value="ffffff" data-say="inkWhite"></button>
+            </div>
+            <label class="colour"><span class="fam-sr" data-say="bldCustom"></span><input type="color" id="color" data-say-title="bldCustom" /></label>
+          </div>
+          <div class="fam-row">
+            <span class="fam-label" data-say="bldPaper"></span>
+            <div class="fam-seg" role="group" data-say-label="bldPaper" data-choice="background">
+              <button type="button" data-value="none" data-say="paperNone"></button>
+              <button type="button" data-value="fffdf5" data-say="paperCream"></button>
+              <button type="button" data-value="101d29" data-say="paperNavy"></button>
+            </div>
+            <label class="colour"><span class="fam-sr" data-say="bldCustom"></span><input type="color" id="background" data-say-title="bldCustom" /></label>
+          </div>
+          <div class="fam-actions"><button type="button" class="fam-button" id="reset" data-say="reset"></button></div>
+        </section>
+        <section class="fam-panel bld-save" aria-labelledby="save-h">
+          <h2 id="save-h" data-say="bldSave"></h2>
+          <div class="fam-actions">
+            <button type="button" class="fam-button" data-primary="true" id="svg" data-say="bldSvg"></button>
+            <button type="button" class="fam-button" id="png" data-say="bldPng"></button>
+          </div>
+          <p class="fam-fine" data-say="bldOutlines"></p>
+          <h2 data-say="bldFiles"></h2>
+          <div class="fam-actions">
+            <a class="fam-button" href="fonts/MicromaJP-Regular.ttf" download>Regular TTF</a>
+            <a class="fam-button" href="fonts/MicromaJP-Regular.woff2" download>Regular WOFF2</a>
+            <a class="fam-button" href="fonts/MicromaJP-Bold.ttf" download>Bold TTF</a>
+            <a class="fam-button" href="fonts/MicromaJP-Bold.woff2" download>Bold WOFF2</a>
+          </div>
+        </section>
+        <section class="fam-panel bld-code" aria-labelledby="code-h">
+          <h2 id="code-h" data-say="bldCode"></h2>
+          <div class="fam-actions">
+            <button type="button" class="fam-button" id="copy-css" data-say="bldCopyCss"></button>
+            <button type="button" class="fam-button" id="copy-html" data-say="bldCopyHtml"></button>
+            <output id="copied"></output>
+          </div>
+          <pre tabindex="0" data-say-label="bldCode"><code id="code" data-testid="code"></code></pre>
+          <p class="fam-fine"><span data-say="bldVersion"></span> <span id="version"></span></p>
+        </section>
+      </div>
+      <!--frame:credits-->
+      <!--family:unreviewed-->
+      <!--family:footer-->
+    </main>
+    <!--family:script-->
+    <script src="builder-data.js"></script>
+    <script src="builder.js"></script>
+  </body>
+</html>
