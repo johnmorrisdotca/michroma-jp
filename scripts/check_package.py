@@ -56,7 +56,7 @@ def check_archive(folder, version):
     assert package["publishConfig"]["access"] == "public" and not package.get("private")
     assert not package.get("dependencies")
     assert not any(name.endswith(".png") for name in files)
-    assert archive.stat().st_size < 500_000
+    assert archive.stat().st_size < 420_000
     for name in ("metadata.json", "unicode.json"):
         assert files[name] == (ROOT / name).read_bytes()
     for file in ("OFL-Michroma.txt", "OFL-M-PLUS-2.txt", "NOTICE.md", "index.css",

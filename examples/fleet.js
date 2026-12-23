@@ -178,7 +178,11 @@
   function clouds() {
     g.fillStyle = ["#d9b48a","#c76a3f","#4a6ee0"][index];
     g.fillRect(0,0,2048,1024);
-    if (maps[index]?.complete) g.drawImage(maps[index],0,0,2048,1024);
+    if (maps[index]?.complete) {
+      // Turn Jupiter's map so the Great Red Spot sits right of and below the name.
+      const turn = index===0 ? 445 : 0;
+      for (const x of [turn-2048,turn]) g.drawImage(maps[index],x,0,2048,1024);
+    }
     g.fillStyle = index===0 ? "#151e2c" : "#fff8e3";
     g.font = weight+' 98px "Microma JP"';
     g.fillText(labels.planet[index][0].toUpperCase(),1024,507,634);
