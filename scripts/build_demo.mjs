@@ -84,7 +84,7 @@ const familyCss = fileURLToPath(import.meta.resolve("@johnmorrisdotca/kazoku-ui/
 const familyDist = dirname(familyCss);
 const familyOut = join(output, "family");
 copyFileSync(familyCss, join(output, "family.css"));
-for (const dir of ["page-frame", "language-picker", "theme-switch", "address-state", "interface", "shared"]) {
+for (const dir of ["page-frame", "language-picker", "menu", "theme-switch", "address-state", "interface", "shared"]) {
   cpSync(join(familyDist, dir), join(familyOut, dir), {
     recursive: true,
     filter: (file) => file === join(familyDist, dir) || file.endsWith(".js"),
