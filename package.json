@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/michroma-jp",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "Self-host Microma JP, a wide display typeface for Latin, hiragana and katakana. Regular and Bold in WOFF2 and TTF.",
   "license": "OFL-1.1",
   "author": "John Morris <john@johnmorris.ca>",
@@ -60,7 +60,8 @@
     "unicode.json",
     "examples/fleet.html",
     "examples/fleet.js",
-    "examples/kaminari.js"
+    "examples/kaminari.js",
+    "examples/planets.js"
   ],
   "scripts": {
     "build": "python scripts/build_font.py --output fonts/MicromaJP-Regular.ttf && python -m fontTools.ttLib.woff2 compress -o fonts/MicromaJP-Regular.woff2 fonts/MicromaJP-Regular.ttf && python scripts/build_bold.py && python scripts/metadata.py",

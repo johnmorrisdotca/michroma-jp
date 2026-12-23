@@ -1,4 +1,4 @@
-<p align="center"><a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.1/Microma-JP-1.6.1.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/images/thumbnail-dark.png"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/images/thumbnail.png" alt="Microma JP in Latin letters and kana" width="1200"></picture></a></p>
+<p align="center"><a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/images/thumbnail-dark.png"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/images/thumbnail.png" alt="Microma JP in Latin letters and kana" width="1200"></picture></a></p>
 
 <h1 align="center">Microma JP <sub>ミクロマ</sub></h1>
 
@@ -13,13 +13,16 @@
   <img alt="TTF and WOFF2" src="https://img.shields.io/badge/fonts-TTF_%2B_WOFF2-3178c6">
 </p>
 
-<p align="center"><a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.1/Microma-JP-1.6.1.zip"><strong>Download the demo →</strong></a> · <a href="./examples/README.md">Examples</a> · <a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.1/Microma-JP-1.6.1-characters.pdf">Character book</a> · <a href="./CHANGELOG.md">Changes</a></p>
+<p align="center"><a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip"><strong>Download the demo →</strong></a> · <a href="./examples/README.md">Examples</a> · <a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters.pdf">Character book</a> · <a href="./CHANGELOG.md">Changes</a></p>
 
 Extract the ZIP and open `index.html` in English or Japanese. Type a name, change the weight, or search for a character. Open `examples/fleet.html` to rotate the original ISV Kaminari and compare the lettering on its fuel tank. Everything runs locally.
 
 ZIP を展開し、`index.html` で試し書きや文字検索ができます。`examples/fleet.html` では初期設計の加美鳴を回転させて、燃料タンクの文字を比較できます。
 
-<p align="center"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/fleet.png" alt="ISV Kaminari, SPX-207, on the original ship’s No. 1 tank" width="625"> <img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/images/planet.png" alt="Jupiter and もくせい painted around a rotating globe" width="420"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/fleet.png" alt="ISV Kaminari, SPX-207, on the original ship’s No. 1 tank" width="625"> <img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/images/planet.png" alt="Jupiter and もくせい painted around a rotating globe" width="420"></p>
+
+<p align="center"><sub>Jupiter map: <a href="https://commons.wikimedia.org/wiki/File:Jupiter_Cylindrical_Map_-_Dec_2000_PIA07782.jpg">NASA/JPL/Space Science Institute</a>, public domain, with the name painted on. <a href="./NOTICE.md#3d-example">All map credits</a>.<br>
+木星の地図は NASA/JPL/Space Science Institute のもので、パブリックドメインです。惑星名を描き加えています。<a href="./NOTICE.md#3d-example">すべての地図の出典</a>。</sub></p>
 
 ## Who it is for
 
@@ -29,11 +32,11 @@ ZIP を展開し、`index.html` で試し書きや文字検索ができます。
 
 ## Try it / 試し書き
 
-**Regular · 1.6.1** &nbsp; **Bold · 1.6.1** &nbsp; [Bold glyphs / 太字の全字形](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.6.1/docs/characters/bold/README.md)
+**Regular · 1.7.0** &nbsp; **Bold · 1.7.0** &nbsp; [Bold glyphs / 太字の全字形](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/bold/README.md)
 
-**[Browse all 802 glyphs / 全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.6.1/docs/characters/README.md)** &nbsp; [Search 788 characters / 文字検索](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.6.1/docs/characters/index.csv)
+**[Browse all 802 glyphs / 全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/README.md)** &nbsp; [Search 788 characters / 文字検索](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/index.csv)
 
-[![Type tester with AKATSUKI and あかつき in Bold and Regular](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/specimen.png)](examples/README.md)
+[![Type tester with AKATSUKI and あかつき in Bold and Regular](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/specimen.png)](examples/README.md)
 
 Open `index.html` in the extracted ZIP for the English and Japanese type tester. Try **Mixed Japanese** to see which characters use a fallback font. Set the size, weight and letter spacing, then select **Copy CSS**. Use `examples/index.html` for a side-by-side comparison. Type your own text, compare the two weights, and try light or dark backgrounds. [See the examples and code](examples/README.md) for a boarding pass, a Tokyo clock and a ship marking.
 
@@ -44,11 +47,11 @@ ZIP を展開し、`index.html` を開いてください。「漢字とかな」
 | Regular | 400 | [WOFF2](fonts/MicromaJP-Regular.woff2) | [TTF](fonts/MicromaJP-Regular.ttf) |
 | Bold | 700 | [WOFF2](fonts/MicromaJP-Bold.woff2) | [TTF](fonts/MicromaJP-Bold.ttf) |
 
-[Full specimen / 書体見本](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/examples.png) · [Compare weights / 太さの比較](studies/bold/README.md) · [Changelog / 変更履歴](CHANGELOG.md)
+[Full specimen / 書体見本](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/examples.png) · [Compare weights / 太さの比較](studies/bold/README.md) · [Changelog / 変更履歴](CHANGELOG.md)
 
 ## Desktop / デスクトップ
 
-Download **[MicromaJP-Regular.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/fonts/MicromaJP-Regular.ttf)**. Install [MicromaJP-Bold.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/fonts/MicromaJP-Bold.ttf) alongside Regular to use both weights under **Microma JP**.
+Download **[MicromaJP-Regular.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Regular.ttf)**. Install [MicromaJP-Bold.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Bold.ttf) alongside Regular to use both weights under **Microma JP**.
 
 両方の TTF ファイルをインストールし、アプリのフォント一覧で **Microma JP** の Regular または Bold を選んでください。
 

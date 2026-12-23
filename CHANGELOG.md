@@ -5,6 +5,11 @@
 - Published the package on npm as `@johnmorrisdotca/michroma-jp`. Later versions are published by the release workflow when a version tag is pushed.
 - npm で `@johnmorrisdotca/michroma-jp` として公開しました。今後のバージョンは、バージョンのタグを push するとリリース用のワークフローが公開します。
 
+## [1.7.0] - 2026-12-23
+
+- The halfwidth full stop (U+FF61) is a true circle, the halfwidth comma (U+FF64) has the shape of one stroke of the voiced mark, and the halfwidth middle dot (U+FF65) is as wide as it is tall, in both weights. No other shape and no spacing changed. / 半角の句点（U+FF61）を正円に、読点（U+FF64）を濁点の1画と同じ形に、中黒（U+FF65）を高さと幅が同じになるように直しました。2つのウェイトとも同じように直しています。ほかの字形に変更はなく、字幅はすべてそのままです。
+- The fleet example shows Jupiter, Mars and Neptune with maps from Wakusei Planets in place of drawn illustrations. Jupiter is NASA's Cassini map. The maps have their own licences, listed in NOTICE.md. / 船体の使用例で、木星・火星・海王星の表示を、コードで描いた絵から Wakusei Planets の地図に替えました。木星の地図は、NASA の探査機カッシーニが撮った画像をもとにしたものです。地図のライセンスはフォントとは別で、NOTICE.md に書いています。
+
 ## [1.6.1] - 2026-12-22
 
 - Corrected the fleet example with the original Kaminari model from Uchusen Rockets. Rotate the ship, inspect tank 01 or compare the two weights on Jupiter, Mars and Neptune. Added light and dark README previews. Font shapes and spacing are unchanged.
@@ -58,6 +63,7 @@
 - Added hiragana, katakana and Japanese punctuation to Michroma. Released the desktop and web fonts.
 - Michroma にひらがな、カタカナ、和文約物を追加しました。デスクトップ用とウェブ用のフォントを公開しました。
 
+[1.7.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.7.0
 [1.6.1]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.1
 [1.6.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.0
 [1.5.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.5.0

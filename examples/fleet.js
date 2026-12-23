@@ -160,55 +160,28 @@
   }
   view.style.backgroundImage = "url("+stars.toDataURL()+"),"+getComputedStyle(view).backgroundImage;
 
+  let maps;
+  function loadMaps() {
+    maps = [];
+    const data = document.createElement("script");
+    data.src = "planets.js";
+    data.onload = ()=>planets.forEach((src,i)=>{
+      maps[i] = new Image();
+      maps[i].onload = repaint;
+      maps[i].src = src;
+    });
+    document.body.append(data);
+  }
+
   const paint = document.createElement("canvas");
   const g = paint.getContext("2d");
   function clouds() {
-    // Illustrative banding. No maps, ephemerides or third-party textures.
-    const colors = [
-      ["#b18060","#edd4ab","#fff3d8","#bf7552","#774738"],
-      ["#963f27","#df7142","#ffa76b","#9a4025","#702919"],
-      ["#17359a","#3977ce","#71c8fa","#2858bc","#243495"]
-    ][index];
-    g.fillStyle = colors[1];
+    g.fillStyle = ["#d9b48a","#c76a3f","#4a6ee0"][index];
     g.fillRect(0,0,2048,1024);
-    let seed = 7;
-    function noise() {
-      seed = seed*16807%2147483647;
-      return seed/2147483647;
-    }
-    if (index===1) {
-      // Layer fine dust over broad patches of contrasting terrain.
-      for (let i=0;i<16000;i++) {
-        const x=noise()*2048, y=noise()*1024, r=1+noise()**6*46;
-        const d=sin(x*.013)+cos(y*.023)+sin(x*.024+y*.03);
-        g.globalAlpha = .06+noise()*.13;
-        g.fillStyle = y<77 || y>945 ? "#fff4d7" : colors[d>1?4:d<-.6?2:0];
-        g.beginPath();
-        g.ellipse(x,y,r*1.6,r,0,0,2*PI);
-        g.fill();
-      }
-    } else for (let i=0;i<1800;i++) {
-      const y = noise()*1024;
-      const f = sin(y*.047)+.46*sin(y*.16)+noise()*.47;
-      g.strokeStyle = colors[Math.min(4,Math.floor((f+1.6)*1.4))];
-      g.globalAlpha = .1+.2*noise();
-      g.lineWidth = 1 + noise()*6;
-      g.beginPath();
-      for (let j=0;j<=128;j++) {
-        const x = j*PI/64;
-        const dy = sin(6*x+y*.011)+sin(17*x-y*.02)*.55+.35*sin(31*x);
-        g.lineTo(j*16,y+dy*(5));
-      }
-      g.stroke();
-    }
-    g.globalAlpha = 1;
-    if (index===0) {
-      for (let i=90;i>0;i--) {
-        g.beginPath();
-        g.ellipse(1240,670,i,i*.54,-.18,0,2*PI);
-        g.fillStyle = i>71 ? "#ffe5bc28" : "#aa402126";
-        g.fill();
-      }
+    if (maps[index]?.complete) {
+      // Turn Jupiter's map so the Great Red Spot sits right of and below the name.
+      const turn = index===0 ? 445 : 0;
+      for (const x of [turn-2048,turn]) g.drawImage(maps[index],x,0,2048,1024);
     }
     g.fillStyle = index===0 ? "#151e2c" : "#fff8e3";
     g.font = weight+' 98px "Microma JP"';
@@ -312,6 +285,7 @@
   function switchScene(next) {
     scene = next;
     select("scene",scene);
+    if (scene==="planet" && !maps) loadMaps();
     find("objects").replaceChildren(...labels[scene].map(([name,kanji],i)=>{
       const b = document.createElement("button");
       b.dataset.subject = i;

@@ -20,4 +20,14 @@ TTF・WOFF2 ファイルを再配布する際は、以下の二つのライセ�
 
 ## 3D example
 
-The ship geometry in `examples/kaminari.js` comes from [Uchusen Rockets 0.43.0](https://www.npmjs.com/package/@johnmorrisdotca/uchusen-rockets/v/0.43.0), copyright 2026 John Morris. The data file includes the MIT licence. The tank is from the original Kaminari. The ship overview omits small details. The planet textures are illustrations.
+The ship geometry in `examples/kaminari.js` comes from [Uchusen Rockets 0.43.0](https://www.npmjs.com/package/@johnmorrisdotca/uchusen-rockets/v/0.43.0), copyright 2026 John Morris. The data file includes the MIT licence. The tank is from the original Kaminari. The ship overview omits small details.
+
+The planet maps in `examples/planets.js` come from Wakusei Planets: Mars and Neptune from [1.5.0](https://www.npmjs.com/package/@johnmorrisdotca/wakusei-planets/v/1.5.0), Jupiter from [0.16.0](https://www.npmjs.com/package/@johnmorrisdotca/wakusei-planets/v/0.16.0). They are not under the font's SIL Open Font License. They are resized (Mars is also colour graded), and the example paints names over them.
+
+`examples/planets.js` の惑星地図は Wakusei Planets のものです。火星と海王星は 1.5.0、木星は 0.16.0 から取りました。フォントの SIL Open Font License は、これらの地図には適用されません。地図は大きさを変え（火星は色も調整）、使用例では地図の上に惑星名を描いています。
+
+| Map | Licence | Credit |
+| --- | --- | --- |
+| Jupiter | Public domain | NASA/JPL/Space Science Institute, [Cassini cylindrical map PIA07782](https://commons.wikimedia.org/wiki/File:Jupiter_Cylindrical_Map_-_Dec_2000_PIA07782.jpg) |
+| Mars | Public domain | NASA / Jet Propulsion Lab / USGS |
+| Neptune | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Solar System Scope](https://www.solarsystemscope.com/textures/) |

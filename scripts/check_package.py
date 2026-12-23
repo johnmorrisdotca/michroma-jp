@@ -56,7 +56,7 @@ def check_archive(folder, version):
     assert package["publishConfig"]["access"] == "public" and not package.get("private")
     assert not package.get("dependencies")
     assert not any(name.endswith(".png") for name in files)
-    assert archive.stat().st_size < 300_000
+    assert archive.stat().st_size < 420_000
     for name in ("metadata.json", "unicode.json"):
         assert files[name] == (ROOT / name).read_bytes()
     for file in ("OFL-Michroma.txt", "OFL-M-PLUS-2.txt", "NOTICE.md", "index.css",
@@ -90,7 +90,8 @@ def check_archive(folder, version):
     for weight, sheet in zip((400, 700), single, strict=True):
         assert f"font-weight: {weight};" in sheet
     assert b"Uchusen Rockets 0.43.0" in files["examples/kaminari.js"]
-    for example in ("fleet.html", "fleet.js", "kaminari.js"):
+    assert b"Wakusei Planets 1.5.0" in files["examples/planets.js"]
+    for example in ("fleet.html", "fleet.js", "kaminari.js", "planets.js"):
         assert files["examples/" + example] == (ROOT / "examples" / example).read_bytes()
     tester = files["examples/index.html"].decode()
     for path in ("../index.css", "specimen.css", "specimen.js"):

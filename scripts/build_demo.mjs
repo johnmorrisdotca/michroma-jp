@@ -72,7 +72,7 @@ for (const file of [
   "index.css", "400.css", "700.css", "metadata.json", "unicode.json", "OFL-Michroma.txt", "OFL-M-PLUS-2.txt",
   "fonts/MicromaJP-Regular.ttf", "fonts/MicromaJP-Bold.ttf",
   "fonts/MicromaJP-Regular.woff2", "fonts/MicromaJP-Bold.woff2",
-  "examples/index.html", "examples/specimen.css", "examples/specimen.js", "examples/ship.html", "examples/fleet.html", "examples/fleet.js", "examples/kaminari.js",
+  "examples/index.html", "examples/specimen.css", "examples/specimen.js", "examples/ship.html", "examples/fleet.html", "examples/fleet.js", "examples/kaminari.js", "examples/planets.js",
   "demo/style.css", "demo/main.mjs",
 ]) {
   const target = join(output, file.replace(/^demo\//, ""));

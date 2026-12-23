@@ -150,10 +150,18 @@ def check_turns(font):
 def check_variants(font):
     """Smaller forms must retain the contour structure of their full-size bases."""
     cmap = font.getBestCmap()
-    pairs = {cp: unicodedata.normalize("NFKC", chr(cp)) for cp in range(0xFF61, 0xFF9E)}
+    pairs = {cp: unicodedata.normalize("NFKC", chr(cp)) for cp in range(0xFF61, 0xFF9E) if chr(cp) not in "｡､"}
     pairs.update(enumerate("クシストヌハヒフヘホムラリルレロ", 0x31F0))
     for cp, base in pairs.items():
         assert outline(font, cmap[cp])[1:] == outline(font, cmap[ord(base)])[1:], chr(cp)
+    # The halfwidth full stop is the handakuten's ring, and the comma is one tick of the dakuten.
+    assert outline(font, cmap[ord("｡")])[1:] == outline(font, cmap[ord("ﾟ")])[1:]
+    comma, dakuten = outline(font, cmap[ord("､")]), outline(font, cmap[ord("ﾞ")])
+    assert comma[1] == dakuten[1][:1] and comma[2] == dakuten[2][:len(comma[2])]
+    for c in "｡･ﾟ":
+        coords, _, _ = outline(font, cmap[ord(c)])
+        xs, ys = zip(*coords)
+        assert abs((max(xs)-min(xs)) - (max(ys)-min(ys))) <= 1, c
     for c in "ホﾎㇹ":
         coords, ends, _ = outline(font, cmap[ord(c)])
         assert ends[0] == 3, c
