@@ -1,8 +1,8 @@
 # Microma JP · Character reference / 全字形一覧
 
-[Microma JP 1.6.1](../../README.md) · [Search and copy characters / 文字を検索・コピー](index.csv)
+[Microma JP 1.7.0](../../README.md) · [Search and copy characters / 文字を検索・コピー](index.csv)
 
-[Regular + Bold · PDF · 22 pages / 全22ページ](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.1/Microma-JP-1.6.1-characters.pdf) · [PNG · ZIP / 画像一式](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.1/Microma-JP-1.6.1-characters-PNG.zip)
+[Regular + Bold · PDF · 22 pages / 全22ページ](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters.pdf) · [PNG · ZIP / 画像一式](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters-PNG.zip)
 
 [Bold · 700 / 太字](bold/README.md)
 

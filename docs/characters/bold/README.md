@@ -2,7 +2,7 @@
 
 [Regular](../README.md) · [Bold TTF](../../../fonts/MicromaJP-Bold.ttf) · [Bold WOFF2](../../../fonts/MicromaJP-Bold.woff2) · [Search and copy characters / 文字を検索・コピー](index.csv)
 
-[Regular + Bold · PDF · 22 pages / 全22ページ](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.1/Microma-JP-1.6.1-characters.pdf) · [PNG · ZIP / 画像一式](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.6.1/Microma-JP-1.6.1-characters-PNG.zip)
+[Regular + Bold · PDF · 22 pages / 全22ページ](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters.pdf) · [PNG · ZIP / 画像一式](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters-PNG.zip)
 
 ## Index
 
