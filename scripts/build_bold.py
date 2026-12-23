@@ -376,6 +376,7 @@ def japanese(font, cache):
         x, y = mo.coordinates[i]
         mo.coordinates[i] = x-1, y
     kana.fit_handakuten(thickness=117)
+    kana.fit_halfwidth_marks()
     # Clear the wider upright of は with either mark.
     kana.compose_kana(ha_lift=88)
     for name, g in shapes.items():

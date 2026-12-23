@@ -733,6 +733,28 @@ class KanaOutlines:
                   for x, y in ring.coordinates]
         splice_contours(pu, first, 2, points, ring.flags, ring.endPtsOfContours)
 
+    def fit_halfwidth_marks(self):
+        """Replace the squeezed halfwidth full stop, comma and middle dot."""
+        for c, mark, scale in (("｡", "ﾟ", 1), ("､", "ﾞ", 1.25)):
+            old, new = self.outlines[glyf_name(ord(c))], self.outlines[glyf_name(ord(mark))]
+            old.recalcBounds({})
+            new.recalcBounds({})
+            fit = Transform(scale, 0, 0, scale, old.xMin-scale*new.xMin, old.yMin-scale*new.yMin)
+            self.add(c, lambda pen: self.existing_shape(pen, mark, fit), ADVANCE // 2)
+        # One tick of the dakuten is the comma.
+        comma = self.outlines[glyf_name(ord("､"))]
+        tick = comma.endPtsOfContours[0] + 1
+        comma.coordinates = GlyphCoordinates(comma.coordinates[:tick])
+        del comma.flags[tick:]
+        comma.endPtsOfContours = [tick - 1]
+        comma.numberOfContours = 1
+
+        dot = self.outlines[glyf_name(ord("・"))]
+        dot.recalcBounds({})
+        sy = 0.9 * (dot.xMax-dot.xMin) / (dot.yMax-dot.yMin)
+        fit = Transform(0.9, 0, 0, sy, ADVANCE/4 - 0.45*(dot.xMin+dot.xMax), (0.94-sy)*(dot.yMin+dot.yMax)/2 + 15)
+        self.add("･", lambda pen: self.existing_shape(pen, "・", fit), ADVANCE // 2)
+
     def compose_kana(self, *, ha_lift=0):
         ticks = self.outlines[glyf_name(0x3099)]
         mark_width = ticks.xMax - ticks.xMin
@@ -950,6 +972,7 @@ def main():
             outlines.refine_katakana()
             outlines.match_latin_turns(font)
             outlines.fit_handakuten(thickness=76)
+            outlines.fit_halfwidth_marks()
             outlines.compose_kana()
             capital_sharp_s(font)
             double_graves(font)
