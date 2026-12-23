@@ -28,3 +28,22 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+  browser:
+    runs-on: ubuntu-latest
+    # The Playwright image at the lockfile's @playwright/test version, which has the browser and its system libraries.
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.0-noble
+      options: --ipc=host
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The demo, the builder, the embed page and the docs, in the browser
+        run: pnpm test:demo
+      - name: Every way to use the fonts, from the package as npm packs it
+        run: pnpm test:usage
