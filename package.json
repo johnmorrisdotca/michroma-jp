@@ -72,7 +72,7 @@
     "check": "pnpm test && pnpm test:package && python scripts/characters.py --check && python scripts/characters.py --bold --check && pnpm check:demo && python scripts/metadata.py --check"
   },
   "devDependencies": {
-    "@johnmorrisdotca/kazoku-ui": "1.9.0",
+    "@johnmorrisdotca/kazoku-ui": "1.10.2",
     "rollup": "4.59.0",
     "typescript": "5.9.3"
   },
