@@ -1,0 +1,17 @@
+/* The builder's layout. Its controls take their look from family.css. */
+.bld { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; grid-template-areas: "words preview" "controls preview" "controls save" "controls code"; gap: 12px 16px; margin-top: 12px; align-items: start; }
+.bld > section { min-width: 0; margin: 0; }
+.bld-words { grid-area: words; } .bld-preview { grid-area: preview; } .bld-controls { grid-area: controls; } .bld-save { grid-area: save; } .bld-code { grid-area: code; }
+@media (max-width: 820px) { .bld { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "words" "preview" "controls" "save" "code"; } }
+.bld h2 { margin: 0 0 8px; font-size: 1rem; }
+.bld textarea { width: 100%; box-sizing: border-box; font-family: "Microma JP", var(--font); }
+.bld .fam-row { margin-top: 8px; }
+.bld .fam-actions { margin-top: 8px; }
+.bld .range input { flex: 1; width: auto; min-width: 0; }
+.bld input[type="color"] { width: var(--control-height); height: var(--control-height); padding: 3px; border: 1px solid var(--control-line); border-radius: var(--control-radius); background: var(--control); cursor: pointer; }
+#box { height: clamp(220px, 40vh, 480px); overflow: auto; border: 1px solid var(--rule); border-radius: 12px; display: flex; background: repeating-conic-gradient(#d8d5ca 0 25%, #fffdf5 0 50%) 0 0 / 16px 16px; }
+#box svg { margin: auto; flex: none; display: block; }
+#box[data-align="left"] svg { margin-left: 0; }
+#box[data-align="right"] svg { margin-right: 0; }
+#missing { height: 2.8em; overflow: auto; margin: 4px 0 0; font-size: .85rem; color: var(--ink); }
+.bld pre { height: 9em; overflow: auto; margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--control-radius); background: var(--page); font: 13px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }

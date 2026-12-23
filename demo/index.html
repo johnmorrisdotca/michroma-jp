@@ -1,142 +1,162 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <!--family:head-->
-  <link rel="stylesheet" href="family.css">
-  <link rel="stylesheet" href="index.css">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="demo.js"></script>
-</head>
-<body>
-  <header class="top page-width">
-    <!--frame:header-->
-    <kazoku-language-picker languages="en ja" address storage="michroma-jp.page.lang"></kazoku-language-picker>
-  </header>
+  <head>
+    <!--family:head-->
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="index.css" />
+    <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <main>
+      <!--family:header--><!--frame:header-->
 
-  <main>
-    <section aria-labelledby="title">
-      <div class="intro-copy">
-        <h1 id="title">Microma JP</h1>
-        <p data-say="intro"></p>
-        <div class="choices">
-          <a href="#use" class="fam-button" data-primary="true" data-say="download"></a>
-          <a href="#characters" class="fam-button" data-say="browse"></a>
-        </div>
-      </div>
-
-      <div class="tester">
-        <label for="specimen" data-say="try"></label>
-        <textarea id="specimen" spellcheck="false" rows="2" maxlength="2000" aria-describedby="coverage">HORIZON
-ホライズン</textarea>
-        <div class="coverage-panel">
-          <p id="coverage" role="status"></p>
-          <p id="fallback" hidden></p>
-        </div>
-        <div class="tester-controls">
-          <div class="choices" role="group" data-label="samples">
-            <button type="button" class="fam-button" data-sample="ship" data-say="ship" aria-pressed="true"></button>
-            <button type="button" class="fam-button" data-sample="mixed" data-say="mixed" aria-pressed="false"></button>
-            <button type="button" class="fam-button" data-sample="marks" data-say="marks" aria-pressed="false"></button>
-            <button type="button" class="fam-button" data-sample="planet" data-say="planet" aria-pressed="false"></button>
-            <button type="button" class="fam-button" data-sample="hiragana" data-say="hiragana" aria-pressed="false"></button>
-            <button type="button" class="fam-button" data-sample="katakana" data-say="katakana" aria-pressed="false"></button>
-            <button type="button" class="fam-button" data-sample="numbers" data-say="numbers" aria-pressed="false"></button>
+      <section class="fam-panels stage" aria-labelledby="stage-h">
+        <div class="fam-panel">
+          <h2 id="stage-h" class="fam-sr" data-say="stage"></h2>
+          <div class="fam-actions">
+            <a class="fam-button" data-primary="true" href="{{ZIP}}" data-say="download" data-testid="download"></a>
+            <a class="fam-button" href="#downloads" data-say="allFiles"></a>
+            <span class="fam-muted" data-say="free"></span>
           </div>
-          <div class="settings">
+          <div class="type" id="type">
+            <div class="type-line" data-weight="700">
+              <label class="fam-label" for="type-bold"><span data-say="bold"></span> 700</label>
+              <textarea id="type-bold" class="big" data-weight="700" rows="2" maxlength="2000" spellcheck="false" data-say-label="typeBold" data-testid="type-bold"></textarea>
+            </div>
+            <div class="type-line" data-weight="400">
+              <label class="fam-label" for="type-regular"><span data-say="regular"></span> 400</label>
+              <textarea id="type-regular" class="big" data-weight="400" rows="2" maxlength="2000" spellcheck="false" data-say-label="typeRegular" data-testid="type-regular"></textarea>
+            </div>
+          </div>
+          <div class="coverage" role="status"><p id="coverage"></p><p id="fallback" data-testid="missing"></p></div>
+          <div class="controls">
             <div class="fam-row">
-              <span id="size-label" data-say="size"></span>
-              <div class="choices" role="group" aria-labelledby="size-label">
-                <button type="button" class="fam-button" data-size="16" aria-pressed="false">16 px</button>
-                <button type="button" class="fam-button" data-size="24" aria-pressed="false">24 px</button>
-                <button type="button" class="fam-button" data-size="40" aria-pressed="true">40 px</button>
-                <button type="button" class="fam-button" data-size="56" aria-pressed="false">56 px</button>
-                <button type="button" class="fam-button" data-size="80" aria-pressed="false">80 px</button>
+              <span class="fam-label" data-say="weight"></span>
+              <div class="fam-seg" role="group" data-say-label="weight" data-choice="show">
+                <button type="button" data-value="both" aria-pressed="true" data-say="both"></button>
+                <button type="button" data-value="400" aria-pressed="false" data-say="regular"></button>
+                <button type="button" data-value="700" aria-pressed="false" data-say="bold"></button>
               </div>
             </div>
             <div class="fam-row">
-              <span id="weight-label" data-say="weight"></span>
-              <div class="choices" role="group" aria-labelledby="weight-label">
-                <button type="button" class="fam-button" data-weight="400" aria-pressed="true">Regular</button>
-                <button type="button" class="fam-button" data-weight="700" aria-pressed="false">Bold</button>
+              <span class="fam-label" data-say="paper"></span>
+              <div class="fam-seg" role="group" data-say-label="paper" data-choice="paper">
+                <button type="button" data-value="light" aria-pressed="false" data-say="light"></button>
+                <button type="button" data-value="dark" aria-pressed="false" data-say="dark"></button>
               </div>
             </div>
-            <div class="tracking">
-              <label for="tracking" data-say="spacing"></label>
-              <input type="range" min="-3" max="16" value="0" id="tracking">
-              <output for="tracking">0em</output>
+            <label class="fam-row range"><span class="fam-label" data-say="size"></span><input type="range" id="size" min="16" max="160" step="1" /><output id="size-out"></output></label>
+            <label class="fam-row range"><span class="fam-label" data-say="spacing"></span><input type="range" id="spacing" min="-30" max="160" step="5" /><output id="spacing-out"></output></label>
+            <div class="fam-row">
+              <span class="fam-label" data-say="samples"></span>
+              <div class="fam-actions" id="samples" role="group" data-say-label="samples"></div>
+              <button type="button" class="fam-button" id="reset" data-say="reset" disabled></button>
             </div>
-            <kazoku-theme-switch modes="light dark" address storage="johnmorrisdotca.theme"></kazoku-theme-switch>
           </div>
-          <div class="choices">
-            <button type="button" class="fam-button" data-primary="true" id="copy" data-say="copy"></button>
-            <button type="button" class="fam-button" id="reset" data-say="reset"></button>
-            <span role="status" id="copy-status"></span>
+          <div class="css-out">
+            <pre tabindex="0" data-say-label="css"><code id="css" data-testid="css"></code></pre>
+            <div class="fam-actions"><button type="button" class="fam-button" id="copy-css" data-say="copyCss"></button><output id="css-copied"></output></div>
           </div>
-          <details id="css-details">
-            <summary data-say="showCSS"></summary>
-            <pre><code id="css"></code></pre>
-          </details>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="use" aria-labelledby="use-title">
-      <h2 id="use-title" data-say="use"></h2>
-      <div class="usage">
-        <div class="usage-panel">
-          <h3 data-say="desktop"></h3>
-          <p data-say="desktopSteps"></p>
-          <a class="fam-button" data-primary="true" href="<!--archive-->" data-say="zip"></a>
-          <div class="choices">
-            <a class="fam-button" href="fonts/MicromaJP-Regular.ttf" download>Regular · TTF</a>
-            <a class="fam-button" href="fonts/MicromaJP-Bold.ttf" download>Bold · TTF</a>
+      <section class="more" id="characters" aria-labelledby="characters-h">
+        <h2 id="characters-h" data-say="characters"></h2>
+        <p data-say="charactersLede"></p>
+        <div class="chars">
+          <div class="chars-list">
+            <div class="fam-row">
+              <input type="search" class="fam-field" id="search" autocomplete="off" spellcheck="false" data-say-label="search" data-say-placeholder="searchHint" />
+              <div class="fam-seg" role="group" data-say-label="characters" data-choice="group">
+                <button type="button" data-value="all" aria-pressed="true" data-say="groupAll"></button>
+                <button type="button" data-value="latin" aria-pressed="false" data-say="groupLatin"></button>
+                <button type="button" data-value="signs" aria-pressed="false" data-say="groupSigns"></button>
+                <button type="button" data-value="hiragana" aria-pressed="false" data-say="groupHiragana"></button>
+                <button type="button" data-value="katakana" aria-pressed="false" data-say="groupKatakana"></button>
+              </div>
+              <output id="count" class="fam-muted" data-testid="count"></output>
+            </div>
+            <div class="grid-box">
+              <div class="grid" id="grid" data-testid="grid"></div>
+              <p class="fam-empty" id="none" data-say="none" hidden></p>
+            </div>
+          </div>
+          <div class="chosen fam-panels" role="group" data-say-label="chosen">
+            <div class="fam-panel">
+              <div class="chosen-pair" aria-hidden="true"><span id="chosen-400"></span><span id="chosen-700"></span></div>
+              <p class="chosen-name"><span id="chosen-char" data-testid="chosen-char"></span> <code id="chosen-code" data-testid="chosen-code"></code></p>
+              <p class="chosen-unicode fam-fine" id="chosen-name" lang="en"></p>
+              <div class="fam-actions"><button type="button" class="fam-button" id="copy" data-say="copy"></button><output id="copied"></output></div>
+            </div>
           </div>
         </div>
-        <div class="usage-panel">
-          <h3 data-say="web"></h3>
-          <p><a href="index.css" download>index.css</a> <span data-say="webSteps"></span></p>
-          <div class="choices">
-            <a class="fam-button" href="fonts/MicromaJP-Regular.woff2" download>Regular · WOFF2</a>
-            <a class="fam-button" href="fonts/MicromaJP-Bold.woff2" download>Bold · WOFF2</a>
-          </div>
-          <pre><code>&lt;link rel="stylesheet" href="./index.css"&gt;</code></pre>
-          <p data-say="oneWeight"></p>
-          <div class="choices">
-            <a class="fam-button" href="400.css" download>400.css</a>
-            <a class="fam-button" href="700.css" download>700.css</a>
-          </div>
-          <pre><code>.ship-name {
-  font-family: "Microma JP", sans-serif;
-  font-weight: 700;
-}</code></pre>
-          <a href="metadata.json" download>metadata.json</a>
-          <a href="unicode.json" download>unicode.json</a>
-          <a href="examples/index.html" data-say="examples"></a>
-          <a href="examples/fleet.html" data-say="fleet"></a>
-          <a href="examples/ship.html" data-say="example"></a>
-        </div>
-      </div>
-    </section>
+        <p><a href="{{PDF}}" data-say="sheets"></a></p>
+      </section>
 
-    <section id="characters" aria-labelledby="characters-title">
-      <div class="characters-heading">
-        <div>
-          <h2 id="characters-title" data-say="characters"></h2>
-          <p><a href="<!--sheets-->" data-say="allGlyphs"></a></p>
+      <section class="more" id="downloads" aria-labelledby="downloads-h">
+        <h2 id="downloads-h" data-say="downloads"></h2>
+        <p data-say="downloadsLede"></p>
+        <div class="fam-actions files">
+          <a class="fam-button" data-primary="true" href="{{ZIP}}" data-say="zip"></a>
+          <a class="fam-button" href="fonts/MicromaJP-Regular.ttf" download>Regular TTF</a>
+          <a class="fam-button" href="fonts/MicromaJP-Regular.woff2" download>Regular WOFF2</a>
+          <a class="fam-button" href="fonts/MicromaJP-Bold.ttf" download>Bold TTF</a>
+          <a class="fam-button" href="fonts/MicromaJP-Bold.woff2" download>Bold WOFF2</a>
+          <a class="fam-button" href="index.css" download>index.css</a>
+          <a class="fam-button" href="400.css" download>400.css</a>
+          <a class="fam-button" href="700.css" download>700.css</a>
+          <a class="fam-button" href="metadata.json" download>metadata.json</a>
+          <a class="fam-button" href="unicode.json" download>unicode.json</a>
+          <a class="fam-button" href="{{PDF}}" data-say="pdf"></a>
+          <a class="fam-button" href="{{PNG}}" data-say="png"></a>
+          <a class="fam-button" href="OFL-Michroma.txt" data-say="licenceMichroma"></a>
+          <a class="fam-button" href="OFL-M-PLUS-2.txt" data-say="licenceMplus"></a>
+          <a class="fam-button" href="{{NOTICE}}" data-say="notice"></a>
+          <a class="fam-button" href="{{RELEASE}}" data-say="release"></a>
         </div>
-        <div class="search">
-          <label for="character-search" data-say="search"></label>
-          <input id="character-search" class="fam-field" type="search" autocomplete="off" spellcheck="false" aria-controls="character-grid">
-        </div>
-      </div>
-      <p id="character-count" role="status"><!--count--></p>
-      <ul id="character-grid" class="character-grid">
-        <!--characters-->
-      </ul>
-    </section>
+        <p data-say="desktopSteps"></p>
+        <p data-say="webSteps"></p>
+      </section>
 
-    <!--frame:credits-->
-    <!--family:footer-->
-  </main>
-</body>
+      <section class="more" id="examples" aria-labelledby="examples-h">
+        <h2 id="examples-h" data-say="examples"></h2>
+        <dl class="cards three">
+          <div><dt><a href="examples/index.html" data-say="exampleSpecimen"></a></dt><dd data-say="exampleSpecimenText"></dd></div>
+          <div><dt><a href="examples/fleet.html" data-say="exampleFleet"></a></dt><dd data-say="exampleFleetText"></dd></div>
+          <div><dt><a href="examples/ship.html" data-say="exampleShip"></a></dt><dd data-say="exampleShipText"></dd></div>
+        </dl>
+      </section>
+
+      <section class="more" id="about" aria-labelledby="about-h">
+        <h2 id="about-h" data-say="about"></h2>
+        <p data-say="aboutOrigin"></p>
+        <p data-say="aboutLatin"></p>
+        <p data-say="aboutKana"></p>
+        <p data-say="aboutOpen"></p>
+        <p><span data-say="aboutSister"></span> <a href="{{ASANOVA}}" data-say="sisterLink"></a></p>
+        <h3 data-say="comes"></h3>
+        <dl class="cards">
+          <div><dt><a href="./" data-say="pageDemo"></a></dt><dd data-say="comesDemo"></dd></div>
+          <div><dt><a href="builder.html" data-say="pageBuilder"></a></dt><dd data-say="comesBuilder"></dd></div>
+          <div><dt><a href="#downloads" data-say="downloads"></a></dt><dd data-say="comesDownloads"></dd></div>
+          <div><dt><a href="embed.html?text=HORIZON&amp;paper=fffdf5&amp;ink=101d29" data-say="pageEmbed"></a></dt><dd data-say="comesEmbed"></dd></div>
+          <div><dt><a href="docs/" data-say="pageDocs"></a></dt><dd data-say="comesDocs"></dd></div>
+          <div><dt><a href="https://www.npmjs.com/package/@johnmorrisdotca/michroma-jp">npm</a></dt><dd data-say="comesNpm"></dd></div>
+        </dl>
+      </section>
+
+      <section class="more" id="embed" aria-labelledby="embed-h">
+        <h2 id="embed-h" class="fam-sr" data-say="pageEmbed"></h2>
+        <kazoku-embed-panel id="panel" heading kinds="html module react vue angular svelte iframe" docs-href="docs/" sizes="24 32 48 72" size="48" aspect="0.6"></kazoku-embed-panel>
+      </section>
+
+      <!--frame:credits-->
+      <!--family:unreviewed-->
+      <!--family:footer-->
+    </main>
+    <script type="application/json" id="characters-data">{{CHARACTERS}}</script>
+    <!--family:script-->
+    <script src="demo.js"></script>
+  </body>
 </html>
