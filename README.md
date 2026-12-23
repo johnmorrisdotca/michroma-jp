@@ -74,12 +74,12 @@ Copy [index.css](index.css) and the [fonts](fonts/) folder together. Link the st
 
 ## npm and bundlers / パッケージで使う
 
-Install the package from the GitHub tag, then import the stylesheet once in your app. [React, individual weight imports and Japanese fallback examples](examples/README.md).
+Install the package from npm, then import the stylesheet once in your app. [React, individual weight imports and Japanese fallback examples](examples/README.md).
 
-GitHub リリースからインストールし、アプリのエントリーファイルでスタイルシートを一度読み込んでください。[React、太さごとの読み込み、漢字用フォントの例](examples/README.md)もあります。
+npm からインストールし、アプリのエントリーファイルでスタイルシートを一度読み込んでください。[React、太さごとの読み込み、漢字用フォントの例](examples/README.md)もあります。
 
 ```sh
-npm install https://codeload.github.com/johnmorrisdotca/michroma-jp/tar.gz/refs/tags/v1.7.0
+npm install @johnmorrisdotca/michroma-jp
 ```
 
 ```js

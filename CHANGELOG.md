@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Published the package on npm as `@johnmorrisdotca/michroma-jp`. Later versions are published by the release workflow when a version tag is pushed.
+- npm で `@johnmorrisdotca/michroma-jp` として公開しました。今後のバージョンは、バージョンのタグを push するとリリース用のワークフローが公開します。
+
 ## [1.7.0] - 2026-12-23
 
 - The halfwidth full stop (U+FF61) is a true circle, the halfwidth comma (U+FF64) has the shape of one stroke of the voiced mark, and the halfwidth middle dot (U+FF65) is as wide as it is tall, in both weights. No other shape and no spacing changed. / 半角の句点（U+FF61）を正円に、読点（U+FF64）を濁点の1画と同じ形に、中黒（U+FF65）を高さと幅が同じになるように直しました。2つのウェイトとも同じように直しています。ほかの字形に変更はなく、字幅はすべてそのままです。
