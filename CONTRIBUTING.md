@@ -46,36 +46,43 @@ and writes the searchable CSV. If coverage changes, update the sheet ranges,
 the index and the totals in both READMEs. `pnpm check` verifies the generated
 files against the font.
 
-## Demo
+## Demo and documentation
 
-Run `pnpm build:demo` to build the static site in `dist/demo/` using the
-committed fonts and character index. The output includes its font downloads,
-licence notices, the single-weight stylesheets and the pages in `examples/`.
-The demo links to those examples and does not repeat them. The build uses the family frame from
-the shared package. `pnpm check:demo` builds the site and compares the
-character grid with the generated Regular and Bold CSV indexes.
+`pnpm site` builds the demo, the builder and the embed page into `site/` from the
+committed fonts and character index. `pnpm dev` serves it on port 9325.
+`pnpm docs:site` adds the documentation from `docs/guides/`; each English guide
+has a Japanese twin in `docs/guides/ja/`. The builder reads
+`demo/builder-data.js`, which `pnpm build` writes from the fonts.
 
-## デモ
+`pnpm test:demo` runs the browser tests on port 9326. `pnpm test:usage` runs
+every example against the package as npm packs it, and holds the guides' code
+blocks to the examples. `pnpm screenshots` retakes the README's pictures.
 
-`pnpm build:demo` を実行すると、収録済みのフォントと文字一覧から
-`dist/demo/` にデモページを生成します。フォント、ライセンス文書、太さごとのスタイルシート、
-`examples/` のページも出力します。使用例はデモに書き写さず、リンクで開きます。
-ページの枠組みには共通パッケージを使っています。`pnpm check:demo` ではデモを生成し、
-ページの文字一覧を Regular と Bold の CSV と照合します。
+## デモとドキュメント
 
-## Package data and demo
+`pnpm site` は、収録済みのフォントと文字一覧から、デモ、文字組みツール、埋め込みページを
+`site/` に作ります。`pnpm dev` はポート9325で表示します。`pnpm docs:site` は
+`docs/guides/` からドキュメントを作ります。英語の各ガイドには、`docs/guides/ja/` に
+日本語版があります。文字組みツールは `demo/builder-data.js` を読み込みます。
+このファイルは `pnpm build` がフォントから書き出します。
+
+`pnpm test:demo` はブラウザーのテストをポート9326で実行します。`pnpm test:usage` は、
+npm がまとめるパッケージを使ってすべての使用例を実行し、ガイドのコードが使用例と
+同じであることを確かめます。`pnpm screenshots` は README の画像を撮り直します。
+
+## Package data
 
 `pnpm build` generates metadata.json and unicode.json after building all four font files.
 `pnpm check` compares both files with the release fonts, tests stylesheet imports in a
-clean TypeScript consumer, and checks the demo against the two character indexes.
-Open `dist/demo/index.html` after `pnpm build:demo` to test the offline build.
-Try mixed text, the 16 px kana marks, both languages and the CSS copy button.
+clean TypeScript consumer, checks the site against the two character indexes and runs the
+family's standard check. The release ZIP is the folder `pnpm site` writes, zipped before
+the documentation is added.
 
 ## Versions
 
 Use `MAJOR.MINOR.PATCH` in `package.json`. The build reads it for the font
 version strings. The numeric OpenType revision is a separate fixed-point field.
-Keep that field unchanged when correcting only a release label.
+Keep that field unchanged when correcting only a release label. `CITATION.cff` carries the version, the release date and the keywords of `package.json`.
 
 - A patch fixes packaging, metadata or documentation.
 - A minor release adds public features or coverage, or revises drawings or spacing. List the

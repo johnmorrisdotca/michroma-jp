@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+message: If you use Microma JP, please cite it with this file.
+title: Microma JP
+type: software
+abstract: A wide display typeface for Latin, hiragana and katakana, in Regular and Bold. It extends Michroma, and its kana are adapted from M PLUS 2.
+authors:
+  - given-names: John
+    family-names: Morris
+    email: john@johnmorris.ca
+version: 1.7.0
+date-released: 2026-12-23
+license: OFL-1.1
+repository-code: https://github.com/johnmorrisdotca/michroma-jp
+url: https://johnmorrisdotca.github.io/michroma-jp/
+keywords:
+  - "microma-jp"
+  - "michroma"
+  - "michroma-jp"
+  - "font"
+  - "typeface"
+  - "display-font"
+  - "wide-font"
+  - "webfont"
+  - "web-font"
+  - "desktop-font"
+  - "self-hosted"
+  - "ofl"
+  - "open-font-license"
+  - "css"
+  - "css-font-face"
+  - "woff2"
+  - "ttf"
+  - "truetype"
+  - "japanese"
+  - "japanese-font"
+  - "japanese-typography"
+  - "kana"
+  - "hiragana"
+  - "katakana"
+  - "halfwidth-kana"
+  - "small-kana"
+  - "ainu"
+  - "latin"
+  - "bold"
+  - "lettering"
+  - "signage"
+  - "spacecraft"
+  - "space"
+  - "science-fiction"
+  - "typescript"
+  - "フォント"
+  - "書体"
+  - "かな"
+  - "ひらがな"
+  - "カタカナ"

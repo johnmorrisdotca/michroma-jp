@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Added a demo site with a builder that saves SVG and PNG, an embed page and a documentation site in English and Japanese, and copy-paste examples that are tested for a CDN, ES modules, TypeScript, React, Vue, Svelte, Angular, Vite, webpack and an iframe. The font files are unchanged.
+- デモのサイトを追加しました。SVG と PNG で保存できる文字組みツール、埋め込みページ、英語と日本語のドキュメントがあります。CDN、ES モジュール、TypeScript、React、Vue、Svelte、Angular、Vite、webpack、iframe の、そのまま使えてテストもしている使用例も追加しました。フォントファイルは変えていません。
+
 - Published the package on npm as `@johnmorrisdotca/michroma-jp`. Later versions are published by the release workflow when a version tag is pushed.
 - npm で `@johnmorrisdotca/michroma-jp` として公開しました。今後のバージョンは、バージョンのタグを push するとリリース用のワークフローが公開します。
 

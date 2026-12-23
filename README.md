@@ -1,82 +1,84 @@
-<p align="center"><a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/images/thumbnail-dark.png"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/images/thumbnail.png" alt="Microma JP in Latin letters and kana" width="1200"></picture></a></p>
+<p align="center"><a href="https://johnmorrisdotca.github.io/michroma-jp/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/main/docs/images/thumbnail-dark.png"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/main/docs/images/thumbnail.png" alt="Microma JP in Latin letters and kana" width="1200"></picture></a></p>
 
 <h1 align="center">Microma JP <sub>ミクロマ</sub></h1>
 
-<p align="center"><strong>A wide display face for ship names, planetary labels and flight numbers in Latin and kana.</strong><br>
-船名、惑星名、便名に使える横長の欧文・かな書体です。</p>
+<p align="center"><strong>A free, wide display typeface for Latin and kana.</strong><br>
+Regular and Bold. For ship names, hull markings, planet labels and flight numbers.</p>
+
+<p align="center" lang="ja"><strong>欧文とかなの、無料の横長の見出し用書体です。</strong><br>標準と太字があります。船の名前、船体の文字、惑星の名前、便名に向いています。</p>
 
 <p align="center">A typeface for <strong>Space Program X (SPX)</strong> · <a href="https://github.com/johnmorrisdotca/wakusei-planets">Wakusei Planets</a> · <a href="https://github.com/johnmorrisdotca/hoshi-stars">Hoshi Stars</a> · <a href="https://github.com/johnmorrisdotca/chikyu-earth">Chikyu Earth</a> · <a href="https://github.com/johnmorrisdotca/uchusen-rockets">Uchusen Rockets</a></p>
 
 <p align="center">
   <a href="https://github.com/johnmorrisdotca/michroma-jp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/johnmorrisdotca/michroma-jp/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://www.npmjs.com/package/@johnmorrisdotca/michroma-jp"><img alt="npm" src="https://img.shields.io/npm/v/@johnmorrisdotca/michroma-jp?color=2f5d4a"></a>
   <a href="./NOTICE.md"><img alt="SIL Open Font License 1.1" src="https://img.shields.io/badge/licence-OFL_1.1-2f5d4a"></a>
   <img alt="TTF and WOFF2" src="https://img.shields.io/badge/fonts-TTF_%2B_WOFF2-3178c6">
 </p>
 
-<p align="center"><a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip"><strong>Download the demo →</strong></a> · <a href="./examples/README.md">Examples</a> · <a href="https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters.pdf">Character book</a> · <a href="./CHANGELOG.md">Changes</a></p>
+<p align="center"><a href="https://johnmorrisdotca.github.io/michroma-jp/"><strong>Open the demo →</strong></a> · <a href="https://johnmorrisdotca.github.io/michroma-jp/builder.html">Builder</a> · <a href="https://johnmorrisdotca.github.io/michroma-jp/embed.html?text=HORIZON&paper=fffdf5&ink=101d29">Embed page</a> · <a href="https://johnmorrisdotca.github.io/michroma-jp/docs/">Docs</a></p>
 
-Extract the ZIP and open `index.html` in English or Japanese. Type a name, change the weight, or search for a character. Open `examples/fleet.html` to rotate the original ISV Kaminari and compare the lettering on its fuel tank. Everything runs locally.
+<p align="center" lang="ja"><a href="https://johnmorrisdotca.github.io/michroma-jp/?lang=ja"><strong>デモを開く →</strong></a> · <a href="https://johnmorrisdotca.github.io/michroma-jp/builder.html?lang=ja">文字組みツール</a> · <a href="https://johnmorrisdotca.github.io/michroma-jp/embed.html?text=HORIZON&paper=fffdf5&ink=101d29">埋め込みページ</a> · <a href="https://johnmorrisdotca.github.io/michroma-jp/docs/ja/">ドキュメント</a></p>
 
-ZIP を展開し、`index.html` で試し書きや文字検索ができます。`examples/fleet.html` では初期設計の加美鳴を回転させて、燃料タンクの文字を比較できます。
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/main/docs/images/demo-desk-dark.png"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/main/docs/images/demo-desk.png" alt="The demo on a desk: a Download button above large editable lines of Microma JP in Bold and Regular, with controls for weight, size and letter spacing" width="620"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/main/docs/images/demo-phone-dark.png"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/main/docs/images/demo-phone.png" alt="The demo on a phone: the header, the Download button and large words in Microma JP" width="200"></picture></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/fleet.png" alt="ISV Kaminari, SPX-207, on the original ship’s No. 1 tank" width="625"> <img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/images/planet.png" alt="Jupiter and もくせい painted around a rotating globe" width="420"></p>
+<a id="the-name"></a>
 
-<p align="center"><sub>Jupiter map: <a href="https://commons.wikimedia.org/wiki/File:Jupiter_Cylindrical_Map_-_Dec_2000_PIA07782.jpg">NASA/JPL/Space Science Institute</a>, public domain, with the name painted on. <a href="./NOTICE.md#3d-example">All map credits</a>.<br>
-木星の地図は NASA/JPL/Space Science Institute のもので、パブリックドメインです。惑星名を描き加えています。<a href="./NOTICE.md#3d-example">すべての地図の出典</a>。</sub></p>
+## The name / 名前
 
-## Who it is for
+Microma JP is Michroma with Japanese kana added. In Japanese it is read ミクロマ.
 
-- **Designers** can install both weights and compare the open counters and short stroke endings on the [character sheets](docs/characters/README.md).
-- **Web developers** can load a single weight from a local WOFF2 file. The stylesheets have no runtime dependencies.
-- **Japanese learners** can compare ば and ぱ, or check which characters in a sentence need a fallback font.
+Microma JP は、Michroma に日本語のかなを加えた書体です。読み方は「ミクロマ」です。
 
-## Try it / 試し書き
+## About Microma JP / Microma JP について
 
-**Regular · 1.7.0** &nbsp; **Bold · 1.7.0** &nbsp; [Bold glyphs / 太字の全字形](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/bold/README.md)
+Microma JP extends [Michroma](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/michroma), a wide Latin font, with hiragana, katakana and Japanese punctuation. The Latin letters are Michroma's. The build draws a capital ẞ from ß and B, and uses Michroma's grave accent in twelve double-grave letters.
 
-**[Browse all 802 glyphs / 全字形一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/README.md)** &nbsp; [Search 788 characters / 文字検索](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/index.csv)
+Microma JP は、横長の欧文書体 Michroma に、ひらがな、カタカナ、日本語の句読点を加えて広げた書体です。欧文は Michroma の字形です。大文字の ẞ は ß と B をもとに作り、ダブルグレイヴが付く12文字には Michroma のグレイヴを使っています。
 
-[![Type tester with AKATSUKI and あかつき in Bold and Regular](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/specimen.png)](examples/README.md)
+The kana and Japanese punctuation are adapted from [M PLUS 2](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mplus2), from weight 425 for Regular and 725 for Bold. Their proportions, stroke endings, spacing and voicing marks are changed, and several take curves from Michroma's lowercase letters.
 
-Open `index.html` in the extracted ZIP for the English and Japanese type tester. Try **Mixed Japanese** to see which characters use a fallback font. Set the size, weight and letter spacing, then select **Copy CSS**. Use `examples/index.html` for a side-by-side comparison. Type your own text, compare the two weights, and try light or dark backgrounds. [See the examples and code](examples/README.md) for a boarding pass, a Tokyo clock and a ship marking.
+かなと日本語の句読点は、M PLUS 2 の、標準は太さ425、太字は太さ725をもとに調整しています。縦横の比率、画の終わり、字間、濁点・半濁点の位置を変え、一部の仮名には Michroma の欧文小文字の曲線を取り入れています。
 
-ZIP を展開し、`index.html` を開いてください。「漢字とかな」を選ぶと代替フォントの文字がわかります。太さ・サイズ・字間を調整し、「CSS をコピー」を押してください。`examples/index.html` では両ウェイトを並べて確認できます。お好きな文字を入力し、太さ・字間・背景色を変えて比較できます。[使用例とコード](examples/README.md)には搭乗券、東京の時計、船名の表示例があります。
+Both are under the SIL Open Font License 1.1, and so is Microma JP. [NOTICE.md](NOTICE.md) records the sources. Its sister font is [Asanova](https://github.com/johnmorrisdotca/asanova), a single-case display font for Latin and kana.
 
-| Style | CSS weight | Web | Desktop |
-| --- | --- | --- | --- |
-| Regular | 400 | [WOFF2](fonts/MicromaJP-Regular.woff2) | [TTF](fonts/MicromaJP-Regular.ttf) |
-| Bold | 700 | [WOFF2](fonts/MicromaJP-Bold.woff2) | [TTF](fonts/MicromaJP-Bold.ttf) |
+もとの2つの書体も Microma JP も、SIL Open Font License 1.1 で公開されています。出典は [NOTICE.md](NOTICE.md) に記録しています。姉妹書体の [Asanova](https://github.com/johnmorrisdotca/asanova) は、欧文が大文字だけの、欧文とかなの見出し用書体です。
 
-[Full specimen / 書体見本](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/examples.png) · [Compare weights / 太さの比較](studies/bold/README.md) · [Changelog / 変更履歴](CHANGELOG.md)
+## What comes with it / 用意しているもの
 
-## Desktop / デスクトップ
+| | What it does / できること |
+|---|---|
+| [Demo / デモ](https://johnmorrisdotca.github.io/michroma-jp/) | Type your own words and browse every character.<br>好きな言葉を入力して、すべての文字を見られます。 |
+| [Builder / 文字組みツール](https://johnmorrisdotca.github.io/michroma-jp/builder.html) | Set words, adjust the spacing and save SVG or PNG.<br>言葉を組んで間隔を調整し、SVG か PNG で保存できます。 |
+| Downloads / ダウンロード | [ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip) · [Regular TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.ttf) · [Regular WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.woff2) · [Bold TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.ttf) · [Bold WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.woff2) · [PDF](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters.pdf)<br>ZIP、4つのフォントファイル、字形の一覧の PDF です。 |
+| [Embed page / 埋め込みページ](https://johnmorrisdotca.github.io/michroma-jp/embed.html?text=HORIZON&paper=fffdf5&ink=101d29) | A page made to sit in an iframe.<br>iframe に入れるためのページです。 |
+| [Docs / ドキュメント](https://johnmorrisdotca.github.io/michroma-jp/docs/) | How to install, load and use the font.<br>インストール、読み込み、使い方の説明です。 |
+| [npm](https://www.npmjs.com/package/@johnmorrisdotca/michroma-jp) | Self-host the font in a web project.<br>ウェブサイトで、フォントを自分のサーバーから配れます。 |
 
-Download **[MicromaJP-Regular.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Regular.ttf)**. Install [MicromaJP-Bold.ttf](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Bold.ttf) alongside Regular to use both weights under **Microma JP**.
+## Try it now, nothing to install / インストールせずに試す
 
-両方の TTF ファイルをインストールし、アプリのフォント一覧で **Microma JP** の Regular または Bold を選んでください。
+**[Type your own words](https://johnmorrisdotca.github.io/michroma-jp/)** · **[Set a title and save it as SVG or PNG](https://johnmorrisdotca.github.io/michroma-jp/builder.html)** · **[Rotate a ship and the planets](https://johnmorrisdotca.github.io/michroma-jp/examples/fleet.html)**
 
-## Web / ウェブ
+**[好きな言葉を入力する](https://johnmorrisdotca.github.io/michroma-jp/?lang=ja)** · **[見出しを組んで SVG か PNG で保存する](https://johnmorrisdotca.github.io/michroma-jp/builder.html?lang=ja)** · **[宇宙船と惑星を回して見る](https://johnmorrisdotca.github.io/michroma-jp/examples/fleet.html)**
 
-Copy [index.css](index.css) and the [fonts](fonts/) folder together. Link the stylesheet from your page and use the family name in your CSS. See the [working example](examples/ship.html).
+It works offline too: download [the ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip), extract it and open `index.html`.
 
-[index.css](index.css) と [fonts](fonts/) フォルダーを同じ階層に置きます。ページからスタイルシートを読み込み、CSS でフォント名を指定してください。[使用例](examples/ship.html)もあります。
+ネット接続がなくても使えます。[ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip) を展開して、`index.html` を開いてください。
+
+## Install / インストール
+
+**A web page, from a CDN.** Add one line, then use the family name.
+
+**ウェブページで CDN から使う場合**は、次の1行を入れて、フォント名を指定します。
 
 ```html
-<link rel="stylesheet" href="./index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/michroma-jp@1/index.css">
+<h1 style="font: 700 3rem 'Microma JP', sans-serif; font-synthesis: none">HORIZON ホライズン</h1>
 ```
 
-```css
-.ship-name {
-  font-family: "Microma JP", sans-serif;
-  font-weight: 700;
-}
-```
+**npm.** Install the package and choose one import.
 
-## npm and bundlers / パッケージで使う
-
-Install the package from npm, then import the stylesheet once in your app. [React, individual weight imports and Japanese fallback examples](examples/README.md).
-
-npm からインストールし、アプリのエントリーファイルでスタイルシートを一度読み込んでください。[React、太さごとの読み込み、漢字用フォントの例](examples/README.md)もあります。
+**npm で使う場合**は、パッケージを入れて、次のどれか一つを読み込みます。
 
 ```sh
 npm install @johnmorrisdotca/michroma-jp
@@ -84,52 +86,252 @@ npm install @johnmorrisdotca/michroma-jp
 
 ```js
 import "@johnmorrisdotca/michroma-jp";
+// Or use only "@johnmorrisdotca/michroma-jp/400.css" or "@johnmorrisdotca/michroma-jp/700.css".
 ```
 
-## TypeScript and font data / 型定義とフォント情報
+**Your own server.** Copy `fonts/`, `index.css`, `OFL-Michroma.txt` and `OFL-M-PLUS-2.txt` together.
 
-The root, `index.css`, `400.css` and `700.css` exports have type declarations. No wildcard CSS declaration is needed with TypeScript’s bundler resolution and `noUncheckedSideEffectImports`.
+**自分のサーバーから配る場合**は、`fonts/`、`index.css`、`OFL-Michroma.txt`、`OFL-M-PLUS-2.txt` を同じ場所に置きます。
 
-```js
-import metadata from "@johnmorrisdotca/michroma-jp/metadata.json" with { type: "json" };
-import unicode from "@johnmorrisdotca/michroma-jp/unicode.json" with { type: "json" };
+**Desktop.** Install Regular and Bold together and choose **Microma JP**.
 
-console.log(metadata.weights);          // [400, 700]
-console.log(metadata.files[700].woff2); // path and byte count
-console.log(unicode.all);               // CSS Unicode ranges
-```
+**パソコンで使う場合**は、標準と太字を両方インストールし、アプリのフォント一覧で **Microma JP** を選びます。
 
-[metadata.json](metadata.json) lists weights, formats, sizes and licence. [unicode.json](unicode.json) covers every mapped character, including combining marks. The demo uses the same character map to flag fallback text.
+| Style | CSS weight | Web | Desktop |
+| --- | --- | --- | --- |
+| Regular | 400 | [WOFF2](fonts/MicromaJP-Regular.woff2) | [TTF](fonts/MicromaJP-Regular.ttf) |
+| Bold | 700 | [WOFF2](fonts/MicromaJP-Bold.woff2) | [TTF](fonts/MicromaJP-Bold.ttf) |
 
-CSS の読み込み用の型定義を同梱しています。各ウェイトの容量とライセンスは `metadata.json`、収録文字の Unicode 範囲は `unicode.json` で確認できます。
+The files of this release: **Regular · 1.7.0** ([TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Regular.ttf)) and **Bold · 1.7.0** ([TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Bold.ttf)).
 
-[Next.js, Tailwind CSS, preloading and fallback fonts / 実装例](examples/README.md)
+このリリース（1.7.0）の TTF ファイルは、上の英語の段落にあるリンクから取得できます。
 
-## Character coverage / 収録文字
+The package also has `metadata.json`, `unicode.json` and type declarations for the stylesheets. Set `font-synthesis: none` to stop the browser faking an italic or a weight.
 
-Latin letters, numerals, hiragana, katakana, small kana, voiced and semi-voiced forms, halfwidth katakana, Ainu phonetic extensions and Japanese punctuation. Use a Japanese fallback font for kanji.
+パッケージには `metadata.json`、`unicode.json`、CSS 用の型定義も入っています。`font-synthesis: none` を指定すると、ブラウザーが斜体や太字を自動で作るのを防げます。
 
-欧文、数字、ひらがな、カタカナ、小書き仮名、濁音・半濁音、半角カタカナ、アイヌ語用の仮名、和文約物を収録しています。漢字には別の日本語フォントを併用してください。
+## Who it is for / こんな方に
 
-## Build / ビルド
+- **Designers** can compare the open counters and short stroke endings on the [character sheets](docs/characters/README.md).
+- **Web developers** can load a single weight from a local WOFF2 file. The stylesheets have no runtime dependencies.
+- **Japanese learners** can compare ば and ぱ, or see which characters in a sentence need another font.
 
-See [Contributing](CONTRIBUTING.md) for the Python 3.12 build, package checks and version policy.
+- **デザイナーの方**は、開いたふところや短い画の終わりを[字形の一覧](docs/characters/README.md)で見比べられます。
+- **ウェブ開発者の方**は、太さを1つだけ読み込むこともできます。実行時に必要なほかのパッケージはありません。
+- **日本語を学ぶ方**は、ば と ぱ を見比べたり、文章の中でほかのフォントが必要な文字を確かめたりできます。
 
-Python 3.12 でのビルド方法、パッケージの検証手順、バージョン規則は [開発ガイド](CONTRIBUTING.md) をご覧ください。
+## Examples / 使用例
+
+Each of these is run by `pnpm test:usage` against the package as npm packs it.
+
+次の使用例はすべて、npm がまとめるパッケージを使って `pnpm test:usage` で実行し、確かめています。
+
+| Example / 使用例 | Files / ファイル |
+|---|---|
+| A CDN link tag / CDN の link タグ | [examples/cdn](examples/cdn) |
+| Your own server / 自分のサーバー | [examples/self-host](examples/self-host) |
+| ES module and Node / ES モジュールと Node | [examples/esm](examples/esm) |
+| TypeScript | [examples/typescript](examples/typescript) |
+| Vite · webpack | [examples/vite](examples/vite) · [examples/webpack](examples/webpack) |
+| React · Vue · Svelte · Angular | [examples/react](examples/react) · [examples/vue](examples/vue) · [examples/svelte](examples/svelte) · [examples/angular](examples/angular) |
+| iframe | [examples/iframe](examples/iframe) |
+
+[examples/README.md](examples/README.md) has Next.js and Tailwind CSS notes, a boarding pass, a Tokyo clock and a 3D ship.
+
+[examples/README.md](examples/README.md) には、Next.js と Tailwind CSS の使い方、搭乗券、東京の時計、立体の宇宙船の例があります。
+
+<p align="center"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/fleet.png" alt="ISV Kaminari, SPX-207, on the original ship’s No. 1 tank" width="625"> <img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/images/planet.png" alt="Jupiter and もくせい painted around a rotating globe" width="420"></p>
+
+<p align="center"><sub>Jupiter map: <a href="https://commons.wikimedia.org/wiki/File:Jupiter_Cylindrical_Map_-_Dec_2000_PIA07782.jpg">NASA/JPL/Space Science Institute</a>, public domain, with the name painted on. <a href="./NOTICE.md#3d-example">All map credits</a>.<br>
+木星の地図は NASA/JPL/Space Science Institute のもので、パブリックドメインです。惑星名を描き加えています。<a href="./NOTICE.md#3d-example">すべての地図の出典</a>。</sub></p>
+
+## Documentation / ドキュメント
+
+| Guide / ガイド | English | 日本語 |
+|---|---|---|
+| Getting started / はじめに | [English](docs/guides/getting-started.md) | [日本語](docs/guides/ja/getting-started.md) |
+| Setting type / 文字の組み方 | [English](docs/guides/setting-type.md) | [日本語](docs/guides/ja/setting-type.md) |
+| On a computer / パソコンで使う | [English](docs/guides/desktop.md) | [日本語](docs/guides/ja/desktop.md) |
+| HTML and a CDN / HTML と CDN | [English](docs/guides/html-and-cdn.md) | [日本語](docs/guides/ja/html-and-cdn.md) |
+| Bundlers / バンドラー | [English](docs/guides/bundlers.md) | [日本語](docs/guides/ja/bundlers.md) |
+| Frameworks / フレームワーク | [English](docs/guides/frameworks.md) | [日本語](docs/guides/ja/frameworks.md) |
+| TypeScript / TypeScript | [English](docs/guides/typescript.md) | [日本語](docs/guides/ja/typescript.md) |
+| iframe / iframe | [English](docs/guides/embed-in-an-iframe.md) | [日本語](docs/guides/ja/embed-in-an-iframe.md) |
+| Downloads / ダウンロード | [English](docs/guides/downloads.md) | [日本語](docs/guides/ja/downloads.md) |
+| Characters / 収録文字 | [English](docs/guides/characters.md) | [日本語](docs/guides/ja/characters.md) |
+| How it is made / 作り方 | [English](docs/guides/how-it-is-made.md) | [日本語](docs/guides/ja/how-it-is-made.md) |
+| Licence questions / ライセンスの質問 | [English](docs/guides/licence.md) | [日本語](docs/guides/ja/licence.md) |
+| Limits and support / できないことと困ったとき | [English](docs/guides/limits-and-support.md) | [日本語](docs/guides/ja/limits-and-support.md) |
+| Upgrading / バージョンを上げる | [English](docs/guides/upgrading.md) | [日本語](docs/guides/ja/upgrading.md) |
+
+## Coverage / 収録文字
+
+Each weight has 788 characters and 802 glyphs: Latin letters, numerals, hiragana, katakana, small kana, voiced and semi-voiced forms, halfwidth katakana, Ainu phonetic extensions and Japanese punctuation. It has no kanji, so name a Japanese font after it.
+
+どちらの太さも、788文字と802の字形があります。欧文、数字、ひらがな、カタカナ、小書き文字、濁音と半濁音、半角カタカナ、アイヌ語用の仮名、日本語の句読点を収録しています。漢字はないので、後ろに日本語のフォントを指定してください。
+
+**[Browse all 802 glyphs](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/README.md)** · [Bold](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/bold/README.md) · [Search list](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/index.csv) · [Compare weights](studies/bold/README.md)
+
+**[802字形の一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/README.md)** · [太字](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/bold/README.md) · [文字のリスト](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/index.csv) · [太さの比較](https://github.com/johnmorrisdotca/michroma-jp/blob/main/studies/bold/README.md)
+
+## Build and check / ビルドと確認
+
+The font is built by scripts from the two source fonts. [Contributing](CONTRIBUTING.md) has the Python 3.12 build, the checks and the version rules. Changes are in the [changelog](CHANGELOG.md).
+
+フォントは、もとになる2つの書体からスクリプトで作ります。Python 3.12 でのビルド、確認の方法、バージョンの決まりは[開発ガイド](CONTRIBUTING.md)にあります。変更の記録は[変更履歴](CHANGELOG.md)をご覧ください。
+
+## Accessibility / アクセシビリティ
+
+The demo, builder and docs work with a keyboard, in light and dark, and are checked with axe. The 3D example needs WebGL: drag or use the arrow keys, and press Space to pause. It respects reduced motion and pauses when the tab is hidden.
+
+デモ、文字組みツール、ドキュメントはキーボードで操作でき、明るい表示と暗い表示の両方に対応していて、axe で確認しています。立体の使用例には WebGL が必要です。ドラッグか矢印キーで回し、スペースキーで停止します。「視差効果を減らす」の設定に従い、タブが隠れている間は停止します。
 
 ## Licence / ライセンス
 
-Microma JP is distributed under the SIL Open Font License 1.1. Include both notices when redistributing the font. See [font sources](NOTICE.md).
+Microma JP is distributed under the SIL Open Font License 1.1. It is free for personal and commercial work. Include both notices when you pass the font on.
 
-Microma JP のライセンスは SIL Open Font License 1.1 です。再配布時には、次の二つの文書を同梱してください。[フォントの出典](NOTICE.md)もご覧ください。
+Microma JP のライセンスは SIL Open Font License 1.1 です。個人の利用でも仕事でも、無料で使えます。フォントを配るときは、次の2つの文書を一緒に入れてください。
 
 - [Michroma](OFL-Michroma.txt) © 2011 The Michroma Project Authors
 - [M PLUS 2](OFL-M-PLUS-2.txt) © 2021 The M+ FONTS Project Authors
 
-## Accessibility
+## The family / ファミリー
 
-The 3D example needs WebGL. Drag to turn the view or use the arrow keys with the scene focused. Space pauses motion. The demo respects reduced motion and pauses when the tab is hidden. The type tester and the printable character book work without WebGL.
+<!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->
+Microma JP is one of forty-seven packages, each made for the same site, each at
+[github.com/johnmorrisdotca](https://github.com/johnmorrisdotca) or [github.com/spxis](https://github.com/spxis). Microma JP is under OFL 1.1; the others are MIT unless they say otherwise.
 
-## The family
+Microma JP は、同じサイトのために作られた 47 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあります。Microma JP のライセンスは OFL 1.1 です。ほかのパッケージは、特に書かれていなければ MIT ライセンスです。
 
-[Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets) uses Microma JP for fleet markings. [Wakusei Planets](https://github.com/johnmorrisdotca/wakusei-planets) and [Chikyu Earth](https://github.com/johnmorrisdotca/chikyu-earth) use it for globe labels. [Hoshi Stars](https://github.com/johnmorrisdotca/hoshi-stars) uses it for sky labels. The demo shares its controls with [Kazoku UI](https://github.com/johnmorrisdotca/kazoku-ui).
+**Games — board / ボードゲーム**
+
+- [Domino](https://github.com/johnmorrisdotca/domino) (ドミノ), [demo](https://johnmorrisdotca.github.io/domino/): dominoes and Mexican Train.
+  ドミノと Mexican Train。
+- [Gunjin](https://github.com/johnmorrisdotca/gunjin) (軍人), [demo](https://johnmorrisdotca.github.io/gunjin/): hidden-rank strategy games.
+  駒の階級を隠して遊ぶ戦略ゲーム。
+- [Narabe](https://github.com/johnmorrisdotca/narabe) (並べ), [demo](https://johnmorrisdotca.github.io/narabe/): abstract board games, one engine.
+  アブストラクトなボードゲームを一つのエンジンで。
+- [Sugoroku](https://github.com/johnmorrisdotca/sugoroku) (双六), [demo](https://johnmorrisdotca.github.io/sugoroku/): backgammon and its variants.
+  バックギャモンとその派生ルール。
+- [Tenka](https://github.com/johnmorrisdotca/tenka) (天下), [demo](https://johnmorrisdotca.github.io/tenka/): world conquest on a real map.
+  実際の地図で世界を征服。
+
+**Games — cards & tiles / カードと牌のゲーム**
+
+- [Fuda Cards](https://github.com/johnmorrisdotca/fuda-cards) (札), [demo](https://johnmorrisdotca.github.io/fuda-cards/): collectible card frames.
+  コレクション用のカード枠。
+- [Hitotsu](https://github.com/johnmorrisdotca/hitotsu) (一つ), [demo](https://johnmorrisdotca.github.io/hitotsu/): a colour-card shedding game.
+  色つきのカードを出し切るゲーム。
+- [Jarajara](https://github.com/johnmorrisdotca/jarajara) (ジャラジャラ), [demo](https://johnmorrisdotca.github.io/jarajara/): mahjong tiles as SVG.
+  SVG の麻雀牌。
+- [Kumimoji](https://github.com/johnmorrisdotca/kumimoji) (組み文字), [demo](https://johnmorrisdotca.github.io/kumimoji/): a crossword tile race.
+  文字タイルをクロスワードのように並べて速さを競うゲーム。
+- [Toranpu](https://github.com/johnmorrisdotca/toranpu) (トランプ), [demo](https://johnmorrisdotca.github.io/toranpu/): playing cards and solitaires.
+  トランプとソリティア。
+
+**Games — puzzles / パズルゲーム**
+
+- [Houseki](https://github.com/johnmorrisdotca/houseki) (宝石), [demo](https://johnmorrisdotca.github.io/houseki/): gem matching puzzles.
+  宝石をそろえるパズル。
+- [Jirai](https://github.com/johnmorrisdotca/jirai) (地雷), [demo](https://johnmorrisdotca.github.io/jirai/): minesweeper with no guessing.
+  当てずっぽうに頼らず解けるマインスイーパー。
+- [Karakuri](https://github.com/johnmorrisdotca/karakuri) (からくり), [demo](https://johnmorrisdotca.github.io/karakuri/): eight hyper-casual puzzles.
+  手軽に遊べる8種類のパズル。
+- [Kazu](https://github.com/johnmorrisdotca/kazu) (数), [demo](https://johnmorrisdotca.github.io/kazu/): Sudoku and other number puzzles.
+  数独などの数字パズル。
+- [Kyuubu](https://github.com/johnmorrisdotca/kyuubu) (キューブ), [demo](https://johnmorrisdotca.github.io/kyuubu/): a turning cube, 2×2 to 7×7.
+  回して遊ぶキューブ（2×2〜7×7）。
+- [Meikyuu](https://github.com/johnmorrisdotca/meikyuu) (迷宮), [demo](https://johnmorrisdotca.github.io/meikyuu/): mazes on many grids.
+  さまざまな形のマスで作る迷路。
+- [Suido](https://github.com/johnmorrisdotca/suido) (水道), [demo](https://johnmorrisdotca.github.io/suido/): a pipe puzzle.
+  パイプをつなぐパズル。
+- [Tobiishi](https://github.com/johnmorrisdotca/tobiishi) (飛び石), [demo](https://johnmorrisdotca.github.io/tobiishi/): peg solitaire.
+  ペグ・ソリティア。
+- [Tsunagi](https://github.com/johnmorrisdotca/tsunagi) (繋ぎ), [demo](https://johnmorrisdotca.github.io/tsunagi/): a line-joining logic puzzle.
+  線をつなぐ論理パズル。
+
+**Games — dice & random / ダイスと乱数**
+
+- [Korokoro](https://github.com/johnmorrisdotca/korokoro) (コロコロ), [demo](https://johnmorrisdotca.github.io/korokoro/): dice and their odds.
+  ダイスと出目の確率。
+- [Tane](https://github.com/johnmorrisdotca/tane) (種), [demo](https://johnmorrisdotca.github.io/tane/): seeded random numbers.
+  シード値で再現できる乱数。
+
+**Language / ことばと文字**
+
+- [Bushu](https://github.com/johnmorrisdotca/bushu) (部首), [demo](https://johnmorrisdotca.github.io/bushu/): find a kanji by its parts.
+  漢字を部分から探す。
+- [Hikidashi](https://github.com/johnmorrisdotca/hikidashi) (引き出し), [demo](https://johnmorrisdotca.github.io/hikidashi/): small Japanese text tools.
+  日本語の文章に使える小さなツール。
+- [Jisho](https://github.com/johnmorrisdotca/jisho) (辞書), [demo](https://johnmorrisdotca.github.io/jisho/): Japanese words and kanji.
+  日本語の単語と漢字。
+- [Kotoba](https://github.com/johnmorrisdotca/kotoba) (言葉), [demo](https://johnmorrisdotca.github.io/kotoba/): word lists and word-game rules.
+  単語リストとことば遊びのルール。
+- [Nanori](https://github.com/johnmorrisdotca/nanori) (名乗り), [demo](https://johnmorrisdotca.github.io/nanori/): Japanese names for test data.
+  テストデータ用の日本人の名前。
+
+**Space Program X**
+
+- [Chikyu Earth](https://github.com/johnmorrisdotca/chikyu-earth) (地球), [demo](https://johnmorrisdotca.github.io/chikyu-earth/): a line-drawn globe.
+  線画の地球儀。
+- [Hoshi Stars](https://github.com/johnmorrisdotca/hoshi-stars) (星), [demo](https://johnmorrisdotca.github.io/hoshi-stars/): stars, constellations and sky maps.
+  恒星、星座、星図。
+- [Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets) (宇宙船), [demo](https://johnmorrisdotca.github.io/uchusen-rockets/): rockets as drawings and 3D.
+  ロケットの図と3D表示。
+- [Wakusei Planets](https://github.com/johnmorrisdotca/wakusei-planets) (惑星), [demo](https://johnmorrisdotca.github.io/wakusei-planets/): the Sun, planets and moons.
+  太陽、惑星、衛星。
+
+**Geography & data / 地理とデータ**
+
+- [Address Plus](https://github.com/johnmorrisdotca/address-plus) (アドレスプラス), [demo](https://johnmorrisdotca.github.io/address-plus/): addresses in seven countries.
+  7か国の住所。
+- [Chizu](https://github.com/johnmorrisdotca/chizu) (地図), [demo](https://johnmorrisdotca.github.io/chizu/): maps of the world and its regions.
+  世界と各地域の地図。
+- [Hako Devices](https://github.com/johnmorrisdotca/hako-devices) (箱), [demo](https://johnmorrisdotca.github.io/hako-devices/): computers, phones and consoles, drawn.
+  コンピューター、携帯電話、ゲーム機の図。
+- [Hata](https://github.com/johnmorrisdotca/hata) (旗), [demo](https://johnmorrisdotca.github.io/hata/): flags as SVG.
+  SVG の旗。
+- [Kinshu](https://github.com/johnmorrisdotca/kinshu) (金種), [demo](https://johnmorrisdotca.github.io/kinshu/): currencies, cash and exchange rates.
+  通貨、現金、為替レート。
+- [Koyomi Calendars](https://github.com/johnmorrisdotca/koyomi-calendars) (暦), [demo](https://johnmorrisdotca.github.io/koyomi-calendars/): calendar icons and months as SVG.
+  SVG のカレンダーアイコンと月間カレンダー。
+- [Kuni](https://github.com/johnmorrisdotca/kuni) (国), [demo](https://johnmorrisdotca.github.io/kuni/): countries and their regions.
+  国とその地域。
+
+**Sports / スポーツ**
+
+- [Dougu Sports](https://github.com/johnmorrisdotca/dougu-sports) (道具), [demo](https://johnmorrisdotca.github.io/dougu-sports/): sports emblems and gear as SVG.
+  SVG のスポーツのエンブレムと用具。
+- [Kyogijo Stadiums](https://github.com/johnmorrisdotca/kyogijo-stadiums) (競技場), [demo](https://johnmorrisdotca.github.io/kyogijo-stadiums/): sports venues drawn to scale.
+  縮尺どおりに描いたスポーツ会場。
+- [Meigen Sports](https://github.com/johnmorrisdotca/meigen-sports) (名言), [demo](https://johnmorrisdotca.github.io/meigen-sports/): sports quotations and history.
+  スポーツの名言と歴史。
+- [Senshu Jerseys](https://github.com/johnmorrisdotca/senshu-jerseys) (選手), [demo](https://johnmorrisdotca.github.io/senshu-jerseys/): sports jerseys and kits as SVG.
+  スポーツのジャージーとユニフォーム一式を SVG で。
+- [Taisen Brackets](https://github.com/johnmorrisdotca/taisen-brackets) (対戦), [demo](https://johnmorrisdotca.github.io/taisen-brackets/): tournament brackets as SVG.
+  SVG のトーナメント表。
+
+**Emblems & heraldry / 紋章と図案**
+
+- [Kamon Crests](https://github.com/johnmorrisdotca/kamon-crests) (家紋), [demo](https://johnmorrisdotca.github.io/kamon-crests/): Japanese family crests as SVG.
+  日本の家紋を SVG で。
+
+**Fonts / フォント**
+
+- [Asanova](https://github.com/johnmorrisdotca/asanova) (アサノヴァ), [demo](https://johnmorrisdotca.github.io/asanova/): a single-case Latin and kana display font.
+  欧文大文字とかなの見出し用書体。
+- [Microma JP](https://github.com/johnmorrisdotca/michroma-jp) (ミクロマ): a wide Latin and kana display font.
+  横長の欧文・かな書体。
+
+**Developer tools / 開発ツール**
+
+- [REST in Pieces](https://github.com/spxis/rest-in-pieces) (レスト・イン・ピーシーズ), [demo](https://spxis.github.io/rest-in-pieces/): seeded test data and REST APIs.
+  シード値で再現できるテストデータと REST API。
+- [SumiLabu Client](https://github.com/johnmorrisdotca/sumilabu-client) (スミラブ・クライアント), [demo](https://johnmorrisdotca.github.io/sumilabu-client/): ticket and telemetry client.
+  チケットとテレメトリーのクライアント。
+
+
+**This package is Microma JP.** The demos of all forty-seven share one header and footer, so each links the rest.
+
+**このパッケージは Microma JP です。** 47 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。
+<!-- family:end -->
