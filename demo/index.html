@@ -21,11 +21,33 @@
           </div>
           <div class="type" id="type">
             <div class="type-line" data-weight="700">
-              <label class="fam-label" for="type-bold"><span data-say="bold"></span> 700</label>
+              <div class="type-head">
+                <label class="fam-label" for="type-bold"><span data-say="bold"></span> 700</label>
+                <div class="fam-row save" role="group" data-say-label="saveBold">
+                  <span class="save-word">
+                    <output class="fam-fine saved" data-testid="saved-bold"></output>
+                    <span class="fam-label" data-say="save"></span>
+                  </span>
+                  <button type="button" class="fam-button" data-save="png" disabled>PNG</button>
+                  <button type="button" class="fam-button" data-save="svg" disabled>SVG</button>
+                  <button type="button" class="fam-button" data-save="pdf" disabled>PDF</button>
+                </div>
+              </div>
               <textarea id="type-bold" class="big" data-weight="700" rows="2" maxlength="2000" spellcheck="false" data-say-label="typeBold" data-testid="type-bold"></textarea>
             </div>
             <div class="type-line" data-weight="400">
-              <label class="fam-label" for="type-regular"><span data-say="regular"></span> 400</label>
+              <div class="type-head">
+                <label class="fam-label" for="type-regular"><span data-say="regular"></span> 400</label>
+                <div class="fam-row save" role="group" data-say-label="saveRegular">
+                  <span class="save-word">
+                    <output class="fam-fine saved" data-testid="saved-regular"></output>
+                    <span class="fam-label" data-say="save"></span>
+                  </span>
+                  <button type="button" class="fam-button" data-save="png" disabled>PNG</button>
+                  <button type="button" class="fam-button" data-save="svg" disabled>SVG</button>
+                  <button type="button" class="fam-button" data-save="pdf" disabled>PDF</button>
+                </div>
+              </div>
               <textarea id="type-regular" class="big" data-weight="400" rows="2" maxlength="2000" spellcheck="false" data-say-label="typeRegular" data-testid="type-regular"></textarea>
             </div>
           </div>
@@ -44,6 +66,7 @@
               <div class="fam-seg" role="group" data-say-label="paper" data-choice="paper">
                 <button type="button" data-value="light" aria-pressed="false" data-say="light"></button>
                 <button type="button" data-value="dark" aria-pressed="false" data-say="dark"></button>
+                <button type="button" data-value="none" aria-pressed="false" data-say="paperNone"></button>
               </div>
             </div>
             <label class="fam-row range"><span class="fam-label" data-say="size"></span><input type="range" id="size" min="16" max="160" step="1" /><output id="size-out"></output></label>
@@ -62,7 +85,7 @@
       </section>
 
       <section class="more" id="characters" aria-labelledby="characters-h">
-        <h2 id="characters-h" data-say="characters"></h2>
+        <h2 id="characters-h" data-heading="characters"></h2>
         <p data-say="charactersLede"></p>
         <div class="chars">
           <div class="chars-list">
@@ -95,7 +118,7 @@
       </section>
 
       <section class="more" id="downloads" aria-labelledby="downloads-h">
-        <h2 id="downloads-h" data-say="downloads"></h2>
+        <h2 id="downloads-h" data-heading="downloads"></h2>
         <p data-say="downloadsLede"></p>
         <div class="fam-actions files">
           <a class="fam-button" data-primary="true" href="{{ZIP}}" data-say="zip"></a>
@@ -120,7 +143,7 @@
       </section>
 
       <section class="more" id="examples" aria-labelledby="examples-h">
-        <h2 id="examples-h" data-say="examples"></h2>
+        <h2 id="examples-h" data-heading="examples"></h2>
         <dl class="cards three">
           <div><dt><a href="examples/index.html" data-say="exampleSpecimen"></a></dt><dd data-say="exampleSpecimenText"></dd></div>
           <div><dt><a href="examples/fleet.html" data-say="exampleFleet"></a></dt><dd data-say="exampleFleetText"></dd></div>
@@ -129,13 +152,13 @@
       </section>
 
       <section class="more" id="about" aria-labelledby="about-h">
-        <h2 id="about-h" data-say="about"></h2>
+        <h2 id="about-h" data-heading="about"></h2>
         <p data-say="aboutOrigin"></p>
         <p data-say="aboutLatin"></p>
         <p data-say="aboutKana"></p>
         <p data-say="aboutOpen"></p>
         <p><span data-say="aboutSister"></span> <a href="{{ASANOVA}}" data-say="sisterLink"></a></p>
-        <h3 data-say="comes"></h3>
+        <h3 data-heading="comes"></h3>
         <dl class="cards">
           <div><dt><a href="./" data-say="pageDemo"></a></dt><dd data-say="comesDemo"></dd></div>
           <div><dt><a href="builder.html" data-say="pageBuilder"></a></dt><dd data-say="comesBuilder"></dd></div>

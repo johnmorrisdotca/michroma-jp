@@ -3,14 +3,22 @@ h1 { font-family: "Microma JP", var(--font); font-weight: 700; font-size: clamp(
 main h2, main h3, .chosen-pair, .chars .grid button { font-synthesis: none; }
 .stage { margin-top: 12px; }
 /* The two lines share one fixed height, so showing one weight moves nothing below. */
-.type { --box: clamp(116px, 19vh, 200px); --label: 1.25rem; display: flex; flex-direction: column; gap: 8px; height: calc(2 * (var(--box) + var(--label)) + 8px); --size: 64px; --spacing: 0em; }
-.type-line { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.type { --box: clamp(116px, 19vh, 200px); --label: var(--control-height); display: flex; flex-direction: column; gap: 8px; height: calc(2 * (var(--box) + var(--label)) + 20px); --size: 64px; --spacing: 0em; }
+.type-line { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .type-line[hidden] { display: none; }
-.type-line > label { height: var(--label); line-height: var(--label); }
+.type-head { display: flex; align-items: center; gap: 8px; height: var(--label); }
+.type-head > label { white-space: nowrap; }
+.type-head .save { flex: 1; flex-wrap: nowrap; justify-content: flex-end; gap: 6px; min-width: 0; margin: 0; }
+.type-head .save .fam-button { min-height: var(--label); }
+/* The word and the status share one place, so the status needs no room of its own on a phone. */
+.save-word { flex: 1; display: grid; justify-items: end; min-width: 0; white-space: nowrap; }
+.save-word > * { grid-area: 1 / 1; margin: 0; }
+.saved:not(:empty) + .fam-label { visibility: hidden; }
 .type .big { display: block; flex: 1; min-height: 0; width: 100%; box-sizing: border-box; resize: none; border: 1px solid var(--rule); border-radius: 12px; padding: 10px 14px; background: #fffdf5; color: #101d29; font-family: "Microma JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: var(--size); line-height: 1.35; letter-spacing: var(--spacing); font-synthesis: none; overflow: auto; }
 .type .big[data-weight="700"] { font-weight: 700; }
 .type .big[data-weight="400"] { font-weight: 400; }
 .type[data-paper="dark"] .big { background: #101d29; color: #fffdf5; border-color: #3a4a58; }
+.type[data-paper="none"] .big { background: repeating-conic-gradient(#d8d5ca 0 25%, #fffdf5 0 50%) 0 0 / 16px 16px; }
 .coverage { height: 4.2em; overflow: auto; font-size: .85rem; }
 .coverage p { margin: 0; }
 .coverage mark { display: inline-block; margin: 2px 8px 2px 0; padding: 0 8px; border-radius: 4px; color: #351b0c; background: #ffcca9; }
@@ -49,6 +57,8 @@ main h2, main h3, .chosen-pair, .chars .grid button { font-synthesis: none; }
 
 .embed-options { display: grid; gap: 8px; }
 .embed-options textarea { flex: 1 1 12rem; font-family: "Microma JP", var(--font); }
+
+@media (pointer: coarse) { .type { --label: 44px; } .type-head .save .fam-button { min-width: 44px; padding-inline: 10px; } }
 
 @media (max-width: 760px) {
   .chars { grid-template-columns: minmax(0, 1fr); }

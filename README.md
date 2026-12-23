@@ -48,8 +48,8 @@ Both are under the SIL Open Font License 1.1, and so is Microma JP. [NOTICE.md](
 
 | | What it does / できること |
 |---|---|
-| [Demo / デモ](https://johnmorrisdotca.github.io/michroma-jp/) | Type your own words and browse every character.<br>好きな言葉を打って試し、すべての収録文字を見られます。 |
-| [Builder / 文字組みツール](https://johnmorrisdotca.github.io/michroma-jp/builder.html) | Set words, adjust the spacing and save SVG or PNG.<br>言葉を組んで間隔を調整し、SVG か PNG で保存できます。 |
+| [Demo / デモ](https://johnmorrisdotca.github.io/michroma-jp/) | Type your own words, save them as PNG, SVG or PDF, and browse every character.<br>好きな言葉を打って PNG、SVG、PDF で保存できます。すべての収録文字も見られます。 |
+| [Builder / 文字組みツール](https://johnmorrisdotca.github.io/michroma-jp/builder.html) | Set words, adjust the spacing and save SVG, PNG or PDF.<br>言葉を組んで間隔を調整し、SVG、PNG、PDF で保存できます。 |
 | Downloads / ダウンロード | [ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip) · [Regular TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.ttf) · [Regular WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.woff2) · [Bold TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.ttf) · [Bold WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.woff2) · [PDF](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters.pdf)<br>ZIP、4つのフォントファイル、字形の一覧の PDF があります。 |
 | [Embed page / 埋め込みページ](https://johnmorrisdotca.github.io/michroma-jp/embed.html?text=HORIZON&paper=fffdf5&ink=101d29) | A page made to sit in an iframe.<br>iframe に入れるためのページです。 |
 | [Docs / ドキュメント](https://johnmorrisdotca.github.io/michroma-jp/docs/) | How to install, load and use the font.<br>入れ方、読み込み方、使い方を説明しています。 |
@@ -57,9 +57,9 @@ Both are under the SIL Open Font License 1.1, and so is Microma JP. [NOTICE.md](
 
 ## Try it now, nothing to install / インストールせずに試す
 
-**[Type your own words](https://johnmorrisdotca.github.io/michroma-jp/)** · **[Set a title and save it as SVG or PNG](https://johnmorrisdotca.github.io/michroma-jp/builder.html)** · **[Rotate a ship and the planets](https://johnmorrisdotca.github.io/michroma-jp/examples/fleet.html)**
+**[Type your own words](https://johnmorrisdotca.github.io/michroma-jp/)** · **[Set a title and save it as SVG, PNG or PDF](https://johnmorrisdotca.github.io/michroma-jp/builder.html)** · **[Rotate a ship and the planets](https://johnmorrisdotca.github.io/michroma-jp/examples/fleet.html)**
 
-**[好きな言葉を入力する](https://johnmorrisdotca.github.io/michroma-jp/?lang=ja)** · **[見出しを組んで SVG か PNG で保存する](https://johnmorrisdotca.github.io/michroma-jp/builder.html?lang=ja)** · **[宇宙船と惑星を回して見る](https://johnmorrisdotca.github.io/michroma-jp/examples/fleet.html)**
+**[好きな言葉を入力する](https://johnmorrisdotca.github.io/michroma-jp/?lang=ja)** · **[見出しを組んで SVG、PNG、PDF で保存する](https://johnmorrisdotca.github.io/michroma-jp/builder.html?lang=ja)** · **[宇宙船と惑星を回して見る](https://johnmorrisdotca.github.io/michroma-jp/examples/fleet.html)**
 
 It works offline too: download [the ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip), extract it and open `index.html`.
 

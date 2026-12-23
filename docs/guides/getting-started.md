@@ -29,7 +29,7 @@ Save this as `microma.html` and open it. The `link` tag loads both weights from 
 
 ## Where to go next
 
-- [Try your own words](https://johnmorrisdotca.github.io/michroma-jp/) on the demo, or set them as SVG or PNG in the [builder](https://johnmorrisdotca.github.io/michroma-jp/builder.html).
+- [Try your own words](https://johnmorrisdotca.github.io/michroma-jp/) on the demo and save them as PNG, SVG or PDF, or set the spacing, lines and colours in the [builder](https://johnmorrisdotca.github.io/michroma-jp/builder.html).
 - [Download the fonts](downloads.md) and [use them on a computer](desktop.md).
 - Load them from [your own server or a CDN](html-and-cdn.md), a [bundler](bundlers.md) or a [framework](frameworks.md).
 - For spacing, sizes and kanji, see [setting type](setting-type.md).
