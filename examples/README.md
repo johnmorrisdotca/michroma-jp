@@ -7,12 +7,12 @@
 ZIP を展開し、`examples/index.html` をブラウザーで開いてください。オフラインで使えます。矢印で探査機の名前を切り替えたり、好きな文字を入力して太さや字間を比べたりできます。搭乗券と東京の時計も収録しています。
 
 - [Type tester, boarding pass and clock](index.html) · [Styles](specimen.css) · [Controls](specimen.js)
-- [3D lettering / 立体表示](fleet.html) · Rotate the original ISV Kaminari (SPX-207), isolate tank 01 or inspect its lettering. Compare Regular and Bold on three illustrated planets. Drag or use the arrow keys, then press Space to pause.
+- [3D lettering / 立体表示](fleet.html) · Rotate the original ISV Kaminari (SPX-207), isolate tank 01 or inspect its lettering. Compare Regular and Bold on maps of Jupiter, Mars and Neptune from Wakusei Planets ([credits](../NOTICE.md#3d-example)). Drag or use the arrow keys, then press Space to pause.
 - [Original ship design](https://github.com/johnmorrisdotca/uchusen-rockets/blob/4a199a3a1908e0ecd648f4ba72e12168a4ac89cb/docs/fleet/ship-02.md) · The tank uses the complete geometry of the original design. The wide view leaves out small fittings. The name and kana are set in the local font. The newer Quiver design uses a different tank arrangement.
 - [Minimal ship marking](ship.html) · A single HTML page with two lines of type
 - [All 802 glyphs](https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.1/docs/characters) · [Bold](https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.1/docs/characters/bold)
 
-The type tester uses SVG illustrations. The 3D example uses WebGL and generates its own planet textures offline. The type itself comes entirely from the two local font files, with system fallback for characters outside the family.
+The type tester uses SVG illustrations. The 3D example uses WebGL and draws the planets offline from the maps in `planets.js`. The type itself comes entirely from the two local font files, with system fallback for characters outside the family.
 
 ## Plain HTML / HTML で使う
 

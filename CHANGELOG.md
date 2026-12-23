@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The fleet example shows Jupiter, Mars and Neptune with maps from Wakusei Planets in place of drawn illustrations. The maps have their own licences, listed in NOTICE.md. / 船体の使用例で、木星・火星・海王星をコードで描いた絵から Wakusei Planets の地図に替えました。地図のライセンスはフォントとは別で、NOTICE.md に書いています。
+
 ## [1.6.1] - 2026-12-22
 
 - Corrected the fleet example with the original Kaminari model from Uchusen Rockets. Rotate the ship, inspect tank 01 or compare the two weights on Jupiter, Mars and Neptune. Added light and dark README previews. Font shapes and spacing are unchanged.

@@ -60,7 +60,8 @@
     "unicode.json",
     "examples/fleet.html",
     "examples/fleet.js",
-    "examples/kaminari.js"
+    "examples/kaminari.js",
+    "examples/planets.js"
   ],
   "scripts": {
     "build": "python scripts/build_font.py --output fonts/MicromaJP-Regular.ttf && python -m fontTools.ttLib.woff2 compress -o fonts/MicromaJP-Regular.woff2 fonts/MicromaJP-Regular.ttf && python scripts/build_bold.py && python scripts/metadata.py",

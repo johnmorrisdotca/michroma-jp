@@ -21,6 +21,9 @@ ZIP を展開し、`index.html` で試し書きや文字検索ができます。
 
 <p align="center"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/fleet.png" alt="ISV Kaminari, SPX-207, on the original ship’s No. 1 tank" width="625"> <img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.6.1/docs/images/planet.png" alt="Jupiter and もくせい painted around a rotating globe" width="420"></p>
 
+<p align="center"><sub>Jupiter map: <a href="https://sketchfab.com/3d-models/jupiter-6380860bdb4247b98b30643615c3afab">“Jupiter”</a> by <a href="https://sketchfab.com/Nestaeric">Nestaeric</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resized, with the name painted on. <a href="./NOTICE.md#3d-example">All map credits</a>.<br>
+木星の地図は Nestaeric の「Jupiter」（CC BY 4.0）です。大きさを変え、惑星名を描き加えています。<a href="./NOTICE.md#3d-example">すべての地図の出典</a>。</sub></p>
+
 ## Who it is for
 
 - **Designers** can install both weights and compare the open counters and short stroke endings on the [character sheets](docs/characters/README.md).
