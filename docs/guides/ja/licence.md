@@ -1,5 +1,5 @@
 ---
-title: ライセンスの質問
+title: ライセンスについて
 section: explanation
 order: 3
 description: Microma JP は仕事でも無料で使えます。SIL Open Font License をやさしく説明します。

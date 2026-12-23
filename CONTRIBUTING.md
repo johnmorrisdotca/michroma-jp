@@ -60,14 +60,14 @@ blocks to the examples. `pnpm screenshots` retakes the README's pictures.
 
 ## デモとドキュメント
 
-`pnpm site` は、収録済みのフォントと文字一覧から、デモ、文字組みツール、埋め込みページを
+`pnpm site` は、リポジトリにあるフォントと文字一覧から、デモ、文字組みツール、埋め込みページを
 `site/` に作ります。`pnpm dev` はポート9325で表示します。`pnpm docs:site` は
 `docs/guides/` からドキュメントを作ります。英語の各ガイドには、`docs/guides/ja/` に
 日本語版があります。文字組みツールは `demo/builder-data.js` を読み込みます。
 このファイルは `pnpm build` がフォントから書き出します。
 
 `pnpm test:demo` はブラウザーのテストをポート9326で実行します。`pnpm test:usage` は、
-npm がまとめるパッケージを使ってすべての使用例を実行し、ガイドのコードが使用例と
+npm で配るのと同じ中身のパッケージを使ってすべての使用例を実行し、ガイドのコードが使用例と
 同じであることを確かめます。`pnpm screenshots` は README の画像を撮り直します。
 
 ## Package data

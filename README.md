@@ -5,7 +5,7 @@
 <p align="center"><strong>A free, wide display typeface for Latin and kana.</strong><br>
 Regular and Bold. For ship names, hull markings, planet labels and flight numbers.</p>
 
-<p align="center" lang="ja"><strong>欧文とかなの、無料の横長の見出し用書体です。</strong><br>標準と太字があります。船の名前、船体の文字、惑星の名前、便名に向いています。</p>
+<p align="center" lang="ja"><strong>欧文とかなに使える、無料の横長の見出し用書体です。</strong><br>標準と太字があります。船の名前、船体の文字、惑星の名前、便名に向いています。</p>
 
 <p align="center">A typeface for <strong>Space Program X (SPX)</strong> · <a href="https://github.com/johnmorrisdotca/wakusei-planets">Wakusei Planets</a> · <a href="https://github.com/johnmorrisdotca/hoshi-stars">Hoshi Stars</a> · <a href="https://github.com/johnmorrisdotca/chikyu-earth">Chikyu Earth</a> · <a href="https://github.com/johnmorrisdotca/uchusen-rockets">Uchusen Rockets</a></p>
 
@@ -34,26 +34,26 @@ Microma JP は、Michroma に日本語のかなを加えた書体です。読み
 
 Microma JP extends [Michroma](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/michroma), a wide Latin font, with hiragana, katakana and Japanese punctuation. The Latin letters are Michroma's. The build draws a capital ẞ from ß and B, and uses Michroma's grave accent in twelve double-grave letters.
 
-Microma JP は、横長の欧文書体 Michroma に、ひらがな、カタカナ、日本語の句読点を加えて広げた書体です。欧文は Michroma の字形です。大文字の ẞ は ß と B をもとに作り、ダブルグレイヴが付く12文字には Michroma のグレイヴを使っています。
+Microma JP は、横長の欧文書体 Michroma に、ひらがな、カタカナ、日本語の句読点を加えた書体です。欧文は Michroma の字形です。大文字の ẞ は ß と B をもとに作り、ダブルグレイヴが付く12文字には Michroma のグレイヴを使っています。
 
 The kana and Japanese punctuation are adapted from [M PLUS 2](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mplus2), from weight 425 for Regular and 725 for Bold. Their proportions, stroke endings, spacing and voicing marks are changed, and several take curves from Michroma's lowercase letters.
 
-かなと日本語の句読点は、M PLUS 2 の、標準は太さ425、太字は太さ725をもとに調整しています。縦横の比率、画の終わり、字間、濁点・半濁点の位置を変え、一部の仮名には Michroma の欧文小文字の曲線を取り入れています。
+かなと日本語の句読点は、M PLUS 2 をもとに調整しています。標準には太さ425、太字には太さ725を使っています。縦横の比率、画の終わり、字間、濁点・半濁点の位置を変え、一部の仮名には Michroma の欧文小文字の曲線を取り入れています。
 
 Both are under the SIL Open Font License 1.1, and so is Microma JP. [NOTICE.md](NOTICE.md) records the sources. Its sister font is [Asanova](https://github.com/johnmorrisdotca/asanova), a single-case display font for Latin and kana.
 
-もとの2つの書体も Microma JP も、SIL Open Font License 1.1 で公開されています。出典は [NOTICE.md](NOTICE.md) に記録しています。姉妹書体の [Asanova](https://github.com/johnmorrisdotca/asanova) は、欧文が大文字だけの、欧文とかなの見出し用書体です。
+もとの2つの書体も Microma JP も、SIL Open Font License 1.1 で公開されています。出典は [NOTICE.md](NOTICE.md) に記録しています。姉妹書体の [Asanova](https://github.com/johnmorrisdotca/asanova) は、欧文（大文字のみ）とかなの見出し用書体です。
 
 ## What comes with it / 用意しているもの
 
 | | What it does / できること |
 |---|---|
-| [Demo / デモ](https://johnmorrisdotca.github.io/michroma-jp/) | Type your own words and browse every character.<br>好きな言葉を入力して、すべての文字を見られます。 |
+| [Demo / デモ](https://johnmorrisdotca.github.io/michroma-jp/) | Type your own words and browse every character.<br>好きな言葉を打って試し、すべての収録文字を見られます。 |
 | [Builder / 文字組みツール](https://johnmorrisdotca.github.io/michroma-jp/builder.html) | Set words, adjust the spacing and save SVG or PNG.<br>言葉を組んで間隔を調整し、SVG か PNG で保存できます。 |
-| Downloads / ダウンロード | [ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip) · [Regular TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.ttf) · [Regular WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.woff2) · [Bold TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.ttf) · [Bold WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.woff2) · [PDF](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters.pdf)<br>ZIP、4つのフォントファイル、字形の一覧の PDF です。 |
+| Downloads / ダウンロード | [ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip) · [Regular TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.ttf) · [Regular WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.woff2) · [Bold TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.ttf) · [Bold WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.woff2) · [PDF](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters.pdf)<br>ZIP、4つのフォントファイル、字形の一覧の PDF があります。 |
 | [Embed page / 埋め込みページ](https://johnmorrisdotca.github.io/michroma-jp/embed.html?text=HORIZON&paper=fffdf5&ink=101d29) | A page made to sit in an iframe.<br>iframe に入れるためのページです。 |
-| [Docs / ドキュメント](https://johnmorrisdotca.github.io/michroma-jp/docs/) | How to install, load and use the font.<br>インストール、読み込み、使い方の説明です。 |
-| [npm](https://www.npmjs.com/package/@johnmorrisdotca/michroma-jp) | Self-host the font in a web project.<br>ウェブサイトで、フォントを自分のサーバーから配れます。 |
+| [Docs / ドキュメント](https://johnmorrisdotca.github.io/michroma-jp/docs/) | How to install, load and use the font.<br>入れ方、読み込み方、使い方を説明しています。 |
+| [npm](https://www.npmjs.com/package/@johnmorrisdotca/michroma-jp) | Self-host the font in a web project.<br>ウェブサイトでは、フォントを自分のサーバーに置いて使えます。 |
 
 ## Try it now, nothing to install / インストールせずに試す
 
@@ -104,7 +104,7 @@ import "@johnmorrisdotca/michroma-jp";
 
 The files of this release: **Regular · 1.7.0** ([TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Regular.ttf)) and **Bold · 1.7.0** ([TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Bold.ttf)).
 
-このリリース（1.7.0）の TTF ファイルは、上の英語の段落にあるリンクから取得できます。
+このリリース（1.7.0）のファイルはこちらです。**標準 · 1.7.0**（[TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Regular.ttf)）、**太字 · 1.7.0**（[TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Bold.ttf)）
 
 The package also has `metadata.json`, `unicode.json` and type declarations for the stylesheets. Set `font-synthesis: none` to stop the browser faking an italic or a weight.
 
@@ -117,14 +117,14 @@ The package also has `metadata.json`, `unicode.json` and type declarations for t
 - **Japanese learners** can compare ば and ぱ, or see which characters in a sentence need another font.
 
 - **デザイナーの方**は、開いたふところや短い画の終わりを[字形の一覧](docs/characters/README.md)で見比べられます。
-- **ウェブ開発者の方**は、太さを1つだけ読み込むこともできます。実行時に必要なほかのパッケージはありません。
+- **ウェブ開発者の方**は、手元の WOFF2 ファイルから、太さを1つだけ読み込むこともできます。スタイルシートは、ほかのパッケージを必要としません。
 - **日本語を学ぶ方**は、ば と ぱ を見比べたり、文章の中でほかのフォントが必要な文字を確かめたりできます。
 
 ## Examples / 使用例
 
 Each of these is run by `pnpm test:usage` against the package as npm packs it.
 
-次の使用例はすべて、npm がまとめるパッケージを使って `pnpm test:usage` で実行し、確かめています。
+次の使用例はすべて、npm で配るのと同じ中身のパッケージを使い、`pnpm test:usage` で実行して確かめています。
 
 | Example / 使用例 | Files / ファイル |
 |---|---|
@@ -160,7 +160,7 @@ Each of these is run by `pnpm test:usage` against the package as npm packs it.
 | Downloads / ダウンロード | [English](docs/guides/downloads.md) | [日本語](docs/guides/ja/downloads.md) |
 | Characters / 収録文字 | [English](docs/guides/characters.md) | [日本語](docs/guides/ja/characters.md) |
 | How it is made / 作り方 | [English](docs/guides/how-it-is-made.md) | [日本語](docs/guides/ja/how-it-is-made.md) |
-| Licence questions / ライセンスの質問 | [English](docs/guides/licence.md) | [日本語](docs/guides/ja/licence.md) |
+| Licence questions / ライセンスについて | [English](docs/guides/licence.md) | [日本語](docs/guides/ja/licence.md) |
 | Limits and support / できないことと困ったとき | [English](docs/guides/limits-and-support.md) | [日本語](docs/guides/ja/limits-and-support.md) |
 | Upgrading / バージョンを上げる | [English](docs/guides/upgrading.md) | [日本語](docs/guides/ja/upgrading.md) |
 
@@ -184,7 +184,7 @@ The font is built by scripts from the two source fonts. [Contributing](CONTRIBUT
 
 The demo, builder and docs work with a keyboard, in light and dark, and are checked with axe. The 3D example needs WebGL: drag or use the arrow keys, and press Space to pause. It respects reduced motion and pauses when the tab is hidden.
 
-デモ、文字組みツール、ドキュメントはキーボードで操作でき、明るい表示と暗い表示の両方に対応していて、axe で確認しています。立体の使用例には WebGL が必要です。ドラッグか矢印キーで回し、スペースキーで停止します。「視差効果を減らす」の設定に従い、タブが隠れている間は停止します。
+デモ、文字組みツール、ドキュメントはキーボードで操作でき、明るい表示と暗い表示の両方に対応していて、axe で確認しています。立体の使用例には WebGL が必要です。ドラッグか矢印キーで回し、スペースキーで停止します。「視差効果を減らす」の設定に従い、ほかのタブを見ている間も停止します。
 
 ## Licence / ライセンス
 
