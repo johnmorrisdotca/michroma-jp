@@ -48,8 +48,8 @@ Both are under the SIL Open Font License 1.1, and so is Microma JP. [NOTICE.md](
 
 | | What it does / できること |
 |---|---|
-| [Demo / デモ](https://johnmorrisdotca.github.io/michroma-jp/) | Type your own words and browse every character.<br>好きな言葉を打って試し、すべての収録文字を見られます。 |
-| [Builder / 文字組みツール](https://johnmorrisdotca.github.io/michroma-jp/builder.html) | Set words, adjust the spacing and save SVG or PNG.<br>言葉を組んで間隔を調整し、SVG か PNG で保存できます。 |
+| [Demo / デモ](https://johnmorrisdotca.github.io/michroma-jp/) | Type your own words, save them as PNG, SVG or PDF, and browse every character.<br>好きな言葉を打って PNG、SVG、PDF で保存できます。すべての収録文字も見られます。 |
+| [Builder / 文字組みツール](https://johnmorrisdotca.github.io/michroma-jp/builder.html) | Set words, adjust the spacing and save SVG, PNG or PDF.<br>言葉を組んで間隔を調整し、SVG、PNG、PDF で保存できます。 |
 | Downloads / ダウンロード | [ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip) · [Regular TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.ttf) · [Regular WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.woff2) · [Bold TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.ttf) · [Bold WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.woff2) · [PDF](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters.pdf)<br>ZIP、4つのフォントファイル、字形の一覧の PDF があります。 |
 | [Embed page / 埋め込みページ](https://johnmorrisdotca.github.io/michroma-jp/embed.html?text=HORIZON&paper=fffdf5&ink=101d29) | A page made to sit in an iframe.<br>iframe に入れるためのページです。 |
 | [Docs / ドキュメント](https://johnmorrisdotca.github.io/michroma-jp/docs/) | How to install, load and use the font.<br>入れ方、読み込み方、使い方を説明しています。 |
@@ -57,9 +57,9 @@ Both are under the SIL Open Font License 1.1, and so is Microma JP. [NOTICE.md](
 
 ## Try it now, nothing to install / インストールせずに試す
 
-**[Type your own words](https://johnmorrisdotca.github.io/michroma-jp/)** · **[Set a title and save it as SVG or PNG](https://johnmorrisdotca.github.io/michroma-jp/builder.html)** · **[Rotate a ship and the planets](https://johnmorrisdotca.github.io/michroma-jp/examples/fleet.html)**
+**[Type your own words](https://johnmorrisdotca.github.io/michroma-jp/)** · **[Set a title and save it as SVG, PNG or PDF](https://johnmorrisdotca.github.io/michroma-jp/builder.html)** · **[Rotate a ship and the planets](https://johnmorrisdotca.github.io/michroma-jp/examples/fleet.html)**
 
-**[好きな言葉を入力する](https://johnmorrisdotca.github.io/michroma-jp/?lang=ja)** · **[見出しを組んで SVG か PNG で保存する](https://johnmorrisdotca.github.io/michroma-jp/builder.html?lang=ja)** · **[宇宙船と惑星を回して見る](https://johnmorrisdotca.github.io/michroma-jp/examples/fleet.html)**
+**[好きな言葉を入力する](https://johnmorrisdotca.github.io/michroma-jp/?lang=ja)** · **[見出しを組んで SVG、PNG、PDF で保存する](https://johnmorrisdotca.github.io/michroma-jp/builder.html?lang=ja)** · **[宇宙船と惑星を回して見る](https://johnmorrisdotca.github.io/michroma-jp/examples/fleet.html)**
 
 It works offline too: download [the ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip), extract it and open `index.html`.
 
@@ -198,10 +198,10 @@ Microma JP のライセンスは SIL Open Font License 1.1 です。個人の利
 ## The family / ファミリー
 
 <!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->
-Microma JP is one of forty-seven packages, each made for the same site, each at
+Microma JP is one of forty-nine packages, each made for the same site, each at
 [github.com/johnmorrisdotca](https://github.com/johnmorrisdotca) or [github.com/spxis](https://github.com/spxis). Microma JP is under OFL 1.1; the others are MIT unless they say otherwise.
 
-Microma JP は、同じサイトのために作られた 47 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあります。Microma JP のライセンスは OFL 1.1 です。ほかのパッケージは、特に書かれていなければ MIT ライセンスです。
+Microma JP は、同じサイトのために作られた 49 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあります。Microma JP のライセンスは OFL 1.1 です。ほかのパッケージは、特に書かれていなければ MIT ライセンスです。
 
 **Games — board / ボードゲーム**
 
@@ -320,8 +320,12 @@ Microma JP は、同じサイトのために作られた 47 個のパッケー�
 
 - [Asanova](https://github.com/johnmorrisdotca/asanova) (アサノヴァ), [demo](https://johnmorrisdotca.github.io/asanova/): a single-case Latin and kana display font.
   欧文大文字とかなの見出し用書体。
-- [Microma JP](https://github.com/johnmorrisdotca/michroma-jp) (ミクロマ): a wide Latin and kana display font.
+- [Kamon Font](https://github.com/johnmorrisdotca/kamon-font) (家紋フォント), [demo](https://johnmorrisdotca.github.io/kamon-font/): Japanese family crests as a font. Not on npm yet.
+  日本の家紋を収録したフォント。npm ではまだ公開していません。
+- [Microma JP](https://github.com/johnmorrisdotca/michroma-jp) (ミクロマ), [demo](https://johnmorrisdotca.github.io/michroma-jp/): a wide Latin and kana display font.
   横長の欧文・かな書体。
+- [Moji Editor](https://github.com/johnmorrisdotca/moji-editor) (文字エディター): an open-source glyph editor.
+  オープンソースの文字エディター。
 
 **Developer tools / 開発ツール**
 
@@ -331,7 +335,7 @@ Microma JP は、同じサイトのために作られた 47 個のパッケー�
   チケットとテレメトリーのクライアント。
 
 
-**This package is Microma JP.** The demos of all forty-seven share one header and footer, so each links the rest.
+**This package is Microma JP.** The demos of all forty-nine share one header and footer, so each links the rest.
 
-**このパッケージは Microma JP です。** 47 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。
+**このパッケージは Microma JP です。** 49 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。
 <!-- family:end -->

@@ -29,7 +29,7 @@ Microma JP（ミクロマ）は、船の名前、船体の文字、惑星の名�
 
 ## 次に読むもの
 
-- [デモ](https://johnmorrisdotca.github.io/michroma-jp/?lang=ja)で好きな言葉を試せます。[文字組みツール](https://johnmorrisdotca.github.io/michroma-jp/builder.html?lang=ja)では SVG か PNG で保存できます。
+- [デモ](https://johnmorrisdotca.github.io/michroma-jp/?lang=ja)で好きな言葉を試して、PNG、SVG、PDF で保存できます。[文字組みツール](https://johnmorrisdotca.github.io/michroma-jp/builder.html?lang=ja)では、文字の間隔、行の間隔、色も調整できます。
 - [フォントをダウンロード](downloads.md)して、[パソコンで使えます](desktop.md)。
 - [自分のサーバーや CDN](html-and-cdn.md)、[バンドラー](bundlers.md)、[フレームワーク](frameworks.md)から使えます。
 - 文字の間隔、大きさ、漢字の表示は[文字の組み方](setting-type.md)をご覧ください。

@@ -4,6 +4,7 @@ import "@johnmorrisdotca/kazoku-ui/menu/define";
 import "@johnmorrisdotca/kazoku-ui/page-frame/define";
 import "@johnmorrisdotca/kazoku-ui/embed-panel/define";
 import { embedCode, embedQuery, START, styles } from "./embed-code.mjs";
+import { compose, save } from "./save.mjs";
 import { CREDITS, SAMPLES, WORDS } from "./words.mjs";
 
 const version = __VERSION__;
@@ -56,6 +57,7 @@ function settings() {
   const rules = styles({ weight: show === "400" ? "400" : "700", size: Number(size.value), spacing: Number(spacing.value), ink: "", paper: "" }).filter(([name]) => name !== "white-space");
   byId("css").textContent = `.microma {\n${rules.map(([name, value]) => `  ${name}: ${value};`).join("\n")}\n}`;
   byId("css-copied").textContent = "";
+  for (const status of document.querySelectorAll(".saved")) status.textContent = "";
 }
 /** The characters of the typed words that the font does not have, each with its code. */
 function coverage() {
@@ -63,6 +65,8 @@ function coverage() {
   const missing = [...new Set(text)].filter((c) => !known.has(c) && !/\s/.test(c));
   byId("coverage").textContent = text === "" ? "" : language.word(missing.length === 0 ? "covered" : "fallback");
   byId("fallback").replaceChildren(...missing.map((c) => element("mark", { textContent: `${c} · ${code(c.codePointAt(0))}` })));
+  const empty = ![...text].some((c) => known.has(c) && !/\s/.test(c));
+  for (const button of document.querySelectorAll("[data-save]")) button.disabled = empty;
 }
 function write(text, from) {
   for (const box of boxes) if (box !== from) box.value = text;
@@ -107,6 +111,76 @@ function reset() {
 }
 byId("reset").addEventListener("click", () => { write(first); reset(); });
 byId("copy-css").addEventListener("click", () => copyText(byId("css").textContent, byId("css"), byId("css-copied"), "cssCopied"));
+
+// Saving a line: the words as the box breaks them, in its weight, size, spacing and colours.
+function screenLines(box) {
+  const style = getComputedStyle(box);
+  const mirror = element("div", { textContent: box.value });
+  for (const name of ["font", "letterSpacing", "fontKerning", "textRendering"]) mirror.style[name] = style[name];
+  Object.assign(mirror.style, { position: "absolute", visibility: "hidden", whiteSpace: "pre-wrap", overflowWrap: "break-word", width: `${box.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight)}px` });
+  box.after(mirror);
+  const range = document.createRange();
+  let lines = "";
+  let at = 0;
+  let top;
+  for (const c of box.value) {
+    range.setStart(mirror.firstChild, at);
+    at += c.length;
+    range.setEnd(mirror.firstChild, at);
+    const rect = c === "\n" ? undefined : [...range.getClientRects()].at(-1);
+    if (rect && top !== undefined && rect.top > top + rect.height / 2) lines = `${lines.replace(/ +$/, "")}\n`;
+    top = c === "\n" ? undefined : (rect?.top ?? top);
+    lines += c;
+  }
+  mirror.remove();
+  return lines;
+}
+// The outlines are large, so they are fetched at the first save and kept.
+let outlines;
+const fetchOutlines = () =>
+  (outlines ??= new Promise((done, fail) => {
+    const script = element("script", { src: "builder-data.js" });
+    script.onload = done;
+    script.onerror = () => {
+      script.remove();
+      outlines = undefined;
+      fail();
+    };
+    document.head.append(script);
+  }));
+async function saveLine(box, kind, status) {
+  const words = box.value;
+  const { weight } = box.dataset;
+  const paperNow = byId("type").dataset.paper;
+  const look = {
+    text: screenLines(box),
+    weight,
+    size: Number(size.value),
+    spacing: Number(spacing.value),
+    gap: 0,
+    lines: 135,
+    kerning: "on",
+    align: "left",
+    color: paperNow === "dark" ? "fffdf5" : "101d29",
+    background: { light: "fffdf5", dark: "101d29", none: "none" }[paperNow],
+  };
+  status.textContent = "";
+  coverage();
+  try {
+    await fetchOutlines();
+  } catch {
+    byId("coverage").textContent = language.word("saveFailed");
+    return;
+  }
+  if (await save(kind, compose(globalThis.MICROMA, look), weight, words)) status.textContent = language.word("saved");
+  else byId("coverage").textContent = language.word("tooLarge");
+}
+for (const button of document.querySelectorAll("[data-save]")) {
+  button.addEventListener("click", () => {
+    const line = button.closest(".type-line");
+    saveLine(line.querySelector("textarea"), button.dataset.save, line.querySelector(".saved"));
+  });
+}
 
 // The characters: a grid with a search, and the chosen one large in both weights.
 const grid = byId("grid");

@@ -2,7 +2,7 @@ import "@johnmorrisdotca/kazoku-ui/language-picker/define";
 import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
 import "@johnmorrisdotca/kazoku-ui/menu/define";
 import "@johnmorrisdotca/kazoku-ui/page-frame/define";
-import { setLine } from "./shape.mjs";
+import { compose, save, svg } from "./save.mjs";
 import { SAMPLES, WORDS } from "./words.mjs";
 
 const data = globalThis.MICROMA;
@@ -29,44 +29,6 @@ state.background = hex(query.get("background"), START.background);
 
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 let drawing;
-
-/** The words as outlines: every glyph placed, the box cut to the ink and the line boxes, with a margin of a quarter of the size. */
-function draw() {
-  const scale = state.size / data.unitsPerEm;
-  const font = data.weights[state.weight];
-  const lines = state.text.split("\n").map((line) => setLine(data, state.weight, line, { spacing: state.spacing, wordSpacing: state.gap, kerning: state.kerning === "on" }));
-  const widest = Math.max(0, ...lines.map((line) => line.width));
-  const step = (state.lines / 100) * data.unitsPerEm;
-  const share = { left: 0, center: 0.5, right: 1 }[state.align];
-  const glyphs = [];
-  let [left, right, top, bottom] = [0, widest, -data.unitsPerEm, data.unitsPerEm * 0.3];
-  lines.forEach((line, index) => {
-    const shift = (widest - line.width) * share;
-    for (const { id, x, y } of line.glyphs) {
-      const [, xMin, xMax, yMin, yMax, path] = font.glyphs[id];
-      if (!path) continue;
-      const place = { x: x + shift, y: y + index * step, path };
-      glyphs.push(place);
-      left = Math.min(left, place.x + xMin);
-      right = Math.max(right, place.x + xMax);
-      top = Math.min(top, place.y - yMax);
-      bottom = Math.max(bottom, place.y - yMin);
-    }
-  });
-  bottom = Math.max(bottom, (lines.length - 1) * step + data.unitsPerEm * 0.3);
-  const margin = state.size / 4;
-  const width = Math.ceil((right - left) * scale + margin * 2);
-  const height = Math.ceil((bottom - top) * scale + margin * 2);
-  drawing = { glyphs, scale, width, height, x: margin - left * scale, y: margin - top * scale, missing: [...new Set(lines.flatMap((line) => line.missing))] };
-}
-
-function svgText() {
-  const { glyphs, scale, width, height, x, y } = drawing;
-  const round = (value) => Math.round(value * 100) / 100;
-  const paper = state.background === "none" ? "" : `<rect width="100%" height="100%" fill="#${state.background}"/>`;
-  const paths = glyphs.map((glyph) => `<path transform="translate(${round(glyph.x)} ${round(glyph.y)})" d="${glyph.path}"/>`).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escape(state.text.replace(/\n/g, " "))}">${paper}<g fill="#${state.color}" transform="translate(${round(x)} ${round(y)}) scale(${round(scale * 100000) / 100000})">${paths}</g></svg>`;
-}
 
 const css = () => [
   ".microma {",
@@ -107,9 +69,10 @@ function update() {
   }
   byId("color").value = `#${state.color}`;
   if (state.background !== "none") byId("background").value = `#${state.background}`;
-  draw();
+  drawing = compose(data, state);
   byId("box").dataset.align = state.align;
-  byId("box").innerHTML = svgText();
+  byId("box").innerHTML = svg(drawing, state.text);
+  for (const kind of ["svg", "png", "pdf"]) byId(kind).disabled = drawing.glyphs.length === 0;
   byId("missing").textContent = drawing.missing.length ? `${language.word("bldMissing")} ${drawing.missing.join(" ")}` : "";
   byId("code").textContent = css();
   byId("copied").textContent = "";
@@ -135,34 +98,11 @@ byId("reset").addEventListener("click", () => {
   update();
 });
 
-function save(blob, type) {
-  const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `microma-jp.${type}` });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+for (const kind of ["svg", "png", "pdf"]) {
+  byId(kind).addEventListener("click", async () => {
+    if (!(await save(kind, drawing, state.weight, state.text))) byId("missing").textContent = language.word("tooLarge");
+  });
 }
-byId("svg").addEventListener("click", () => save(new Blob([svgText()], { type: "image/svg+xml" }), "svg"));
-byId("png").addEventListener("click", () => {
-  const { glyphs, scale, width, height, x, y } = drawing;
-  // Browsers refuse a canvas past about 16,000 pixels a side, so a very large drawing is scaled to fit.
-  const fit = Math.min(1, 8000 / Math.max(width, height));
-  const canvas = Object.assign(document.createElement("canvas"), { width: Math.ceil(width * fit), height: Math.ceil(height * fit) });
-  const context = canvas.getContext("2d");
-  context.scale(fit, fit);
-  if (state.background !== "none") {
-    context.fillStyle = `#${state.background}`;
-    context.fillRect(0, 0, width, height);
-  }
-  context.translate(x, y);
-  context.scale(scale, scale);
-  context.fillStyle = `#${state.color}`;
-  for (const glyph of glyphs) {
-    context.save();
-    context.translate(glyph.x, glyph.y);
-    context.fill(new Path2D(glyph.path));
-    context.restore();
-  }
-  canvas.toBlob((blob) => save(blob, "png"), "image/png");
-});
 async function copy(text) {
   byId("code").textContent = text;
   try {

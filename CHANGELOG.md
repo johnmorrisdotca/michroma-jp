@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 
-- Added a demo site with a builder that saves SVG and PNG, an embed page and a documentation site in English and Japanese, and copy-paste examples that are tested for a CDN, ES modules, TypeScript, React, Vue, Svelte, Angular, Vite, webpack and an iframe. The font files are unchanged.
-- デモサイトを追加しました。SVG と PNG で保存できる文字組みツール、埋め込みページ、英語と日本語のドキュメントがあります。CDN、ES モジュール、TypeScript、React、Vue、Svelte、Angular、Vite、webpack、iframe の、そのまま使えてテストもしている使用例も追加しました。フォントファイルは変えていません。
+- Added a demo site with a builder, an embed page and a documentation site in English and Japanese, and copy-paste examples that are tested for a CDN, ES modules, TypeScript, React, Vue, Svelte, Angular, Vite, webpack and an iframe. The font files are unchanged.
+- デモサイトを追加しました。文字組みツール、埋め込みページ、英語と日本語のドキュメントがあります。CDN、ES モジュール、TypeScript、React、Vue、Svelte、Angular、Vite、webpack、iframe の、そのまま使えてテストもしている使用例も追加しました。フォントファイルは変えていません。
+
+- Your own words can be saved as PNG, SVG or PDF, from the two lines of type on the demo and from the builder. The letters in SVG and PDF files are outlines, so they open without the font, and the paper can be transparent.
+- 好きな言葉を PNG、SVG、PDF で保存できるようになりました。デモの2行の文字からも、文字組みツールからも保存できます。SVG と PDF の文字は輪郭データなので、フォントがなくても開けます。背景を透明にすることもできます。
 
 - Published the package on npm as `@johnmorrisdotca/michroma-jp`. Later versions are published by the release workflow when a version tag is pushed.
 - npm で `@johnmorrisdotca/michroma-jp` として公開しました。今後のバージョンは、バージョンのタグを push するとリリース用のワークフローが公開します。

@@ -111,7 +111,7 @@ test("the builder keeps its choices in the address and saves outlines", async ({
   await expect(page).toHaveURL(/text=MARS/);
   await expect(page.getByTestId("missing")).toContainText("漢");
   const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#svg").click()]);
-  expect(file.suggestedFilename()).toBe("microma-jp.svg");
+  expect(file.suggestedFilename()).toBe("microma-jp-bold-mars.svg");
   const svg = readFileSync(await file.path(), "utf8");
   expect(svg).toContain("<path ");
   expect(svg).not.toContain("<text");
