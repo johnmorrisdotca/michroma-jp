@@ -66,3 +66,10 @@ main h2, main h3, .chosen-pair, .chars .grid button { font-synthesis: none; }
   .chosen-pair { font-size: 4rem; height: 6.5rem; }
   .grid-box { height: 340px; }
 }
+/* The links sit beside the title in both languages, or on a narrower window in a row of their own in both. */
+header .intro { flex: 1 1 0; min-height: 8rem; }
+header .name a { white-space: nowrap; }
+@media (max-width: 1079px) { header .intro { flex-basis: 100%; min-height: 6.5rem; } }
+@media (max-width: 799px) { header .intro { min-height: 7.5rem; } }
+@media (max-width: 599px) { header .intro { min-height: 8.25rem; } }
+@media (max-width: 389px) { header .intro { min-height: 9.75rem; } }
