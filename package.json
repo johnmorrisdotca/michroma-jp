@@ -86,7 +86,7 @@
     "@angular/core": "^22.3.3",
     "@angular/platform-browser": "^22.3.3",
     "@axe-core/playwright": "4.14.1",
-    "@johnmorrisdotca/kazoku-ui": "^1.13.0",
+    "@johnmorrisdotca/kazoku-ui": "^1.14.0",
     "@playwright/test": "1.64.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@vitejs/plugin-vue": "^6.1.1",
