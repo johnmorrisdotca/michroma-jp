@@ -198,10 +198,10 @@ Microma JP のライセンスは SIL Open Font License 1.1 です。個人の利
 ## The family / ファミリー
 
 <!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->
-Microma JP is one of forty-seven packages, each made for the same site, each at
+Microma JP is one of forty-nine packages, each made for the same site, each at
 [github.com/johnmorrisdotca](https://github.com/johnmorrisdotca) or [github.com/spxis](https://github.com/spxis). Microma JP is under OFL 1.1; the others are MIT unless they say otherwise.
 
-Microma JP は、同じサイトのために作られた 47 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあります。Microma JP のライセンスは OFL 1.1 です。ほかのパッケージは、特に書かれていなければ MIT ライセンスです。
+Microma JP は、同じサイトのために作られた 49 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあります。Microma JP のライセンスは OFL 1.1 です。ほかのパッケージは、特に書かれていなければ MIT ライセンスです。
 
 **Games — board / ボードゲーム**
 
@@ -320,8 +320,12 @@ Microma JP は、同じサイトのために作られた 47 個のパッケー�
 
 - [Asanova](https://github.com/johnmorrisdotca/asanova) (アサノヴァ), [demo](https://johnmorrisdotca.github.io/asanova/): a single-case Latin and kana display font.
   欧文大文字とかなの見出し用書体。
-- [Microma JP](https://github.com/johnmorrisdotca/michroma-jp) (ミクロマ): a wide Latin and kana display font.
+- [Kamon Font](https://github.com/johnmorrisdotca/kamon-font) (家紋フォント), [demo](https://johnmorrisdotca.github.io/kamon-font/): Japanese family crests as a font. Not on npm yet.
+  日本の家紋を収録したフォント。npm ではまだ公開していません。
+- [Microma JP](https://github.com/johnmorrisdotca/michroma-jp) (ミクロマ), [demo](https://johnmorrisdotca.github.io/michroma-jp/): a wide Latin and kana display font.
   横長の欧文・かな書体。
+- [Moji Editor](https://github.com/johnmorrisdotca/moji-editor) (文字エディター): an open-source glyph editor.
+  オープンソースの文字エディター。
 
 **Developer tools / 開発ツール**
 
@@ -331,7 +335,7 @@ Microma JP は、同じサイトのために作られた 47 個のパッケー�
   チケットとテレメトリーのクライアント。
 
 
-**This package is Microma JP.** The demos of all forty-seven share one header and footer, so each links the rest.
+**This package is Microma JP.** The demos of all forty-nine share one header and footer, so each links the rest.
 
-**このパッケージは Microma JP です。** 47 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。
+**このパッケージは Microma JP です。** 49 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。
 <!-- family:end -->
