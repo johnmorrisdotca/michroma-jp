@@ -13,7 +13,7 @@ description: 2つの TTF ファイルをインストールして、アプリで 
 
 ## Linux
 
-2 つのファイルがあるフォルダーでターミナルを開き、次のように入力します。
+2つのファイルがあるフォルダーでターミナルを開き、次のように入力します。
 
 ```sh
 mkdir -p ~/.local/share/fonts
@@ -21,4 +21,4 @@ cp MicromaJP-*.ttf ~/.local/share/fonts/
 fc-cache -f
 ```
 
-`fc-list | grep MicromaJP` を実行して 2 つのファイルが表示されれば、インストールできています。
+`fc-list | grep MicromaJP` を実行して2つのファイルが表示されれば、インストールできています。

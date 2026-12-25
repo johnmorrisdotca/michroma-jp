@@ -6,7 +6,7 @@
 - The demo page's character map has a size control, compares any two characters side by side in either weight, and opens on the full screen, as the type tester does.
 - The demo page and the guide say how to install the font on macOS, Windows and Linux.
 - デモのページで、読み（`ka`、`shi`、`si`）、英語の名前（`dollar`、`small tsu`）、日本語の呼び名（9 は `kyuu`、€ は `yuuro`）でも文字を探せるようになりました。打ち間違えると、近い言葉を候補に出します（`dolar` なら `dollar`）。
-- デモのページの文字一覧で、文字の大きさを変えたり、好きな2文字を並べて比べたり（標準でも太字でも）できます。一覧も試し打ちも、全画面で見られます。
+- デモのページの文字一覧で、文字の大きさを変えたり、好きな2文字を標準か太字で並べて比べたりできるようになりました。一覧も試し打ちも、全画面で見られます。
 - macOS、Windows、Linux へのインストールのしかたを、デモのページとガイドに載せました。
 
 - Added a demo site with a builder, an embed page and a documentation site in English and Japanese, and copy-paste examples that are tested for a CDN, ES modules, TypeScript, React, Vue, Svelte, Angular, Vite, webpack and an iframe. The font files are unchanged.
