@@ -10,3 +10,15 @@ description: 2つの TTF ファイルをインストールして、アプリで 
 3. アプリのフォント一覧で **Microma JP** を選び、Regular（標準）か Bold（太字）を選びます。
 
 インストール中にアプリを開いていた場合は、一度閉じて開き直してください。
+
+## Linux
+
+2 つのファイルがあるフォルダーでターミナルを開き、次のように入力します。
+
+```sh
+mkdir -p ~/.local/share/fonts
+cp MicromaJP-*.ttf ~/.local/share/fonts/
+fc-cache -f
+```
+
+`fc-list | grep MicromaJP` を実行して 2 つのファイルが表示されれば、インストールできています。
