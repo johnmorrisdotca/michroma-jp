@@ -41,7 +41,7 @@ export function finder(characters) {
     const key = latin ? romajiKey(query) : undefined;
     const spelled = latin ? fromRomaji(query) : isKana(query) ? kanaOf(query) : null;
     const asked = query.split(/\s+/);
-    // Capitals and small letters are different letters in this font, so the one typed comes first.
+    // A capital or a small letter, whichever was typed, comes before the other.
     add(0, ({ text }) => text === exact);
     add(0.5, ({ text }) => text.toLowerCase() === query);
     add(1, ({ letter, small, keys, readings }) => letter && !small && (keys.includes(key) || readings[0] === spelled));
