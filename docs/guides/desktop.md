@@ -10,3 +10,15 @@ description: Install the two TTF files and choose Microma JP in your app.
 3. In your app's font menu, choose **Microma JP**, then Regular or Bold.
 
 If the app was open while you installed, close it and open it again.
+
+## Linux
+
+Open a terminal in the folder with the two files and run:
+
+```sh
+mkdir -p ~/.local/share/fonts
+cp MicromaJP-*.ttf ~/.local/share/fonts/
+fc-cache -f
+```
+
+`fc-list | grep MicromaJP` lists both files when they are installed.

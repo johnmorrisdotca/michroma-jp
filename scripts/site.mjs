@@ -7,6 +7,7 @@ import { copyFamilyCss } from "@johnmorrisdotca/kazoku-ui/family-style";
 import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { pageCreditsHtml, pageHeaderHtml, pageProblems } from "@johnmorrisdotca/kazoku-ui/page-frame";
 
+import { signWords } from "../demo/sign-words.mjs";
 import { ASANOVA, CREDITS, PAGES, REPO, SITE, WORDS } from "../demo/words.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -33,12 +34,15 @@ const kind = (point) => {
   if ((point >= 0x30a0 && point <= 0x31ff) || (point >= 0xff65 && point <= 0xff9f)) return "katakana";
   return /\p{Script=Latin}/u.test(String.fromCodePoint(point)) ? "latin" : "signs";
 };
-const characters = read("docs/characters/index.csv").trimEnd().split("\n").slice(1).flatMap((line) => {
-  const [, code, name] = [...line.matchAll(/"((?:[^"]|"")*)"(?:,|$)/g)].map((field) => field[1].replaceAll('""', '"'));
-  if (!code) return [];
-  const point = Number.parseInt(code.slice(2), 16);
-  return [[point, kind(point), name]];
-});
+const names = JSON.parse(read("demo/names.json"));
+const characters = await Promise.all(read("docs/characters/index.csv").trimEnd().split("\n").slice(1).flatMap((line) => {
+  const [, code] = [...line.matchAll(/"((?:[^"]|"")*)"(?:,|$)/g)].map((field) => field[1].replaceAll('""', '"'));
+  return code ? [Number.parseInt(code.slice(2), 16)] : [];
+}).map(async (point) => {
+  const named = names[point.toString(16).toUpperCase().padStart(4, "0")];
+  const character = String.fromCodePoint(point);
+  return [point, kind(point), named, /[\p{L}\p{M}]/u.test(character) ? [] : await signWords(character, named)];
+}));
 
 const release = `${REPO}/releases/download/v${version}/Microma-JP-${version}`;
 const values = {

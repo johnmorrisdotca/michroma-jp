@@ -4,6 +4,7 @@ import "@johnmorrisdotca/kazoku-ui/menu/define";
 import "@johnmorrisdotca/kazoku-ui/page-frame/define";
 import "@johnmorrisdotca/kazoku-ui/embed-panel/define";
 import { embedCode, embedQuery, START, styles } from "./embed-code.mjs";
+import { finder } from "./find.mjs";
 import { compose, save } from "./save.mjs";
 import { CREDITS, SAMPLES, WORDS } from "./words.mjs";
 
@@ -182,7 +183,7 @@ for (const button of document.querySelectorAll("[data-save]")) {
   });
 }
 
-// The characters: a grid with a search, and the chosen one large in both weights.
+// The characters: a grid with a search, and the chosen one large in both weights, or two of them side by side.
 const grid = byId("grid");
 const search = byId("search");
 const code = (point) => `U+${point.toString(16).toUpperCase().padStart(4, "0")}`;
@@ -193,7 +194,12 @@ const shown = (point) => {
 };
 let group = "all";
 let chosen = 0x30e8;
-const names = new Map(characters.map(([point, , name]) => [point, name]));
+let comparing = false;
+let side = "right";
+let compareWeight = "400";
+const sides = { left: 0x30e8, right: 0x3042 };
+const rank = finder(characters);
+const says = new Map(characters.map(([point, , names]) => [point, names[0]]));
 const cells = characters.map(([point, kind]) => {
   const button = element("button", { type: "button", textContent: shown(point), tabIndex: -1 });
   button.dataset.point = String(point);
@@ -205,40 +211,77 @@ grid.append(...cells);
 
 function choose(point) {
   chosen = point;
-  for (const weight of [400, 700]) byId(`chosen-${weight}`).textContent = shown(point);
+  if (comparing) sides[side] = point;
+  drawChosen();
   byId("chosen-char").textContent = shown(point);
+  byId("chosen-says").textContent = says.get(point);
   byId("chosen-code").textContent = code(point);
-  byId("chosen-name").textContent = names.get(point);
   byId("copied").textContent = "";
   for (const cell of cells) cell.setAttribute("aria-pressed", String(Number(cell.dataset.point) === point));
   roving();
+}
+function drawChosen() {
+  const pair = comparing ? [[sides.left, compareWeight], [sides.right, compareWeight]] : [[chosen, "400"], [chosen, "700"]];
+  for (const [index, name] of ["left", "right"].entries()) {
+    const box = byId(`chosen-${name}`);
+    box.textContent = shown(pair[index][0]);
+    box.style.fontWeight = pair[index][1];
+    byId(`side-${name}`).textContent = shown(sides[name]);
+  }
+  byId("about-one").hidden = comparing;
+  byId("about-two").hidden = !comparing;
+  byId("copy").disabled = comparing;
 }
 function roving() {
   const open = cells.filter((cell) => !cell.hidden);
   const stop = open.find((cell) => Number(cell.dataset.point) === chosen) ?? open[0];
   for (const cell of cells) cell.tabIndex = cell === stop ? 0 : -1;
 }
-// One character finds itself; anything longer is a code point, or words that are all in the Unicode name.
 function filter() {
-  const query = search.value.trim().normalize("NFC");
-  const hex = /^(?:u\+)?([0-9a-f]{4,5})$/i.exec(query)?.[1];
-  const one = [...query].length === 1;
-  const terms = query.toUpperCase().split(/\s+/);
+  const query = search.value.trim();
+  const { ranks, near } = rank(query);
   let count = 0;
   for (const cell of cells) {
-    const point = Number(cell.dataset.point);
-    const match = query === "" || (one ? point === query.codePointAt(0) : hex ? point === Number.parseInt(hex, 16) : terms.every((term) => names.get(point).includes(term)));
-    cell.hidden = !(match && (group === "all" || cell.dataset.group === group));
+    cell.hidden = !(ranks.has(Number(cell.dataset.point)) && (group === "all" || cell.dataset.group === group));
     if (!cell.hidden) count += 1;
   }
+  // The closest matches first: the character itself, then its sound, then the rest.
+  const place = (cell) => (ranks.get(Number(cell.dataset.point)) ?? 9) * 0x20000 + Number(cell.dataset.point);
+  cells.sort((a, b) => place(a) - place(b));
+  grid.append(...cells);
   byId("count").textContent = `${count} / ${cells.length}`;
   byId("none").hidden = count > 0;
+  drawNear(near);
   const first = cells.find((cell) => !cell.hidden);
   if (query !== "" && first) choose(Number(first.dataset.point));
   else roving();
 }
+function drawNear(words) {
+  byId("near").hidden = words.length === 0;
+  byId("near").replaceChildren(language.word("near"), ...words.map((word) => element("button", { type: "button", className: "fam-button", textContent: word })));
+}
+byId("near").addEventListener("click", (event) => {
+  const word = event.target.closest("button")?.textContent;
+  if (word === undefined) return;
+  search.value = word;
+  filter();
+  search.focus();
+});
 search.addEventListener("input", filter);
 choice("group", (value) => { group = value; filter(); });
+const cellSize = byId("cell-size");
+function drawCells() {
+  grid.style.setProperty("--cell", `${cellSize.value}px`);
+  byId("cell-size-out").textContent = `${cellSize.value} px`;
+}
+cellSize.addEventListener("input", drawCells);
+choice("mode", (value) => {
+  comparing = value === "two";
+  if (comparing) sides.left = chosen;
+  choose(comparing ? sides[side] : chosen);
+});
+choice("side", (value) => { side = value; choose(sides[side]); });
+choice("compareWeight", (value) => { compareWeight = value; drawChosen(); });
 grid.addEventListener("click", (event) => {
   const cell = event.target.closest("button");
   if (cell) choose(Number(cell.dataset.point));
@@ -256,6 +299,38 @@ grid.addEventListener("keydown", (event) => {
   next.focus();
 });
 byId("copy").addEventListener("click", () => copyText(String.fromCodePoint(chosen), byId("chosen-char"), byId("copied"), "copied"));
+
+// Full screen: the part of the page itself moves into the dialog, with all its controls, and goes back when it closes.
+const full = byId("full");
+const parts = { stage: document.querySelector("#stage > .fam-panel"), chars: document.querySelector(".chars") };
+const mark = document.createComment("");
+let opened;
+for (const button of document.querySelectorAll("[data-full]")) {
+  button.addEventListener("click", () => {
+    opened = { part: parts[button.dataset.full], button };
+    full.setAttribute("aria-label", button.closest("section").querySelector("h2").textContent);
+    opened.part.replaceWith(mark);
+    byId("full-body").append(opened.part);
+    size.max = "400";
+    full.showModal();
+    byId("full-body").scrollTop = 0;
+  });
+}
+byId("full-close").addEventListener("click", () => full.close());
+full.addEventListener("close", () => {
+  mark.replaceWith(opened.part);
+  size.max = "160";
+  settings();
+  opened.button.focus();
+});
+
+// How to install the font, starting with the visitor's own system.
+const steps = document.querySelectorAll("[data-system]");
+const system = (value) => { for (const step of steps) step.hidden = step.dataset.system !== value; };
+const systems = choice("system", system);
+const own = /Windows/.test(navigator.userAgent) ? "windows" : /Linux|X11|CrOS/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? "linux" : "mac";
+pressed(systems, own);
+system(own);
 
 // "Put it in your page": the family's embed panel, filled with the font's own code.
 const panel = byId("panel");
@@ -332,15 +407,18 @@ panel.addEventListener("kazoku-embedchange", ({ detail }) => {
 
 function translate(lang) {
   panel.setAttribute("lang", lang);
+  byId("install-more").href = `docs/${lang === "ja" ? "ja/" : ""}guides/desktop.html`;
   const lede = panel.querySelector('[slot="lede"]') ?? panel.appendChild(Object.assign(element("p"), { slot: "lede" }));
   lede.textContent = WORDS[lang].embedLede;
   panel.credits = CREDITS[lang];
   draw();
   coverage();
+  if (!byId("near").hidden) byId("near").firstChild.data = language.word("near");
 }
 const language = window.familyLanguage({ id: "michroma-jp", words: WORDS, onChange: translate });
 reset();
 write(first);
 translate(language.lang);
+drawCells();
 filter();
 choose(chosen);

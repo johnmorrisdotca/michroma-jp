@@ -23,9 +23,21 @@ importers:
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.64.0)
+      '@johnmorrisdotca/hikidashi':
+        specifier: 1.6.0
+        version: 1.6.0
+      '@johnmorrisdotca/jisho':
+        specifier: 2.14.0
+        version: 2.14.0
       '@johnmorrisdotca/kazoku-ui':
         specifier: ^1.17.1
         version: 1.17.1(esbuild@0.28.2)(marked@18.4.2)(pagefind@1.6.0)(typescript@5.9.3)
+      '@johnmorrisdotca/ludishtein':
+        specifier: 1.0.1
+        version: 1.0.1
+      '@johnmorrisdotca/nanori':
+        specifier: 0.5.0
+        version: 0.5.0
       '@playwright/test':
         specifier: 1.64.0
         version: 1.64.0
@@ -291,6 +303,14 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@johnmorrisdotca/hikidashi@1.6.0':
+    resolution: {integrity: sha512-jT9onDroEtVvRV+1yL0qlCw3fIvubJHPgkoXr7QI9q0TlKVrtVa8InwLT0j9NDuRpPhBGFMK6HCeP9M4qx+uUg==}
+    engines: {node: '>=22'}
+
+  '@johnmorrisdotca/jisho@2.14.0':
+    resolution: {integrity: sha512-pBQmah3XbB1jNZJT8KiMQh8aYateKihGTWbTTXKwHsMC61Mk8MGEDXVJqD9v+eu+rR4mooKnFAONRjMasmWcaA==}
+    engines: {node: '>=22'}
+
   '@johnmorrisdotca/kazoku-ui@1.17.1':
     resolution: {integrity: sha512-/Q7Hj1YczYBUQWQ+oIGUVauCBKoLd5EMA+k5d3oexfYxRHM18oSQzAM0p0MmenDxzzzHJ4uYmUECRok0vtCAbg==}
     engines: {node: '>=22'}
@@ -312,6 +332,15 @@ packages:
         optional: true
       typescript:
         optional: true
+
+  '@johnmorrisdotca/ludishtein@1.0.1':
+    resolution: {integrity: sha512-tER0/u8l/+EKrqi6IJ5M5rEKjxOv4UdweLturTRGLaG6KxO5VQNbHukItpewQfsXYIkvTDhT+0Tx3JeKwlgd9A==}
+    engines: {node: '>=22'}
+
+  '@johnmorrisdotca/nanori@0.5.0':
+    resolution: {integrity: sha512-a8yMx9BmRQW8/iP5BGmtz1kekp1k8XBbnRXwF+qC2yFCIbbnhnMhyrxj/i9kVjYDEufLnL4bszmRIbnEyUqq+w==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1272,12 +1301,20 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
+  '@johnmorrisdotca/hikidashi@1.6.0': {}
+
+  '@johnmorrisdotca/jisho@2.14.0': {}
+
   '@johnmorrisdotca/kazoku-ui@1.17.1(esbuild@0.28.2)(marked@18.4.2)(pagefind@1.6.0)(typescript@5.9.3)':
     optionalDependencies:
       esbuild: 0.28.2
       marked: 18.4.2
       pagefind: 1.6.0
       typescript: 5.9.3
+
+  '@johnmorrisdotca/ludishtein@1.0.1': {}
+
+  '@johnmorrisdotca/nanori@0.5.0': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
