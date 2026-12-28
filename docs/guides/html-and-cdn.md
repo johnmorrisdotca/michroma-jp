@@ -23,7 +23,7 @@ description: Load Microma JP with a link tag from jsDelivr or unpkg, or serve th
 </html>
 ```
 
-`@1` follows every 1.x release. Write a full version, such as `@1.8.0`, to stay on one.
+`@1` follows every 1.x release. Write a full version, such as `@1.8.1`, to stay on one.
 
 ## One weight from unpkg
 

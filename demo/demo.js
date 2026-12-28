@@ -52,8 +52,8 @@ let touched = false;
 function settings() {
   byId("size-out").textContent = `${size.value} px`;
   byId("spacing-out").textContent = `${spacing.value / 1000} em`;
-  byId("type").style.setProperty("--size", `${size.value}px`);
-  byId("type").style.setProperty("--spacing", `${spacing.value / 1000}em`);
+  byId("specimen").style.setProperty("--size", `${size.value}px`);
+  byId("specimen").style.setProperty("--spacing", `${spacing.value / 1000}em`);
   byId("reset").disabled = !touched;
   const rules = styles({ weight: show === "400" ? "400" : "700", size: Number(size.value), spacing: Number(spacing.value), ink: "", paper: "" }).filter(([name]) => name !== "white-space");
   byId("css").textContent = `.microma {\n${rules.map(([name, value]) => `  ${name}: ${value};`).join("\n")}\n}`;
@@ -87,8 +87,8 @@ const themeIsDark = () => (document.documentElement.dataset.theme ? document.doc
 let paper = "";
 const paperGroup = choice("paper", (value) => { paper = value; touched = true; drawPaper(); settings(); });
 function drawPaper() {
-  byId("type").dataset.paper = paper || (themeIsDark() ? "dark" : "light");
-  pressed(paperGroup, byId("type").dataset.paper);
+  byId("specimen").dataset.paper = paper || (themeIsDark() ? "dark" : "light");
+  pressed(paperGroup, byId("specimen").dataset.paper);
 }
 dark.addEventListener("change", drawPaper);
 new MutationObserver(drawPaper).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -152,7 +152,7 @@ const fetchOutlines = () =>
 async function saveLine(box, kind, status) {
   const words = box.value;
   const { weight } = box.dataset;
-  const paperNow = byId("type").dataset.paper;
+  const paperNow = byId("specimen").dataset.paper;
   const look = {
     text: screenLines(box),
     weight,

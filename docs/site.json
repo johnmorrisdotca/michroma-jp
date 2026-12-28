@@ -1,6 +1,11 @@
 {
   "title": "Microma JP",
   "kana": "ミクロマ",
+  "credits": {
+    "en": "Font sources: Michroma · M PLUS 2 · SIL Open Font License 1.1.",
+    "ja": "フォントの出典：Michroma · M PLUS 2 · SIL Open Font License 1.1。",
+    "href": "https://github.com/johnmorrisdotca/michroma-jp/blob/main/NOTICE.md"
+  },
   "job": "a wide display typeface for Latin, hiragana and katakana",
   "pitch": {
     "en": "A free wide display typeface in Regular and Bold, for Latin letters, hiragana and katakana. It extends Michroma, under the SIL Open Font License.",

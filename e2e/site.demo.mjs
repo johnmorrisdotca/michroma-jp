@@ -51,7 +51,7 @@ test("each line of type is labelled, and nothing below moves when the choices ch
   await open(page, "./", "en");
   await expect(page.locator("label[for=type-bold]")).toHaveText("Bold 700");
   await expect(page.locator("label[for=type-regular]")).toHaveText("Regular 400");
-  const top = () => page.locator("#characters").evaluate((node) => node.offsetTop);
+  const top = () => page.locator("#stage").evaluate((node) => node.offsetTop + node.offsetHeight);
   const before = await top();
   for (const name of ["Regular", "Bold", "Both"]) {
     await page.locator("[data-choice=show]").getByRole("button", { name }).click();
@@ -64,6 +64,7 @@ test("each line of type is labelled, and nothing below moves when the choices ch
 
 test("a character is found by itself, its code or its Unicode name", async ({ page }) => {
   await open(page, "./", "en");
+  await page.locator("#tab-letters").click();
   await page.locator("#search").fill("U+30E8");
   await expect(page.getByTestId("chosen-code")).toHaveText("U+30E8");
   await expect(page.getByTestId("count")).toHaveText("1 / 788");
@@ -131,6 +132,7 @@ test("the embed page draws what its address says", async ({ page }) => {
 
 test("the embed panel writes the font's code for every way a page is made", async ({ page }) => {
   await open(page, "./", "en");
+  await page.locator("#tab-download").click();
   const panel = page.locator("kazoku-embed-panel");
   for (const tab of ["HTML", "ES module", "React", "Vue", "Angular", "Svelte", "iframe"]) {
     await panel.getByRole("tab", { name: tab }).click();

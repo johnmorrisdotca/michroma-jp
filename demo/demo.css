@@ -1,9 +1,8 @@
 /* What is Microma JP's own on the family's pages. */
-h1 { font-family: "Microma JP", var(--font); font-weight: 700; font-size: clamp(1.4rem, 5.5vw, 2.4rem); letter-spacing: 0; }
 main h2, main h3, .chosen-pair, .chars .grid button { font-synthesis: none; }
 .stage { margin-top: 12px; }
 /* The two lines share one fixed height, so showing one weight moves nothing below. */
-.type { --box: clamp(116px, 19vh, 200px); --label: var(--control-height); display: flex; flex-direction: column; gap: 8px; height: calc(2 * (var(--box) + var(--label)) + 20px); --size: 64px; --spacing: 0em; }
+.type { --box: clamp(116px, 16vh, 184px); --label: var(--control-height); display: flex; flex-direction: column; gap: 8px; height: calc(2 * (var(--box) + var(--label)) + 20px); --size: 64px; --spacing: 0em; }
 .type-line { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .type-line[hidden] { display: none; }
 .type-head { display: flex; align-items: center; gap: 8px; height: var(--label); }
@@ -94,10 +93,3 @@ main h2, main h3, .chosen-pair, .chars .grid button { font-synthesis: none; }
   .full .grid-box { height: 50vh; }
   .full .chosen-pair { font-size: 26vw; min-height: 44vh; }
 }
-/* The links sit beside the title in both languages, or on a narrower window in a row of their own in both. */
-header .intro { flex: 1 1 0; min-height: 8rem; }
-header .name a { white-space: nowrap; }
-@media (max-width: 1079px) { header .intro { flex-basis: 100%; min-height: 6.5rem; } }
-@media (max-width: 799px) { header .intro { min-height: 7.5rem; } }
-@media (max-width: 599px) { header .intro { min-height: 8.25rem; } }
-@media (max-width: 389px) { header .intro { min-height: 9.75rem; } }

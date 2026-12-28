@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-28
+
+- The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。
+
 ## [1.8.0] - 2026-12-28
 
 - On the demo page, characters are found by their sound (`ka`, `shi` or `si`), their name (`dollar`, `small tsu`) or what they are called in Japanese (`kyuu` for 9, `yuuro` for €), as well as by the character or its code. After a slip the search offers the nearest words: `dolar` gives `dollar`.
@@ -78,6 +82,7 @@
 - Added hiragana, katakana and Japanese punctuation to Michroma. Released the desktop and web fonts.
 - Michroma にひらがな、カタカナ、和文約物を追加しました。デスクトップ用とウェブ用のフォントを公開しました。
 
+[1.8.1]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.8.1
 [1.8.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.8.0
 [1.7.0]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.7.0
 [1.6.1]: https://github.com/johnmorrisdotca/michroma-jp/tree/v1.6.1
