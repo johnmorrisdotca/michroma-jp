@@ -9,6 +9,7 @@ const shown = (page) => page.locator("#grid button:not([hidden])").allTextConten
 
 test("a character is found by its sound, its name, its meaning or a common word for it", async ({ page }) => {
   await open(page);
+  await page.locator("#tab-letters").click();
   const cases = { "small tsu": "っッｯ", dollar: "\\$", yuuro: "€", yen: "¥", hash: "#", abc: "abc", hah: "はハﾊah", 九: "9" };
   for (const [query, found] of Object.entries(cases)) {
     await page.locator("#search").fill(query);
@@ -29,6 +30,7 @@ test("a character is found by its sound, its name, its meaning or a common word 
 
 test("a slip is answered with the nearest words, and choosing one searches for it", async ({ page }) => {
   await open(page);
+  await page.locator("#tab-letters").click();
   for (const [query, meant] of Object.entries({ koo: "ko", dolar: "dollar", qestion: "question", hah: "ha" })) {
     await page.locator("#search").fill(query);
     await expect(page.getByTestId("near").getByRole("button").first(), query).toHaveText(meant);
@@ -46,6 +48,7 @@ test("a slip is answered with the nearest words, and choosing one searches for i
 
 test("the map's characters grow with its size", async ({ page }) => {
   await open(page);
+  await page.locator("#tab-letters").click();
   const cell = page.locator("#grid button").nth(40);
   const before = await cell.boundingBox();
   await page.locator("#cell-size").fill("90");
@@ -55,6 +58,7 @@ test("the map's characters grow with its size", async ({ page }) => {
 
 test("any two characters are compared, in either weight", async ({ page }) => {
   await open(page);
+  await page.locator("#tab-letters").click();
   const pick = async (text) => {
     await page.locator("#search").fill(text);
     await page.locator("#grid button:not([hidden])").first().click();
@@ -75,6 +79,7 @@ test("any two characters are compared, in either weight", async ({ page }) => {
 for (const [button, home] of [["full-characters", "#characters > .chars"], ["full-type", "#stage > .fam-panel"]]) {
   test(`${button}: the part fills the window with its controls, and goes back`, async ({ page }) => {
     await open(page);
+    if (button === "full-characters") await page.locator("#tab-letters").click();
     await page.getByTestId(button).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
@@ -91,6 +96,7 @@ for (const [button, home] of [["full-characters", "#characters > .chars"], ["ful
 
 test("each system shows its own install steps", async ({ page }) => {
   await open(page);
+  await page.locator("#tab-download").click();
   for (const [system, words] of [["mac", "Font Book"], ["windows", "right-click"], ["linux", "fc-cache"]]) {
     await page.locator(`[data-choice=system] [data-value=${system}]`).click();
     await expect(page.getByTestId("steps")).toContainText(words, { useInnerText: true });

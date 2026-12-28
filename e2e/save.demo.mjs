@@ -87,7 +87,7 @@ test("the file breaks its lines where the box does", async ({ page }) => {
 test("dark paper and no paper reach the file, in Japanese, and nothing moves", async ({ page }) => {
   await open(page, "ja");
   await page.getByTestId("type-bold").fill(WORDS);
-  const places = () => page.evaluate(() => ["#type-bold", "#type-regular", "#characters", "[data-choice=paper]"].map((one) => { const box = document.querySelector(one).getBoundingClientRect(); return [box.x, box.y + scrollY, box.width, box.height]; }));
+  const places = () => page.evaluate(() => ["#type-bold", "#type-regular", "#stage", "[data-choice=paper]"].map((one) => { const box = document.querySelector(one).getBoundingClientRect(); return [box.x, box.y + scrollY, box.width, box.height]; }));
   const before = await places();
   const paper = (name) => page.locator("[data-choice=paper]").getByRole("button", { name, exact: true }).click();
 

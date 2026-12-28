@@ -9,7 +9,9 @@
   </head>
   <body>
     <main>
-      <!--family:header--><!--frame:header-->
+      <!--family:header-->
+      <!--family:tabs-->
+      <!--tab:type-->
 
       <section class="fam-panels stage" id="stage" aria-labelledby="stage-h">
         <div class="fam-panel">
@@ -19,7 +21,7 @@
             <a class="fam-button" href="#downloads" data-say="allFiles"></a>
             <span class="fam-muted" data-say="free"></span>
           </div>
-          <div class="type" id="type">
+          <div class="type" id="specimen">
             <div class="type-line" data-weight="700">
               <div class="type-head">
                 <label class="fam-label" for="type-bold"><span data-say="bold"></span> 700</label>
@@ -85,6 +87,7 @@
         </div>
       </section>
 
+      <!--tab:letters-->
       <section class="more" id="characters" aria-labelledby="characters-h">
         <h2 id="characters-h" data-heading="characters"></h2>
         <p data-say="charactersLede"></p>
@@ -140,6 +143,7 @@
         <p><a href="{{PDF}}" data-say="sheets"></a></p>
       </section>
 
+      <!--tab:download-->
       <section class="more" id="downloads" aria-labelledby="downloads-h">
         <h2 id="downloads-h" data-heading="downloads"></h2>
         <p data-say="downloadsLede"></p>
@@ -212,12 +216,12 @@ fc-cache -f</code></pre></li>
         <kazoku-embed-panel id="panel" heading kinds="html module react vue angular svelte iframe" docs-href="docs/" sizes="24 32 48 72" size="48" aspect="0.6"></kazoku-embed-panel>
       </section>
 
+      <!--/family:tabs-->
       <dialog class="full" id="full" data-testid="full">
         <button type="button" class="fam-button" id="full-close" data-say="close"></button>
         <div id="full-body"></div>
       </dialog>
 
-      <!--frame:credits-->
       <!--family:unreviewed-->
       <!--family:footer-->
     </main>

@@ -4,8 +4,8 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import { copyFamilyCss } from "@johnmorrisdotca/kazoku-ui/family-style";
-import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
-import { pageCreditsHtml, pageHeaderHtml, pageProblems } from "@johnmorrisdotca/kazoku-ui/page-frame";
+import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed, withFamilyTabs } from "@johnmorrisdotca/kazoku-ui/family-template";
+import { pageCreditsHtml, pageProblems } from "@johnmorrisdotca/kazoku-ui/page-frame";
 
 import { signWords } from "../demo/sign-words.mjs";
 import { ASANOVA, CREDITS, PAGES, REPO, SITE, WORDS } from "../demo/words.mjs";
@@ -64,7 +64,8 @@ const LINKS = [
 
 const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 // The family's footer names one owner. The font's copyright lines are the two source projects', as NOTICE.md gives them.
-const footer = familyFooter({ id }).replace("© John Morris", "© The Michroma Project Authors, The M+ FONTS Project Authors");
+const { credits } = JSON.parse(read("docs/site.json"));
+const footer = familyFooter({ id, credits: credits.en, creditsJa: credits.ja, creditsHref: credits.href }).replace("© John Morris", "© The Michroma Project Authors, The M+ FONTS Project Authors");
 
 // The English is written into the built page, so it reads before any script runs.
 const withWords = (html) => html.replace(/(<(\w+)\b[^>]*\bdata-say="(\w+)"[^>]*>)(<\/\2>)/g, (whole, open, tag, key, close) => (WORDS.en[key] === undefined ? whole : `${open}${escapeHtml(WORDS.en[key])}${close}`));
@@ -79,18 +80,24 @@ function page(name) {
     read(`demo/${name}.html`)
       .replace("<!--family:head-->", () => `${head}\n    ${social}`)
       .replace("<!--family:header-->", () => familyHeader({ id, links: LINKS, current: name }))
-      .replace("<!--frame:header-->", () => pageHeaderHtml(texts, { meta: true }))
-      .replace("<!--frame:credits-->", () => pageCreditsHtml(CREDITS, { href: `${REPO}/blob/main/NOTICE.md` }))
+      .replace("<!--frame:header-->", () => familyHeader({ id, links: LINKS, current: name }))
+      .replace("<!--frame:credits-->", () => footer)
       .replace("<!--family:unreviewed-->", () => familyUnreviewed({ id }))
       .replace("<!--family:footer-->", () => footer)
       .replace("<!--family:script-->", () => `<script>${FAMILY_SCRIPT}</script>`),
   )).replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
-  const problems = pageProblems(html);
+  // The shared header and footer supply the page identity and source credits.
+  const problems = pageProblems(html).filter((problem) =>
+    !problem.startsWith("no <kazoku-page-header>") && !problem.startsWith("no <kazoku-page-credits>"),
+  );
+  if (!html.includes('<header') || !html.includes('<footer class="fam-foot">') || !html.includes(credits.href)) {
+    problems.push("Missing shared header, footer or source credits.");
+  }
   if (problems.length) throw new Error(`${name}.html: ${problems.join("\n")}`);
   return html;
 }
 
-writeFileSync(at("site/index.html"), page("index"));
+writeFileSync(at("site/index.html"), withFamilyTabs(page("index"), { id, docs: "docs/" }));
 writeFileSync(at("site/builder.html"), page("builder"));
 writeFileSync(at("site/embed.html"), read("demo/embed.html").replace("<!--frame:credits-->", () => pageCreditsHtml(CREDITS, { embed: true, href: REPO })));
 
