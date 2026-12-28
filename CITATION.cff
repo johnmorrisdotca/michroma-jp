@@ -7,8 +7,8 @@ authors:
   - given-names: John
     family-names: Morris
     email: john@johnmorris.ca
-version: 1.7.0
-date-released: 2026-12-23
+version: 1.8.0
+date-released: 2026-12-28
 license: OFL-1.1
 repository-code: https://github.com/johnmorrisdotca/michroma-jp
 url: https://johnmorrisdotca.github.io/michroma-jp/
