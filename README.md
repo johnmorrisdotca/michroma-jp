@@ -50,7 +50,7 @@ Both are under the SIL Open Font License 1.1, and so is Microma JP. [NOTICE.md](
 |---|---|
 | [Demo / デモ](https://johnmorrisdotca.github.io/michroma-jp/) | Type your own words, save them as PNG, SVG or PDF, and browse every character.<br>好きな言葉を打って PNG、SVG、PDF で保存できます。すべての収録文字も見られます。 |
 | [Builder / 文字組みツール](https://johnmorrisdotca.github.io/michroma-jp/builder.html) | Set words, adjust the spacing and save SVG, PNG or PDF.<br>言葉を組んで間隔を調整し、SVG、PNG、PDF で保存できます。 |
-| Downloads / ダウンロード | [ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip) · [Regular TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.ttf) · [Regular WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.woff2) · [Bold TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.ttf) · [Bold WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.woff2) · [PDF](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0-characters.pdf)<br>ZIP、4つのフォントファイル、字形の一覧の PDF があります。 |
+| Downloads / ダウンロード | [ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.8.0/Microma-JP-1.8.0.zip) · [Regular TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.ttf) · [Regular WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Regular.woff2) · [Bold TTF](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.ttf) · [Bold WOFF2](https://johnmorrisdotca.github.io/michroma-jp/fonts/MicromaJP-Bold.woff2) · [PDF](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.8.0/Microma-JP-1.8.0-characters.pdf)<br>ZIP、4つのフォントファイル、字形の一覧の PDF があります。 |
 | [Embed page / 埋め込みページ](https://johnmorrisdotca.github.io/michroma-jp/embed.html?text=HORIZON&paper=fffdf5&ink=101d29) | A page made to sit in an iframe.<br>iframe に入れるためのページです。 |
 | [Docs / ドキュメント](https://johnmorrisdotca.github.io/michroma-jp/docs/) | How to install, load and use the font.<br>入れ方、読み込み方、使い方を説明しています。 |
 | [npm](https://www.npmjs.com/package/@johnmorrisdotca/michroma-jp) | Self-host the font in a web project.<br>ウェブサイトでは、フォントを自分のサーバーに置いて使えます。 |
@@ -61,9 +61,9 @@ Both are under the SIL Open Font License 1.1, and so is Microma JP. [NOTICE.md](
 
 **[好きな言葉を入力する](https://johnmorrisdotca.github.io/michroma-jp/?lang=ja)** · **[見出しを組んで SVG、PNG、PDF で保存する](https://johnmorrisdotca.github.io/michroma-jp/builder.html?lang=ja)** · **[宇宙船と惑星を回して見る](https://johnmorrisdotca.github.io/michroma-jp/examples/fleet.html)**
 
-It works offline too: download [the ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip), extract it and open `index.html`.
+It works offline too: download [the ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.8.0/Microma-JP-1.8.0.zip), extract it and open `index.html`.
 
-ネット接続がなくても使えます。[ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.7.0/Microma-JP-1.7.0.zip) を展開して、`index.html` を開いてください。
+ネット接続がなくても使えます。[ZIP](https://github.com/johnmorrisdotca/michroma-jp/releases/download/v1.8.0/Microma-JP-1.8.0.zip) を展開して、`index.html` を開いてください。
 
 ## Install / インストール
 
@@ -102,9 +102,9 @@ import "@johnmorrisdotca/michroma-jp";
 | Regular | 400 | [WOFF2](fonts/MicromaJP-Regular.woff2) | [TTF](fonts/MicromaJP-Regular.ttf) |
 | Bold | 700 | [WOFF2](fonts/MicromaJP-Bold.woff2) | [TTF](fonts/MicromaJP-Bold.ttf) |
 
-The files of this release: **Regular · 1.7.0** ([TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Regular.ttf)) and **Bold · 1.7.0** ([TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Bold.ttf)).
+The files of this release: **Regular · 1.8.0** ([TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.8.0/fonts/MicromaJP-Regular.ttf)) and **Bold · 1.8.0** ([TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.8.0/fonts/MicromaJP-Bold.ttf)).
 
-このリリース（1.7.0）のファイルはこちらです。**標準 · 1.7.0**（[TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Regular.ttf)）、**太字 · 1.7.0**（[TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/fonts/MicromaJP-Bold.ttf)）
+このリリース（1.8.0）のファイルはこちらです。**標準 · 1.8.0**（[TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.8.0/fonts/MicromaJP-Regular.ttf)）、**太字 · 1.8.0**（[TTF](https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.8.0/fonts/MicromaJP-Bold.ttf)）
 
 The package also has `metadata.json`, `unicode.json` and type declarations for the stylesheets. Set `font-synthesis: none` to stop the browser faking an italic or a weight.
 
@@ -140,7 +140,7 @@ Each of these is run by `pnpm test:usage` against the package as npm packs it.
 
 [examples/README.md](examples/README.md) には、Next.js と Tailwind CSS の使い方、搭乗券、東京の時計、立体の宇宙船の例があります。
 
-<p align="center"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/fleet.png" alt="ISV Kaminari, SPX-207, on the original ship’s No. 1 tank" width="625"> <img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.7.0/docs/images/planet.png" alt="Jupiter and もくせい painted around a rotating globe" width="420"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.8.0/docs/fleet.png" alt="ISV Kaminari, SPX-207, on the original ship’s No. 1 tank" width="625"> <img src="https://raw.githubusercontent.com/johnmorrisdotca/michroma-jp/v1.8.0/docs/images/planet.png" alt="Jupiter and もくせい painted around a rotating globe" width="420"></p>
 
 <p align="center"><sub>Jupiter map: <a href="https://commons.wikimedia.org/wiki/File:Jupiter_Cylindrical_Map_-_Dec_2000_PIA07782.jpg">NASA/JPL/Space Science Institute</a>, public domain, with the name painted on. <a href="./NOTICE.md#3d-example">All map credits</a>.<br>
 木星の地図は NASA/JPL/Space Science Institute のもので、パブリックドメインです。惑星名を描き加えています。<a href="./NOTICE.md#3d-example">すべての地図の出典</a>。</sub></p>
@@ -170,9 +170,9 @@ Each weight has 788 characters and 802 glyphs: Latin letters, numerals, hiragana
 
 どちらの太さも、788文字と802の字形があります。欧文、数字、ひらがな、カタカナ、小書き文字、濁音と半濁音、半角カタカナ、アイヌ語用の仮名、日本語の句読点を収録しています。漢字はないので、後ろに日本語のフォントを指定してください。
 
-**[Browse all 802 glyphs](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/README.md)** · [Bold](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/bold/README.md) · [Search list](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/index.csv) · [Compare weights](studies/bold/README.md)
+**[Browse all 802 glyphs](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.8.0/docs/characters/README.md)** · [Bold](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.8.0/docs/characters/bold/README.md) · [Search list](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.8.0/docs/characters/index.csv) · [Compare weights](studies/bold/README.md)
 
-**[802字形の一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/README.md)** · [太字](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/bold/README.md) · [文字のリスト](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.7.0/docs/characters/index.csv) · [太さの比較](https://github.com/johnmorrisdotca/michroma-jp/blob/main/studies/bold/README.md)
+**[802字形の一覧](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.8.0/docs/characters/README.md)** · [太字](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.8.0/docs/characters/bold/README.md) · [文字のリスト](https://github.com/johnmorrisdotca/michroma-jp/blob/v1.8.0/docs/characters/index.csv) · [太さの比較](https://github.com/johnmorrisdotca/michroma-jp/blob/main/studies/bold/README.md)
 
 ## Build and check / ビルドと確認
 
